@@ -73,7 +73,7 @@ Set them in `.env.local` locally and in Vercel → Settings → Environment Vari
 - The profile shows each user's weak and mastered topics.
 
 **How voice answers are transcribed**
-- With `DEEPGRAM_API_KEY` set, mic audio streams to Deepgram (nova-3) and words appear live as the user speaks (`src/hooks/deepgram.ts`). The browser gets a 60-second token from `/api/speech/token`; the key never leaves the server. Technical words from the question and the session's topics are sent as keyterms so names like `useEffect` or `OAuth` come out right.
+- With `DEEPGRAM_API_KEY` set, mic audio streams to Deepgram (nova-3) and words appear live as the user speaks (`src/hooks/deepgram.ts`). The browser gets a 60-second token from `/api/speech/token`; the key never leaves the server. The token is fetched while the question is on screen, so tapping the mic doesn't wait on the server. Audio is captured as soon as the mic opens and queued until the socket is ready, so the first words aren't lost. The browser console logs how long each step took (`[voice] token … · mic … · socket … · first words …`). Technical words from the question and the session's topics are sent as keyterms so names like `useEffect` or `OAuth` come out right.
 - Without the key, or if Deepgram can't be reached, it falls back to the browser's own speech recognition (Chrome, Edge, Safari).
 - Either way, the transcript lands in the answer box to fix before it's sent.
 
