@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { liveCaptureSupported, startDeepgram, type LiveCallbacks, type LiveEngine } from "./deepgram";
+import { liveCaptureSupported, prefetchSpeechToken, startDeepgram, type LiveCallbacks, type LiveEngine } from "./deepgram";
 
 // Minimal Web Speech API typings; TypeScript's DOM lib doesn't ship them.
 interface SpeechAlternative {
@@ -222,6 +222,14 @@ export function useSpeechRecognition() {
     [],
   );
 
+  /**
+   * Gets the Deepgram connection token ahead of time, so tapping the mic doesn't
+   * wait on the server. Call when a voice answer is likely; cheap to call again.
+   */
+  const warmUp = useCallback(() => {
+    if (!deepgramUnavailable && liveCaptureSupported()) void prefetchSpeechToken();
+  }, []);
+
   return {
     transcript: `${finalText} ${interim}`.replace(/\s+/g, " ").trim(),
     listening,
@@ -230,5 +238,6 @@ export function useSpeechRecognition() {
     start,
     stop,
     cancel,
+    warmUp,
   };
 }

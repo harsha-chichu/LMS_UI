@@ -77,6 +77,74 @@ async function fetchToken(): Promise<string | null> {
   }
 }
 
+/** Tokens live 60 s and only need to be valid when the socket opens; leave a margin. */
+const TOKEN_MAX_AGE_MS = 45_000;
+let cachedToken: { token: string; at: number } | null = null;
+let tokenInFlight: Promise<string | null> | null = null;
+
+const freshToken = () => (cachedToken && Date.now() - cachedToken.at < TOKEN_MAX_AGE_MS ? cachedToken.token : null);
+
+/**
+ * Fetches a token ahead of time, so tapping the mic doesn't wait on the server.
+ * Keeps one; does nothing while a fresh one is cached or a fetch is running.
+ */
+export function prefetchSpeechToken(): Promise<string | null> {
+  const fresh = freshToken();
+  if (fresh) return Promise.resolve(fresh);
+  if (tokenInFlight) return tokenInFlight;
+  const at = Date.now();
+  tokenInFlight = fetchToken().then((token) => {
+    tokenInFlight = null;
+    cachedToken = token ? { token, at } : null;
+    return token;
+  });
+  return tokenInFlight;
+}
+
+/** A token to open a socket with: the prefetched one while it's fresh, else a new one. Each is used once. */
+export async function takeSpeechToken(): Promise<{ token: string | null; cached: boolean }> {
+  const fresh = freshToken();
+  cachedToken = null;
+  if (fresh) return { token: fresh, cached: true };
+  // Joins a prefetch that's already running rather than starting another.
+  const token = await prefetchSpeechToken();
+  cachedToken = null;
+  return { token, cached: false };
+}
+
+/** About 15 s of 100 ms chunks: what's said while the socket opens, capped so memory stays bounded. */
+const MAX_QUEUED_CHUNKS = 150;
+
+/**
+ * Holds audio captured before the socket is open, then sends it in order once
+ * it is, so the words said right after tapping the mic aren't lost. After
+ * `open()` chunks go straight through. Past `max`, the oldest are dropped.
+ */
+export function createChunkQueue(send: (chunk: ArrayBuffer) => void, max = MAX_QUEUED_CHUNKS) {
+  let queue: ArrayBuffer[] = [];
+  let live = false;
+  return {
+    push(chunk: ArrayBuffer) {
+      if (live) return send(chunk);
+      queue.push(chunk);
+      if (queue.length > max) queue.shift();
+    },
+    open() {
+      if (live) return;
+      live = true;
+      const pending = queue;
+      queue = [];
+      for (const chunk of pending) send(chunk);
+    },
+    clear() {
+      queue = [];
+    },
+    get size() {
+      return queue.length;
+    },
+  };
+}
+
 function micError(err: unknown) {
   const name = err instanceof DOMException ? err.name : "";
   if (name === "NotAllowedError" || name === "SecurityError")
@@ -111,24 +179,61 @@ function openSocket(url: string, token: string) {
 export async function startDeepgram(cb: LiveCallbacks, keyterms: string[] = []): Promise<StartResult> {
   if (!liveCaptureSupported()) return { unavailable: true };
 
+  const t0 = performance.now();
+  const timing: Record<string, string> = {};
+  const mark = (name: string, note = "") => (timing[name] = `${Math.round(performance.now() - t0)}ms${note}`);
+
   // Created before any await so it counts as user-initiated (Safari).
   const ctx = new AudioContext();
+  const rate = Math.min(TARGET_RATE, ctx.sampleRate);
   let stream: MediaStream | null = null;
-  const fail = (r: StartResult): StartResult => {
+  let source: MediaStreamAudioSourceNode | null = null;
+  let node: AudioWorkletNode | null = null;
+  let ws: WebSocket | null = null;
+
+  // Audio is captured from the moment the mic opens and queued until the socket is ready.
+  const queue = createChunkQueue((chunk) => {
+    if (ws?.readyState === WebSocket.OPEN) ws.send(chunk);
+  });
+  const releaseAudio = () => {
+    if (node) node.port.onmessage = null;
+    source?.disconnect();
+    node?.disconnect();
     stream?.getTracks().forEach((t) => t.stop());
-    void ctx.close();
+    if (ctx.state !== "closed") void ctx.close();
+    queue.clear();
+  };
+  const fail = (r: StartResult): StartResult => {
+    releaseAudio();
     return r;
   };
 
-  const micPromise = navigator.mediaDevices
+  // Mic, then audio capture; in parallel with token, then socket.
+  const audioReady = navigator.mediaDevices
     .getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } })
-    .then((s) => ({ stream: s }), (err: unknown) => ({ error: micError(err) }));
-  const [token, mic] = await Promise.all([fetchToken(), micPromise]);
-  if ("stream" in mic) stream = mic.stream;
-  if (!token) return fail({ unavailable: true });
-  if ("error" in mic) return fail({ error: mic.error });
+    .then(
+      async (s) => {
+        stream = s;
+        mark("mic");
+        const workletUrl = URL.createObjectURL(new Blob([WORKLET], { type: "application/javascript" }));
+        try {
+          await ctx.audioWorklet.addModule(workletUrl);
+          await ctx.resume();
+          source = ctx.createMediaStreamSource(s);
+          node = new AudioWorkletNode(ctx, "pcm-tap", { processorOptions: { rate } });
+        } finally {
+          URL.revokeObjectURL(workletUrl);
+        }
+        node.port.onmessage = (e: MessageEvent<ArrayBuffer>) => queue.push(e.data);
+        source.connect(node);
+        // Outputs silence; connected so the browser keeps pulling audio through it.
+        node.connect(ctx.destination);
+        mark("capture");
+        return { ok: true as const };
+      },
+      (err: unknown) => ({ error: micError(err) }),
+    );
 
-  const rate = Math.min(TARGET_RATE, ctx.sampleRate);
   const params = new URLSearchParams({
     model: "nova-3",
     language: "en",
@@ -142,33 +247,24 @@ export async function startDeepgram(cb: LiveCallbacks, keyterms: string[] = []):
   });
   for (const term of keyterms) params.append("keyterm", term);
 
-  let ws: WebSocket;
-  try {
-    ws = await openSocket(`wss://api.deepgram.com/v1/listen?${params}`, token);
-  } catch {
-    return fail({ unavailable: true });
-  }
+  const socketReady = takeSpeechToken().then(async ({ token, cached }) => {
+    mark("token", cached ? " (cached)" : "");
+    if (!token) return null;
+    const socket = await openSocket(`wss://api.deepgram.com/v1/listen?${params}`, token);
+    mark("socket");
+    return socket;
+  });
 
-  let node: AudioWorkletNode;
-  let source: MediaStreamAudioSourceNode;
-  const workletUrl = URL.createObjectURL(new Blob([WORKLET], { type: "application/javascript" }));
-  try {
-    await ctx.audioWorklet.addModule(workletUrl);
-    await ctx.resume();
-    source = ctx.createMediaStreamSource(stream!);
-    node = new AudioWorkletNode(ctx, "pcm-tap", { processorOptions: { rate } });
-  } catch {
-    ws.close();
-    return fail({ unavailable: true });
-  } finally {
-    URL.revokeObjectURL(workletUrl);
+  const [audio, socket] = await Promise.allSettled([audioReady, socketReady]);
+  const opened = socket.status === "fulfilled" ? socket.value : null;
+  // No token or no connection: Deepgram isn't usable, let the caller fall back.
+  if (!opened) return fail({ unavailable: true });
+  if (audio.status === "rejected" || "error" in audio.value) {
+    opened.close();
+    return fail(audio.status === "fulfilled" && "error" in audio.value ? { error: audio.value.error } : { unavailable: true });
   }
-  node.port.onmessage = (e: MessageEvent<ArrayBuffer>) => {
-    if (ws.readyState === WebSocket.OPEN) ws.send(e.data);
-  };
-  source.connect(node);
-  // Outputs silence; connected so the browser keeps pulling audio through it.
-  node.connect(ctx.destination);
+  ws = opened;
+  const conn = opened;
 
   let finalText = "";
   let interim = "";
@@ -177,12 +273,13 @@ export async function startDeepgram(cb: LiveCallbacks, keyterms: string[] = []):
   let onClosed: (() => void) | null = null;
   const heard = () => `${finalText} ${interim}`.replace(/\s+/g, " ").trim();
 
-  const releaseAudio = () => {
-    node.port.onmessage = null;
-    source.disconnect();
-    node.disconnect();
-    stream!.getTracks().forEach((t) => t.stop());
-    if (ctx.state !== "closed") void ctx.close();
+  let logged = false;
+  const logTiming = (firstWords: boolean) => {
+    if (logged) return;
+    logged = true;
+    if (firstWords) mark("first words");
+    const parts = ["token", "mic", "capture", "socket", "first words"].filter((k) => timing[k]).map((k) => `${k} ${timing[k]}`);
+    console.info(`[voice] ${parts.join(" · ")}${firstWords ? "" : " · no words"}`);
   };
   const end = () => {
     if (ended) return;
@@ -191,7 +288,7 @@ export async function startDeepgram(cb: LiveCallbacks, keyterms: string[] = []):
     cb.onEnd();
   };
 
-  ws.onmessage = (e) => {
+  conn.onmessage = (e) => {
     if (typeof e.data !== "string") return;
     let msg: {
       type?: string;
@@ -205,6 +302,7 @@ export async function startDeepgram(cb: LiveCallbacks, keyterms: string[] = []):
     }
     if (msg.type !== "Results") return;
     const text = msg.channel?.alternatives?.[0]?.transcript?.trim() ?? "";
+    if (text) logTiming(true);
     if (msg.is_final) {
       if (text) finalText += `${text} `;
       interim = "";
@@ -213,12 +311,15 @@ export async function startDeepgram(cb: LiveCallbacks, keyterms: string[] = []):
     }
     if (!ended) cb.onText(finalText, interim);
   };
-  ws.onerror = () => {};
-  ws.onclose = () => {
+  conn.onerror = () => {};
+  conn.onclose = () => {
     if (!stopping && !ended) cb.onError("live transcription disconnected — fix the text below, or try again.");
+    logTiming(false);
     end();
     onClosed?.();
   };
+  // Send what was said while connecting, then stream live.
+  queue.open();
 
   return {
     engine: {
@@ -233,12 +334,12 @@ export async function startDeepgram(cb: LiveCallbacks, keyterms: string[] = []):
             resolve(heard());
           };
           const timer = setTimeout(() => {
-            ws.close();
+            conn.close();
             done();
           }, CLOSE_TIMEOUT_MS);
           onClosed = done;
           // Deepgram flushes the remaining results, then closes the socket.
-          if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "CloseStream" }));
+          if (conn.readyState === WebSocket.OPEN) conn.send(JSON.stringify({ type: "CloseStream" }));
           else done();
         });
       },
@@ -246,7 +347,7 @@ export async function startDeepgram(cb: LiveCallbacks, keyterms: string[] = []):
         stopping = true;
         ended = true;
         releaseAudio();
-        ws.close();
+        conn.close();
         cb.onEnd();
       },
     },

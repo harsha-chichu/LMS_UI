@@ -125,6 +125,14 @@ function SessionRunner({ row, defaultInput }: { row: SessionRow; defaultInput: A
     }
   };
 
+  // A voice answer is likely: get the speech token now so tapping the mic starts faster.
+  // The token is cached, so this fetches at most once while one is fresh.
+  const { warmUp } = speech;
+  const voiceReady = state.phase === "answering" && input === "voice" && !review;
+  useEffect(() => {
+    if (voiceReady) warmUp();
+  }, [voiceReady, warmUp, state.index, state.target]);
+
   // Question words the speech model should expect (useEffect, OAuth, Kubernetes…).
   const keyterms = useMemo(() => [...(config.topics ?? []), ...keytermsFor(prompt)].slice(0, 40), [config.topics, prompt]);
 

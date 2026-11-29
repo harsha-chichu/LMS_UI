@@ -20,18 +20,26 @@ export async function POST() {
   if (!key) return Response.json({ error: "live transcription isn't set up" }, { status: 404 });
 
   let started = 0;
+  // Only failures after the rate-limit check count as failed grants in the usage log, as before.
+  let checked = false;
   try {
     // Each token opens a socket billed to our Deepgram account, so cap them per user.
     // A refusal makes the client fall back to the browser's own speech recognition.
-    if (!(await takeRateLimit(auth.user.id, "speechToken"))) return rateLimited();
+    // The grant runs alongside the check (minting a token is free; only sockets are
+    // billed) and is thrown away on a refusal, to save a round trip.
     started = Date.now();
-    const res = await fetch(GRANT_URL, {
+    const grant = fetch(GRANT_URL, {
       method: "POST",
       headers: { authorization: `Token ${key}`, "content-type": "application/json" },
       body: JSON.stringify({ ttl_seconds: 60 }),
       cache: "no-store",
       signal: AbortSignal.timeout(5000),
     });
+    // Handled below; this only stops an unawaited rejection when the check refuses or throws.
+    grant.catch(() => {});
+    if (!(await takeRateLimit(auth.user.id, "speechToken"))) return rateLimited();
+    checked = true;
+    const res = await grant;
     if (!res.ok) throw new Error(`deepgram grant failed: ${res.status}`);
     const { access_token } = (await res.json()) as { access_token?: string };
     if (!access_token) throw new Error("deepgram grant returned no token");
@@ -40,7 +48,7 @@ export async function POST() {
   } catch (err) {
     console.error(err);
     logServerError("speech-api", err, { route: "/api/speech/token", userId: auth.user.id });
-    if (started) {
+    if (checked) {
       recordUsage({
         kind: "deepgram",
         operation: "grant",
