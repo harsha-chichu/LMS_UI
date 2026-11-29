@@ -97,6 +97,16 @@ describe("topGap", () => {
     expect(topGap(found, topics)).toMatchObject({ kind: "habit", habit: { category: "no_tradeoffs" } });
   });
 
+  it("ranks by the newest answers, so a fading habit doesn't outrank a steady one", () => {
+    // no_tradeoffs: all 10 older answers, 2 of the newest 10. shallow: 4 of the newest 10.
+    const found = habits([
+      ...run(1, 10, () => ["no_tradeoffs"]),
+      ...run(11, 10, (i) => (i < 2 ? ["no_tradeoffs", "shallow"] : i < 4 ? ["shallow"] : [])),
+    ]);
+    expect(found.find((h) => h.category === "no_tradeoffs")).toMatchObject({ count: 12, recentCount: 2, status: "getting better" });
+    expect(topGap(found, topics)).toMatchObject({ kind: "habit", habit: { category: "shallow" } });
+  });
+
   it("falls back to the weakest topic without habits", () => {
     expect(topGap([], topics)).toMatchObject({ kind: "topic", topic: { topic: "caching" } });
     expect(topGap([], [])).toBeNull();

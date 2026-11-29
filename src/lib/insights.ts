@@ -41,11 +41,14 @@ export interface HabitEvidence {
 
 export interface Habit {
   category: WeaknessCategory;
+  headline: string;
   label: string;
   tip: string;
   /** Answers it showed up in, out of `of` (the habit window). */
   count: number;
   of: number;
+  /** Answers it showed up in among the newest INSIGHTS.recentWindow. */
+  recentCount: number;
   status: HabitStatus;
   /** The last few answers, newest first: did it show up in each? */
   recent: boolean[];
@@ -74,6 +77,7 @@ function describe(category: WeaknessCategory, seenIn: Analysed[], window: Analys
     ...WEAKNESS_CATEGORIES[category],
     count: seenIn.filter((a) => window.includes(a)).length,
     of: window.length,
+    recentCount: seenIn.filter((a) => window.slice(0, INSIGHTS.recentWindow).includes(a)).length,
     status,
     recent: window.slice(0, RECENT_STRIP).map((a) => has(a, category)),
     evidence: seenIn.slice(0, MAX_EVIDENCE).map((a) => ({
@@ -143,12 +147,15 @@ export function habits(attempts: Attempt[]): Habit[] {
 export type TopGap = { kind: "habit"; habit: Habit } | { kind: "topic"; topic: TopicMastery };
 
 /**
- * The one thing to work on: the most frequent habit that isn't fixed, or,
+ * The one thing to work on: the habit that shows up most in the newest answers
+ * (so one that's fading doesn't outrank one that isn't), or,
  * until there are habits, the weakest unmastered topic (lowest recent average,
  * most recently practised on a tie).
  */
 export function topGap(found: Habit[], topics: TopicMastery[]): TopGap | null {
-  const habit = found.filter((h) => h.status !== "fixed").sort((a, b) => b.count - a.count)[0];
+  const habit = found
+    .filter((h) => h.status !== "fixed")
+    .sort((a, b) => b.recentCount - a.recentCount || b.count - a.count)[0];
   if (habit) return { kind: "habit", habit };
   const topic = topics
     .filter((t) => !t.mastered)
@@ -278,6 +285,7 @@ export type GapChange = "improved" | "still there" | "fixed" | "new";
 
 export interface SessionGap {
   category: WeaknessCategory;
+  headline: string;
   label: string;
   tip: string;
   change: GapChange;

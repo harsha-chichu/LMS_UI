@@ -7,7 +7,6 @@ import { DomainScores } from "@/components/profile/DomainScores";
 import { Milestones } from "@/components/profile/Milestones";
 import { ScoreTrend } from "@/components/profile/ScoreTrend";
 import { SolvedCard, type StatTile } from "@/components/profile/SolvedCard";
-import { WeakAreas } from "@/components/profile/WeakAreas";
 import { type CompletedSession, useAttempts, useBankCounts } from "@/lib/data";
 import { relativeDay } from "@/lib/dates";
 import { solvedByDifficulty, totalsByDifficulty } from "@/lib/mastery";
@@ -29,7 +28,7 @@ export function statTiles(sessions: { total: number; completed_at: string }[]): 
   ];
 }
 
-/** The dashboard: solved ring and headline numbers, what to practise next, then activity, trend, domains and milestones. */
+/** The dashboard: solved ring and headline numbers, then activity, trend, domains and milestones. What to practise is on the focus tab. */
 export function ProgressTab({ sessions }: { sessions: CompletedSession[] }) {
   const { data: attempts } = useAttempts();
   const { data: bank } = useBankCounts();
@@ -49,7 +48,6 @@ export function ProgressTab({ sessions }: { sessions: CompletedSession[] }) {
             </PillLink>
           </Card>
         )}
-        <WeakAreas />
       </div>
       <div className="grid min-w-0 gap-3.5">
         <ActivityHeatmap sessions={sessions} reportHref={(id) => `/report/${id}`} />

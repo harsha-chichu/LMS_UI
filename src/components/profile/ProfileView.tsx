@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { BackHeader, ProfileColumn } from "@/components/common/Layout";
 import { Avatar } from "@/components/common/UserBits";
 import { FriendsLink } from "@/components/friends/FriendsLink";
+import { FocusTab } from "@/components/profile/focus/FocusTab";
 import { ProfileSkeleton, StreakBadge } from "@/components/profile/parts";
 import { ProgressTab } from "@/components/profile/ProgressTab";
 import { SavedTab } from "@/components/profile/SavedTab";
@@ -14,14 +15,14 @@ import { useCompletedSessions, useProfile, useSavedQuestions } from "@/lib/data"
 import { activityFromSessions, currentStreak } from "@/lib/stats";
 import { cn } from "@/lib/utils";
 
-const TABS = ["progress", "sessions", "saved"] as const;
+const TABS = ["focus", "progress", "sessions", "saved"] as const;
 type Tab = (typeof TABS)[number];
 
 export const isProfileTab = (value: string | null): value is Tab => TABS.includes(value as Tab);
 
 /**
- * The profile: who you are, then one tab at a time — progress (the dashboard),
- * sessions (history) and saved questions. Friends and settings are the two
+ * The profile: who you are, then one tab at a time — focus (what to work on and
+ * why), progress (the dashboard), sessions (history) and saved questions. Friends and settings are the two
  * icons in the header; preferences and account live on /settings. The open tab
  * is kept in the URL (?tab=), so a reload or coming back from a report keeps it.
  */
@@ -30,13 +31,13 @@ export function ProfileView() {
   const { data: sessions } = useCompletedSessions();
   const { data: saved } = useSavedQuestions();
   const param = useSearchParams().get("tab");
-  const tab: Tab = isProfileTab(param) ? param : "progress";
+  const tab: Tab = isProfileTab(param) ? param : "focus";
 
   if (!profile || !sessions) return <ProfileSkeleton title="profile" href="/setup" />;
 
   // Swap the URL in place: tabs shouldn't pile up in the back button's history.
   const setTab = (next: Tab) =>
-    window.history.replaceState(null, "", next === "progress" ? "/profile" : `/profile?tab=${next}`);
+    window.history.replaceState(null, "", next === "focus" ? "/profile" : `/profile?tab=${next}`);
 
   const streak = currentStreak(activityFromSessions(sessions));
   const counts: Partial<Record<Tab, number>> = { sessions: sessions.length, saved: saved?.length };
@@ -99,6 +100,7 @@ export function ProfileView() {
       </div>
 
       <div role="tabpanel" id="profile-panel" aria-labelledby={`tab-${tab}`} className="pt-5">
+        {tab === "focus" && <FocusTab sessions={sessions} />}
         {tab === "progress" && <ProgressTab sessions={sessions} />}
         {tab === "sessions" && <SessionsTab sessions={sessions} />}
         {tab === "saved" && <SavedTab sessions={sessions} />}

@@ -9,6 +9,7 @@ import { PillButton, PillLink } from "@/components/common/PillButton";
 import { SaveButton } from "@/components/common/SaveButton";
 import { FeedbackForm } from "@/components/feedback/FeedbackForm";
 import { Arc, Bar, Tag } from "@/components/profile/parts";
+import { GapsAfterSession } from "@/components/report/GapsAfterSession";
 import { QuestionDetail } from "@/components/report/QuestionDetail";
 import { balanceLabel, radarInsight, type RadarAxis } from "@/components/report/radar";
 import { ScoreRing } from "@/components/report/ScoreRing";
@@ -156,6 +157,8 @@ export function ReportBody({
         </div>
       </div>
 
+      {!friend && <GapsAfterSession sessionId={sessionId} config={config} />}
+
       <div className="mt-8 mb-2.5 flex items-baseline justify-between gap-3 px-1">
         <SectionLabel>question by question</SectionLabel>
         <p className="text-[13px] text-subtle">scores out of 10</p>
@@ -203,7 +206,7 @@ export function ReportBody({
         <div className="mx-auto mt-8 max-w-[520px]">
           <NextSteps sessionId={sessionId} />
           <Link
-            href="/profile"
+            href="/profile?tab=progress"
             className="group mt-3 flex items-center gap-3 rounded-[18px] bg-surface px-5 py-4 transition-colors hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           >
             <span className="grid size-9 shrink-0 place-items-center rounded-full bg-brand/15 text-brand">
@@ -239,7 +242,14 @@ function useOpenQuestion(count: number) {
   useEffect(() => {
     const target = window.location.hash.match(/^#q\d+$/) && document.getElementById(window.location.hash.slice(1));
     target?.scrollIntoView({ block: "start" });
-  }, []);
+    // In-page links (e.g. "q2" under your gaps) open that question too.
+    const onHash = () => {
+      const n = Number(window.location.hash.match(/^#q(\d+)$/)?.[1] ?? 0);
+      if (n >= 1 && n <= count) setOpen((prev) => (prev.includes(n - 1) ? prev : [...prev, n - 1]));
+    };
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, [count]);
   return [open, setOpen] as const;
 }
 
