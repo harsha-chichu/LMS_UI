@@ -13,11 +13,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useSpeechSupported } from "@/hooks/useSpeechRecognition";
 import { useStartSession } from "@/hooks/useStartSession";
 import { TopicPicker } from "@/components/setup/TopicPicker";
-import { FocusStrip, type FocusTarget, focusTarget } from "@/components/setup/FocusStrip";
 import { DIFFICULTIES, DIFFICULTY_HINT, DOMAINS, MAX_TOPICS, QUESTION_COUNTS, TOPICS } from "@/lib/constants";
-import { useAttempts, useCompletedSessions, useProfile } from "@/lib/data";
-import { habits, topGap } from "@/lib/insights";
-import { topicMastery } from "@/lib/mastery";
+import { useCompletedSessions, useProfile } from "@/lib/data";
 import { activityFromSessions, currentStreak } from "@/lib/stats";
 import type { Domain, Preferences, SessionConfig } from "@/types";
 
@@ -27,8 +24,6 @@ export function SetupScreen() {
   const user = profile;
   const prefs = profile?.preferences;
   const activity = sessions && activityFromSessions(sessions);
-  const { data: attempts } = useAttempts();
-  const focus = attempts ? focusTarget(topGap(habits(attempts), topicMastery(attempts))) : null;
 
   return (
     <AppColumn className="flex flex-1 flex-col">
@@ -47,12 +42,12 @@ export function SetupScreen() {
       </div>
 
       {/* Form state is seeded from saved preferences, so wait for them. */}
-      {prefs ? <SetupForm initial={prefs} focus={focus} /> : <div className="flex-1" />}
+      {prefs ? <SetupForm initial={prefs} /> : <div className="flex-1" />}
     </AppColumn>
   );
 }
 
-function SetupForm({ initial, focus }: { initial: Preferences; focus: FocusTarget | null }) {
+function SetupForm({ initial }: { initial: Preferences }) {
   const speechSupported = useSpeechSupported();
   const [config, setConfig] = useState<SessionConfig>({
     domain: initial.domain,
@@ -67,24 +62,10 @@ function SetupForm({ initial, focus }: { initial: Preferences; focus: FocusTarge
   const topics = config.topics ?? [];
   const set = (patch: Partial<SessionConfig>) => setConfig((c) => ({ ...c, ...patch }));
 
-  // The focus switch: on aims the session at the user's #1 gap; off puts back what they had.
-  const [beforeFocus, setBeforeFocus] = useState<SessionConfig | null>(null);
-  const toggleFocus = () => {
-    if (!focus) return;
-    if (beforeFocus) {
-      setConfig(beforeFocus);
-      setBeforeFocus(null);
-    } else {
-      setBeforeFocus(config);
-      set({ domain: focus.domain, difficulty: focus.difficulty, topics: focus.topics });
-    }
-  };
-
   const start = () => startSession({ ...config, mode });
 
   return (
     <>
-      {focus && <FocusStrip target={focus} on={beforeFocus !== null} onToggle={toggleFocus} />}
       <div className="mt-6 border-t border-line md:mt-10">
         <Row label="domain">
           <Select
@@ -182,7 +163,7 @@ function SetupForm({ initial, focus }: { initial: Preferences; focus: FocusTarge
           </p>
         )}
         <PillButton size="lg" arrow={!pending} onClick={start} disabled={pending}>
-          {pending ? "preparing your questions…" : beforeFocus ? "start focus session" : "start session"}
+          {pending ? "preparing your questions…" : "start session"}
         </PillButton>
       </div>
     </>
