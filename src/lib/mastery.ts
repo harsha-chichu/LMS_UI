@@ -1,4 +1,4 @@
-import { ADAPTIVE } from "@/lib/constants";
+import { ADAPTIVE, INSIGHTS } from "@/lib/constants";
 import type { TaggedWeakness } from "@/lib/weaknesses";
 import type { CriterionScore, Difficulty, Domain } from "@/types";
 
@@ -13,8 +13,8 @@ export interface Attempt {
   score: number | null;
   skipped: boolean;
   created_at: string;
-  /** Tagged weaknesses (migration 0019). Empty on older attempts and untagged answers. */
-  weaknesses?: TaggedWeakness[];
+  /** Tagged weaknesses (migration 0019). Null or unset when the answer wasn't analysed for them. */
+  weaknesses?: TaggedWeakness[] | null;
   /** Per-criterion scores from the eval agent (migration 0019). Empty when the fallback scored it. */
   criteria?: CriterionScore[];
   /** Position in the session, for /report/{session_id}#q{n} links. Null on older attempts. */
@@ -33,6 +33,8 @@ export interface TopicMastery {
   answered: number;
   lastPracticed: string;
   mastered: boolean;
+  /** The last INSIGHTS.trendLength scores, oldest first (skips as 0), for the trend line. */
+  history: number[];
 }
 
 export const attemptScore = (a: Pick<Attempt, "score" | "skipped">) => (a.skipped ? 0 : (a.score ?? 0));
@@ -43,7 +45,7 @@ export function topicMastery(attempts: Attempt[]): TopicMastery[] {
   const groups = new Map<
     string,
     {
-      key: Omit<TopicMastery, "attempts" | "recentAverage" | "answered" | "lastPracticed" | "mastered">;
+      key: Pick<TopicMastery, "domain" | "difficulty" | "topic">;
       scores: number[];
       skipped: boolean[];
       last: string;
@@ -74,8 +76,25 @@ export function topicMastery(attempts: Attempt[]): TopicMastery[] {
       answered,
       lastPracticed: last,
       mastered: scores.length >= ADAPTIVE.masteryMinAttempts && recentAverage >= ADAPTIVE.masteryScore,
+      history: scores.slice(0, INSIGHTS.trendLength).reverse(),
     };
   });
+}
+
+export type TopicTrend = "mastered" | "stuck" | "improving" | "new" | "steady";
+
+/**
+ * Which way a topic is going, from its recent scores: stuck after a few tries
+ * with no real gain (time to study the model answer), improving once the
+ * latest score is clearly above the first, new after a single try.
+ */
+export function topicTrend(t: Pick<TopicMastery, "mastered" | "attempts" | "history">): TopicTrend {
+  if (t.mastered) return "mastered";
+  if (t.attempts <= 1 || t.history.length <= 1) return "new";
+  const gain = t.history[t.history.length - 1] - t.history[0];
+  if (gain >= INSIGHTS.improvingGain) return "improving";
+  if (t.attempts >= INSIGHTS.stuckAttempts && gain < INSIGHTS.stuckGain) return "stuck";
+  return "steady";
 }
 
 /** A question counts as solved once the user has scored this much on it. */

@@ -63,7 +63,7 @@ describe("attemptInsights", () => {
   });
 
   it("stores nothing for untagged answers", () => {
-    expect(attemptInsights(undefined)).toEqual({ weaknesses: [], criteria: [] });
+    expect(attemptInsights(undefined)).toEqual({ weaknesses: null, criteria: [] });
   });
 });
 

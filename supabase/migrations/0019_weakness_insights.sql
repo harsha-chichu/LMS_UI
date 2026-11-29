@@ -4,13 +4,14 @@
 -- these columns but copes with them empty, so older attempts simply have no habits or skill scores.
 --
 -- Each attempt now keeps, copied from the session's evaluation when the session completes:
---   weaknesses     [{category, text}]: only when the scorer tagged them (evaluation.weaknessTags)
+--   weaknesses     [{category, text}] when the scorer tagged them (evaluation.weaknessTags); null when it
+--                  didn't (older scorers, skipped answers), so "no weaknesses" and "not analysed" differ
 --   criteria       [{name, score}]: the eval agent's per-criterion scores (evaluation.criteria)
 --   question_index the question's position in the session, for /report/{session}#q{n} links
 --   question_text  the question as asked (users can't read lms_questions directly)
 
 alter table public.lms_question_attempts
-  add column if not exists weaknesses jsonb not null default '[]'::jsonb,
+  add column if not exists weaknesses jsonb,
   add column if not exists criteria jsonb not null default '[]'::jsonb,
   add column if not exists question_index smallint,
   add column if not exists question_text text;
@@ -36,7 +37,7 @@ begin
     select
       p.*,
       coalesce((p.r ->> 'skipped')::boolean, false) or (p.r -> 'evaluation' ->> 'score') is null as was_skipped,
-      -- Weaknesses paired with their category; untagged ones (older scorers) are left out.
+      -- Weaknesses paired with their category; null when the scorer didn't tag them.
       case when jsonb_typeof(p.r -> 'evaluation' -> 'weaknessTags') = 'array'
            and jsonb_typeof(p.r -> 'evaluation' -> 'weaknesses') = 'array' then
         coalesce((
@@ -47,7 +48,7 @@ begin
                    ) order by w.i)
           from jsonb_array_elements(p.r -> 'evaluation' -> 'weaknesses') with ordinality as w(value, i)
         ), '[]'::jsonb)
-      else '[]'::jsonb end as weaknesses,
+      end as weaknesses,
       case when jsonb_typeof(p.r -> 'evaluation' -> 'criteria') = 'array'
            then p.r -> 'evaluation' -> 'criteria' else '[]'::jsonb end as criteria
     from picked p
@@ -62,7 +63,7 @@ begin
            else least(10, greatest(0, round((s.r -> 'evaluation' ->> 'score')::numeric, 1))) end,
       s.was_skipped,
       coalesce(new.completed_at, now()),
-      case when s.was_skipped then '[]'::jsonb else s.weaknesses end,
+      case when s.was_skipped then null else s.weaknesses end,
       case when s.was_skipped then '[]'::jsonb else s.criteria end,
       s.question_index,
       s.question_text

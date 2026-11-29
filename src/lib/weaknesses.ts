@@ -43,14 +43,18 @@ export interface TaggedWeakness {
 
 /**
  * The attempt columns for an evaluation, matching what lms_record_attempts copies
- * (migration 0019): untagged weaknesses are left out, since they can't be counted.
+ * (migration 0019). `weaknesses` is null when the scorer didn't tag them, so an
+ * answer with no weaknesses ([]) differs from one that wasn't analysed.
  */
-export function attemptInsights(evaluation: Evaluation | undefined): { weaknesses: TaggedWeakness[]; criteria: CriterionScore[] } {
+export function attemptInsights(evaluation: Evaluation | undefined): {
+  weaknesses: TaggedWeakness[] | null;
+  criteria: CriterionScore[];
+} {
   const tags = evaluation?.weaknessTags;
   return {
     weaknesses: tags
       ? (evaluation?.weaknesses ?? []).map((text, i) => ({ category: toCategory(tags[i]), text }))
-      : [],
+      : null,
     criteria: evaluation?.criteria ?? [],
   };
 }
