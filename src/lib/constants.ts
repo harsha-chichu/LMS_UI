@@ -1,4 +1,4 @@
-import type { Difficulty, Domain, Preferences } from "@/types";
+import type { Difficulty, Domain, Preferences, WeaknessCategory } from "@/types";
 
 export const DOMAINS: { value: Domain; label: string; short: string }[] = [
   { value: "ai-ml", label: "AI / ML", short: "ai/ml" },
@@ -86,3 +86,86 @@ export function domainShort(domain: Domain) {
 export function domainLabel(domain: Domain) {
   return DOMAINS.find((d) => d.value === domain)?.label ?? domain;
 }
+
+/**
+ * How each weakness category reads to the user: as the #1 gap's headline, as a habit's label,
+ * and the one-line fix shown with it.
+ * Keyed by the eval agent's categories (WEAKNESS_CATEGORY_VALUES in types).
+ */
+export const WEAKNESS_CATEGORIES: Record<WeaknessCategory, { headline: string; label: string; tip: string }> = {
+  no_tradeoffs: {
+    headline: "you skip the trade-offs",
+    label: "skips the trade-offs",
+    tip: "after each choice, add one sentence: “this costs us X, and I accept it because Y.”",
+  },
+  missing_edge_cases: {
+    headline: "you miss the edge cases",
+    label: "misses edge cases",
+    tip: "before you finish, ask yourself “what breaks this?” and name one case out loud.",
+  },
+  vague_no_example: {
+    headline: "you stay vague",
+    label: "stays vague, no example",
+    tip: "follow the definition with “for example…” and walk one real case through it.",
+  },
+  poor_structure: {
+    headline: "your answers lack structure",
+    label: "answer has no structure",
+    tip: "open with a one-line summary, then cover your points in that order.",
+  },
+  no_reasoning: {
+    headline: "you say what, not why",
+    label: "says what, not why",
+    tip: "for every claim, add the “because”: why it works, or why you chose it.",
+  },
+  shallow: {
+    headline: "your answers stay thin",
+    label: "too thin for the level",
+    tip: "check the level's rubric before you start, and cover each thing it asks for.",
+  },
+  factual_error: {
+    headline: "you get facts wrong",
+    label: "gets facts wrong",
+    tip: "slow down on definitions and numbers; say less, but say it right.",
+  },
+  off_question: {
+    headline: "you drift from the question",
+    label: "drifts from the question",
+    tip: "repeat the question in your first sentence, and come back to it at the end.",
+  },
+  missing_impact: {
+    headline: "your stories skip the result",
+    label: "no result or impact",
+    tip: "end every story with the outcome: a number if you can, and what you learned.",
+  },
+  other: {
+    headline: "a few different gaps",
+    label: "other gaps",
+    tip: "read the model answer for these and note what it covers that you didn't.",
+  },
+};
+
+/** When a weakness category counts as a habit, and how its status is judged (see lib/insights.ts). */
+export const INSIGHTS = {
+  /** Answers looked at for habits, newest first. */
+  habitWindow: 20,
+  /** A category is a habit once it shows up in this many of those answers. */
+  habitMin: 3,
+  /** "new" and "getting better" compare the newest half of the window with the older half. */
+  recentWindow: 10,
+  /** "getting better": the recent rate is at least this much lower than the older rate. */
+  improvingDrop: 1 / 3,
+  /** "fixed": a past habit that hasn't shown up in this many of the latest sessions. */
+  fixedAfterSessions: 3,
+  /** Skill profile: answers with criterion scores, per domain, newest first. */
+  skillWindow: 10,
+  /** ...and how many it needs before it shows. */
+  skillMin: 3,
+  /** Topic trends: scores kept per topic. */
+  trendLength: 5,
+  /** "stuck": this many tries without gaining stuckGain... */
+  stuckAttempts: 3,
+  stuckGain: 0.5,
+  /** "improving": the latest score is at least this much above the first. */
+  improvingGain: 1,
+} as const;

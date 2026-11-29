@@ -13,6 +13,32 @@ export type Domain = (typeof DOMAIN_VALUES)[number];
 
 export type Difficulty = "easy" | "medium" | "hard";
 
+/**
+ * What kind of weakness the evaluator found. The agent tags every weakness with
+ * one of these (preppy_eval_agent src/agent/state.py WeaknessCategory); keep the
+ * two lists in step. Labels and tips are in WEAKNESS_CATEGORIES (lib/constants).
+ */
+export const WEAKNESS_CATEGORY_VALUES = [
+  "no_tradeoffs",
+  "missing_edge_cases",
+  "vague_no_example",
+  "poor_structure",
+  "no_reasoning",
+  "shallow",
+  "factual_error",
+  "off_question",
+  "missing_impact",
+  "other",
+] as const;
+
+export type WeaknessCategory = (typeof WEAKNESS_CATEGORY_VALUES)[number];
+
+/** One rubric criterion's score for an answer, 0–10. */
+export interface CriterionScore {
+  name: string;
+  score: number;
+}
+
 export type AnswerMode = "voice" | "text";
 
 export interface SessionConfig {
@@ -73,6 +99,10 @@ export interface Evaluation {
   followUpAnswers?: string[];
   strengths?: string[];
   weaknesses?: string[];
+  /** One category per weakness, same order. Unset on answers scored before categories existed. */
+  weaknessTags?: WeaknessCategory[];
+  /** Score per rubric criterion. Only the eval agent sends these; unset from the fallback scorer. */
+  criteria?: CriterionScore[];
 }
 
 export interface FollowUp {
@@ -115,6 +145,23 @@ export interface SessionRow {
   completed_at: string | null;
 }
 
+/** What was measured on a session's spoken answers. */
+export interface DeliveryStats {
+  /** Spoken answers the numbers come from (follow-ups included). */
+  voiceAnswers: number;
+  wpm: number | null;
+  fillerTotal: number;
+  fillersPerMin: number | null;
+  fillerCounts: Record<string, number>;
+  /** Averages of the agent's 0–10 delivery scores; null when the agent didn't assess the audio. */
+  grammar: number | null;
+  pronunciation: number | null;
+  fluency: number | null;
+  clarity: number | null;
+  /** Average noticeable pauses per assessed answer; null when not assessed. */
+  pauses: number | null;
+}
+
 export interface MetricReading {
   /** 0–5 filled bars. */
   level: number;
@@ -135,6 +182,8 @@ export interface Report {
   summary: string;
   strengths: string[];
   improvements: string[];
+  /** Raw voice numbers, for trends across sessions. Unset on typed-only sessions and older reports. */
+  delivery?: DeliveryStats;
   communication: {
     clarity: MetricReading;
     pace: MetricReading;

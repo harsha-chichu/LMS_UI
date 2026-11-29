@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { DOMAIN_VALUES } from "@/types";
+import { DOMAIN_VALUES, WEAKNESS_CATEGORY_VALUES } from "@/types";
 import { MAX_SAVED_TEST, MAX_TOPIC_LENGTH, MAX_TOPICS } from "@/lib/constants";
 
 const domain = z.enum(DOMAIN_VALUES);
@@ -47,6 +47,8 @@ export const evaluationOutput = z.object({
   next_time: z.string(),
   strengths: z.array(z.string()),
   weaknesses: z.array(z.string()),
+  /** One per weakness, in the same order. */
+  weakness_categories: z.array(z.enum(WEAKNESS_CATEGORY_VALUES)),
   suggested_answer: z.string(),
   suggested_points: z.array(z.string()),
   /** One short model answer per follow-up listed in the prompt, in order; empty when there were none. */

@@ -4,6 +4,7 @@ import { unscoredIndexes } from "@/lib/admin/rescore";
 import { AdminError, adminRoute, check, idParam } from "@/lib/admin/route";
 import type { ReportHistory } from "@/lib/scoring";
 import { finalize, rescoreAnswer } from "@/lib/sessions/engine";
+import { attemptInsights } from "@/lib/weaknesses";
 import type { Report, SessionRow } from "@/types";
 
 // Up to 90s per answer with the eval agent (in parallel), Claude as backup, plus a new summary.
@@ -57,7 +58,7 @@ export const POST = adminRoute<RouteContext<"/api/admin/sessions/[id]/rescore">>
   if (row.status === "completed" && report) Object.assign(update, { report, total: report.total });
   check(await supabase.from("lms_sessions").update(update).eq("id", id).eq("status", row.status));
 
-  // Keep per-question stats (mastery, bank averages) in line with the new scores.
+  // Keep per-question stats (mastery, bank averages, habits) in line with the new scores.
   if (row.status === "completed") {
     for (const i of fixed) {
       const bankId = row.questions[i]?.bankId;
@@ -65,7 +66,11 @@ export const POST = adminRoute<RouteContext<"/api/admin/sessions/[id]/rescore">>
       if (bankId && typeof score === "number") {
         await supabase
           .from("lms_question_attempts")
-          .update({ score: Math.max(0, Math.min(10, Math.round(score * 10) / 10)), skipped: false })
+          .update({
+            score: Math.max(0, Math.min(10, Math.round(score * 10) / 10)),
+            skipped: false,
+            ...attemptInsights(finalResults[i].evaluation),
+          })
           .eq("session_id", id)
           .eq("question_id", bankId);
       }
