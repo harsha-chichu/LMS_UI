@@ -49,16 +49,16 @@ export function ListeningView({
       aria-label="Recording your answer"
       className="fixed inset-0 z-50 flex flex-col bg-background"
     >
-      <div className="mx-auto flex w-full max-w-[520px] flex-1 flex-col px-5 pt-6 pb-8 md:px-0">
-        <p className="text-center text-[14px] text-subtle tabular-nums">
+      <div className="mx-auto flex min-h-0 w-full max-w-[520px] flex-1 flex-col px-5 pt-6 pb-[max(2rem,env(safe-area-inset-bottom))] md:px-0">
+        <p className="shrink-0 text-center text-[14px] text-subtle tabular-nums">
           {error ? "stopped" : "listening"} · {formatClock(elapsed)}
         </p>
-        <p className="mx-auto mt-4 max-w-[440px] text-center text-[14px] leading-relaxed text-foreground/75 md:text-[15px]">
+        <p className="mx-auto mt-4 max-w-[440px] shrink-0 text-center text-[14px] leading-relaxed text-foreground/75 md:text-[15px]">
           {prompt}
         </p>
 
-        <div className="flex flex-1 items-center justify-center py-10">
-          <div className="relative flex size-[190px] items-center justify-center">
+        <div className="flex flex-1 shrink-0 items-center justify-center py-[min(2.5rem,4dvh)]">
+          <div className="relative flex size-[min(190px,24dvh)] items-center justify-center">
             {!error && (
               <>
                 <span aria-hidden className="absolute inset-0 rounded-full border border-brand/25 animate-ring-pulse" />
@@ -68,14 +68,14 @@ export function ListeningView({
                 />
               </>
             )}
-            <span aria-hidden className="absolute inset-[16px] rounded-full border border-brand/20" />
-            <span className="flex size-[128px] items-center justify-center rounded-full bg-bubble ring-1 ring-brand/80 ring-offset-4 ring-offset-background">
+            <span aria-hidden className="absolute inset-[8%] rounded-full border border-brand/20" />
+            <span className="flex size-[min(128px,16dvh)] items-center justify-center rounded-full bg-bubble ring-1 ring-brand/80 ring-offset-4 ring-offset-background">
               <Mic className="size-8 text-brand" strokeWidth={1.75} />
             </span>
           </div>
         </div>
 
-        <div ref={transcriptRef} aria-live="polite" className="max-h-[36dvh] overflow-y-auto">
+        <div ref={transcriptRef} aria-live="polite" className="max-h-[36dvh] min-h-0 overflow-y-auto">
           {error ? (
             <p className="text-[16px] text-brand">{error}</p>
           ) : transcript ? (
@@ -89,7 +89,7 @@ export function ListeningView({
           {notice && !error && <p className="mt-3 text-[14px] text-brand">{notice}</p>}
         </div>
 
-        <div className="mt-8 flex items-center justify-center gap-6">
+        <div className="mt-6 flex shrink-0 items-center justify-center gap-6 md:mt-8">
           <button
             type="button"
             onClick={onCancel}
