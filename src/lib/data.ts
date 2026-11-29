@@ -98,14 +98,27 @@ async function fetchSaved(): Promise<SavedQuestion[]> {
   return (data ?? []) as SavedQuestion[];
 }
 
+/** Added by migration 0019; the query falls back without them until it's applied. */
+const INSIGHT_COLUMNS = "weaknesses, criteria, question_index, question_text";
+
 /** The user's answered bank questions, newest first (see src/lib/mastery.ts). */
 async function fetchAttempts(): Promise<Attempt[]> {
   const { data, error } = await getSupabase()
     .from("lms_question_attempts")
-    .select("question_id, session_id, domain, difficulty, topics, score, skipped, created_at")
+    .select(`question_id, session_id, domain, difficulty, topics, score, skipped, created_at, ${INSIGHT_COLUMNS}`)
     .order("created_at", { ascending: false })
     .limit(2000);
-  if (error) throw error;
+  if (error) {
+    // Migration 0019 not applied yet: fall back to the columns every database has.
+    if (error.code !== "42703") throw error;
+    const retry = await getSupabase()
+      .from("lms_question_attempts")
+      .select("question_id, session_id, domain, difficulty, topics, score, skipped, created_at")
+      .order("created_at", { ascending: false })
+      .limit(2000);
+    if (retry.error) throw retry.error;
+    return (retry.data ?? []) as Attempt[];
+  }
   return (data ?? []) as Attempt[];
 }
 

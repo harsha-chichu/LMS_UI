@@ -20,6 +20,10 @@ export interface AgentEvaluationResult {
   suggested_points?: string[];
   /** One per follow-up asked, in order. Older agent builds don't send this. */
   followup_suggestions?: { question: string; suggested_answer: string }[];
+  /** One per weakness, same order. Older agent builds don't send this. */
+  weakness_categories?: string[];
+  /** One per rubric criterion. Older agent builds don't send this. */
+  criterion_scores?: { name: string; score: number }[];
 }
 
 export interface AgentRun {

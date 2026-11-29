@@ -1,6 +1,7 @@
 import type { AgentEvaluationResult, AgentSummary, SummaryRequest } from "@/lib/agent/client";
 import type { ReportNarrative } from "@/lib/scoring";
 import { alignFollowUpAnswers } from "@/lib/sessions/followUps";
+import { cleanCriteria, tagWeaknesses } from "@/lib/weaknesses";
 import type { Difficulty, Domain, Evaluation, FollowUp, QuestionResult, SpeechMetrics } from "@/types";
 
 /** The agent has a rubric for each LMS domain, under the same key (see its src/rubrics.py). */
@@ -24,6 +25,7 @@ const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 /** The agent's result as an Evaluation; `followUps` are the question's follow-ups, to line up their suggested answers. */
 export function toEvaluation(result: AgentEvaluationResult, followUps: Pick<FollowUp, "question">[] = []): Evaluation {
   const weakness = result.weaknesses[0];
+  const criteria = cleanCriteria(result.criterion_scores);
   return {
     score: Math.round(Math.min(10, Math.max(0, result.score)) * 10) / 10,
     feedback: result.feedback,
@@ -37,7 +39,8 @@ export function toEvaluation(result: AgentEvaluationResult, followUps: Pick<Foll
       (result.followup_suggestions ?? []).map((s) => ({ question: s.question, answer: s.suggested_answer ?? "" })),
     ),
     strengths: result.strengths,
-    weaknesses: result.weaknesses,
+    ...tagWeaknesses(result.weaknesses, result.weakness_categories),
+    ...(criteria.length ? { criteria } : {}),
   };
 }
 

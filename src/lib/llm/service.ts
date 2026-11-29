@@ -9,6 +9,7 @@ import {
   questionsPrompt,
 } from "@/lib/llm/prompts";
 import { alignFollowUpAnswers } from "@/lib/sessions/followUps";
+import { tagWeaknesses } from "@/lib/weaknesses";
 import { evaluationOutput, followUpOutput, narrativeOutput, questionsOutput } from "@/lib/llm/schemas";
 import type { ReportNarrative } from "@/lib/scoring";
 import type { Difficulty, Domain, Evaluation, QuestionResult, SpeechMetrics } from "@/types";
@@ -73,7 +74,7 @@ export async function evaluateAnswer(input: {
     feedback: out.feedback.trim(),
     nextTime: out.next_time.trim(),
     strengths: out.strengths.map((s) => s.trim()).filter(Boolean).slice(0, 3),
-    weaknesses: out.weaknesses.map((s) => s.trim()).filter(Boolean).slice(0, 3),
+    ...tagWeaknesses(out.weaknesses, out.weakness_categories, 3),
     suggestedAnswer: out.suggested_answer.trim() || undefined,
     suggestedPoints: out.suggested_points.map((p) => p.trim()).filter(Boolean).slice(0, 5),
     followUpAnswers: alignFollowUpAnswers(

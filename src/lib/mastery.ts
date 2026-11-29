@@ -1,5 +1,6 @@
 import { ADAPTIVE } from "@/lib/constants";
-import type { Difficulty, Domain } from "@/types";
+import type { TaggedWeakness } from "@/lib/weaknesses";
+import type { CriterionScore, Difficulty, Domain } from "@/types";
 
 /** A row of lms_question_attempts. */
 export interface Attempt {
@@ -12,6 +13,13 @@ export interface Attempt {
   score: number | null;
   skipped: boolean;
   created_at: string;
+  /** Tagged weaknesses (migration 0019). Empty on older attempts and untagged answers. */
+  weaknesses?: TaggedWeakness[];
+  /** Per-criterion scores from the eval agent (migration 0019). Empty when the fallback scored it. */
+  criteria?: CriterionScore[];
+  /** Position in the session, for /report/{session_id}#q{n} links. Null on older attempts. */
+  question_index?: number | null;
+  question_text?: string | null;
 }
 
 export interface TopicMastery {

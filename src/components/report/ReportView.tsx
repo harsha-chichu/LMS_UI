@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Check, Lightbulb, TrendingUp } from "lucide-react";
 import { useParams, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 import { AppColumn, BackHeader, Card, CardHead, ProfileColumn, SectionLabel } from "@/components/common/Layout";
 import { PillButton, PillLink } from "@/components/common/PillButton";
 import { SaveButton } from "@/components/common/SaveButton";
@@ -58,6 +59,7 @@ export function ReportBody({
   backHref?: string;
 }) {
   const { config, communication: comm } = report;
+  const [open, setOpen] = useOpenQuestion(report.questions.length);
 
   return (
     <ProfileColumn className="pb-12">
@@ -158,9 +160,14 @@ export function ReportBody({
         <SectionLabel>question by question</SectionLabel>
         <p className="text-[13px] text-subtle">scores out of 10</p>
       </div>
-      <Accordion defaultValue={[0]} className="gap-3">
+      <Accordion value={open} onValueChange={(v) => setOpen(v as number[])} className="gap-3">
         {report.questions.map((q, i) => (
-          <AccordionItem key={i} value={i} className="rounded-[18px] border-0 bg-surface not-last:border-b-0">
+          <AccordionItem
+            key={i}
+            value={i}
+            id={`q${i + 1}`}
+            className="scroll-mt-4 rounded-[18px] border-0 bg-surface not-last:border-b-0"
+          >
             <AccordionTrigger className="items-center gap-3.5 rounded-[18px] px-4 py-4 hover:no-underline sm:px-5 [&_[data-slot=accordion-trigger-icon]]:ml-0 [&_[data-slot=accordion-trigger-icon]]:size-4">
               <Arc
                 size={46}
@@ -220,6 +227,22 @@ export function ReportBody({
 }
 
 /** One of the two scores behind the total, as a labelled bar out of 100. */
+/**
+ * Which questions are open: the first, or the one a `#q{n}` link points at
+ * (evidence links on the profile's focus tab), scrolled into view.
+ */
+function useOpenQuestion(count: number) {
+  const [open, setOpen] = useState<number[]>(() => {
+    const n = typeof window === "undefined" ? 0 : Number(window.location.hash.match(/^#q(\d+)$/)?.[1] ?? 0);
+    return [n >= 1 && n <= count ? n - 1 : 0];
+  });
+  useEffect(() => {
+    const target = window.location.hash.match(/^#q\d+$/) && document.getElementById(window.location.hash.slice(1));
+    target?.scrollIntoView({ block: "start" });
+  }, []);
+  return [open, setOpen] as const;
+}
+
 function ScoreLine({ label, note, value }: { label: string; note: string; value: number | null }) {
   return (
     <div className="grid grid-cols-[1fr_auto] items-baseline gap-x-3 gap-y-1.5">

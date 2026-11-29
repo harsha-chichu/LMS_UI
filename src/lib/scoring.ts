@@ -1,5 +1,13 @@
 import { ANSWER_WEIGHT, COMMUNICATION_WEIGHT } from "@/lib/constants";
-import type { AgentCommunication, MetricReading, QuestionResult, Report, SessionConfig, SpeechMetrics } from "@/types";
+import type {
+  AgentCommunication,
+  DeliveryStats,
+  MetricReading,
+  QuestionResult,
+  Report,
+  SessionConfig,
+  SpeechMetrics,
+} from "@/types";
 
 /** The qualitative half of a report, written by the LLM. */
 export interface ReportNarrative {
@@ -91,6 +99,28 @@ function clarityFromAgent(comms: AgentCommunication[]): MetricReading {
   };
 }
 
+/** The session's raw voice numbers, kept on the report so the profile can show trends. Null with no voice answers. */
+export function deliveryStats(results: QuestionResult[], metrics: SpeechMetrics): DeliveryStats | null {
+  const voiceAnswers = results
+    .flatMap((r) => [r.answer, ...r.followUps.map((f) => f.answer)])
+    .filter((t) => t?.mode === "voice").length;
+  if (!voiceAnswers) return null;
+  const comms = agentCommunication(results);
+  const avg = (pick: (c: AgentCommunication) => number) => (comms.length ? round1(mean(comms.map(pick))) : null);
+  return {
+    voiceAnswers,
+    wpm: metrics.wpm,
+    fillerTotal: metrics.fillerTotal,
+    fillersPerMin: metrics.fillersPerMin,
+    fillerCounts: metrics.fillerCounts,
+    grammar: avg((c) => c.grammar_score),
+    pronunciation: avg((c) => c.pronunciation_score),
+    fluency: avg((c) => c.fluency_score),
+    clarity: avg((c) => c.clarity_score),
+    pauses: avg((c) => c.pause_count),
+  };
+}
+
 export function buildReport(input: {
   id: string;
   config: SessionConfig;
@@ -110,6 +140,7 @@ export function buildReport(input: {
   );
 
   const comms = agentCommunication(results);
+  const delivery = deliveryStats(results, metrics);
   const clarity = comms.length ? clarityFromAgent(comms) : narrative.clarity;
   const pace = paceReading(metrics.wpm);
   const fillers = fillerReading(metrics);
@@ -146,6 +177,7 @@ export function buildReport(input: {
     summary: narrative.summary,
     strengths: narrative.strengths,
     improvements: narrative.improvements,
+    ...(delivery ? { delivery } : {}),
     communication: {
       clarity,
       confidence: narrative.confidence,
