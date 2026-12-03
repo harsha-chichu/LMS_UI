@@ -1,0 +1,195 @@
+domain,difficulty,text,topics
+ai-ml,easy,"how does linear regression find its coefficients, and what assumptions does it make?",ml fundamentals
+ai-ml,easy,why does logistic regression use a sigmoid and log loss instead of squared error?,ml fundamentals
+ai-ml,easy,what is the difference between l1 and l2 regularization?,ml fundamentals
+ai-ml,easy,what is the difference between bagging and boosting?,ml fundamentals
+ai-ml,easy,how does a random forest reduce overfitting compared with a single decision tree?,ml fundamentals
+ai-ml,easy,what is the difference between gini impurity and entropy when a decision tree chooses a split?,ml fundamentals
+ai-ml,easy,"how does k-means clustering work, and how do you choose k?",ml fundamentals
+ai-ml,easy,"what is pca, and when would you use it?",ml fundamentals
+ai-ml,easy,what is the curse of dimensionality?,ml fundamentals
+ai-ml,easy,why do some algorithms need feature scaling and others don't?,ml fundamentals
+ai-ml,easy,how would you encode a categorical feature with thousands of distinct values?,ml fundamentals
+ai-ml,easy,what is the difference between a parametric and a non-parametric model? give an example of each.,ml fundamentals
+ai-ml,easy,"what does naive bayes assume, and why does it still work well for text classification?",ml fundamentals
+ai-ml,easy,what is a support vector machine trying to maximize?,ml fundamentals
+ai-ml,easy,"what is the kernel trick, and why is it useful?",ml fundamentals
+ai-ml,easy,what is the difference between a generative and a discriminative model?,ml fundamentals
+ai-ml,easy,"what is the difference between mean squared error and mean absolute error, and when would you prefer each?",ml fundamentals
+ai-ml,easy,"what is underfitting, and how do you spot it?",ml fundamentals
+ai-ml,easy,"what is a hyperparameter, and how is it different from a model parameter?",ml fundamentals
+ai-ml,easy,"what is a decision boundary, and how does it look for logistic regression compared with a decision tree?",ml fundamentals
+ai-ml,easy,"what is stratified sampling when splitting data, and when is it necessary?",ml fundamentals
+ai-ml,easy,"what does r-squared tell you about a regression model, and when can it mislead you?",ml fundamentals;evaluation
+ai-ml,medium,"explain how gradient boosting builds its trees, and what the learning rate and number of trees trade off.",ml fundamentals
+ai-ml,medium,"your random forest shows 99% training accuracy and 80% validation accuracy. is that a problem, and what would you change?",ml fundamentals
+ai-ml,medium,how would you handle missing values differently for a linear model and a gradient-boosted tree?,ml fundamentals
+ai-ml,medium,"when would you use target encoding, and how do you stop it from leaking the label?",ml fundamentals
+ai-ml,medium,"explain the maximum likelihood view of linear and logistic regression, and how regularization fits into it.",ml fundamentals
+ai-ml,medium,how would you detect and deal with multicollinearity in a regression model?,ml fundamentals
+ai-ml,medium,"how do you calibrate a classifier's probabilities, and why would you need to?",ml fundamentals;evaluation
+ai-ml,medium,"compare k-means, dbscan and hierarchical clustering. when would you pick each?",ml fundamentals
+ai-ml,medium,how would you evaluate a clustering when you have no labels?,ml fundamentals;evaluation
+ai-ml,medium,"how is pca different from t-sne or umap, and how can each mislead you?",ml fundamentals
+ai-ml,medium,how do you tune hyperparameters efficiently when each training run takes hours?,ml fundamentals
+ai-ml,medium,how would you do cross-validation for time series data?,ml fundamentals;evaluation
+ai-ml,medium,explain how an svm with an rbf kernel behaves as you change c and gamma.,ml fundamentals
+ai-ml,medium,"how do decision trees handle continuous features and interactions, and why don't they care about monotonic transformations of a feature?",ml fundamentals
+ai-ml,medium,why can feature importance from a random forest be misleading?,ml fundamentals
+ai-ml,medium,walk through how you would build a first model to predict house prices from raw data.,ml fundamentals
+ai-ml,medium,"which loss function would you use for a regression problem with heavy outliers, and why?",ml fundamentals
+ai-ml,medium,"how would you model a target with a natural order, like ratings from 1 to 5?",ml fundamentals
+ai-ml,medium,how would you approach anomaly detection when you have no labelled anomalies?,ml fundamentals
+ai-ml,medium,"how do gaussian mixture models differ from k-means, and what is the expectation-maximization idea behind them?",ml fundamentals
+ai-ml,medium,"how would you build a spam classifier from scratch, and what would your first baseline be?",ml fundamentals
+ai-ml,hard,"why do gradient-boosted trees usually beat neural networks on tabular data, and when does that stop being true?",ml fundamentals
+ai-ml,hard,"describe the gradient of log loss with respect to a logistic regression weight, and what it tells you about how the model learns.",ml fundamentals
+ai-ml,hard,"your training and production feature distributions differ, but the relationship between features and label looks the same. how do you adapt the model?",ml fundamentals
+ai-ml,hard,how would you build a classifier when you only have positive examples and a large pool of unlabelled ones?,ml fundamentals
+ai-ml,hard,"design an approach for a classifier with 5,000 classes and a long tail of rare classes.",ml fundamentals
+ai-ml,hard,"your gradient-boosted model scores well offline but its predictions change a lot every weekly retrain. why, and how do you stabilize it?",ml fundamentals
+ai-ml,hard,"how would you explain an individual prediction from a black-box model to a business stakeholder, and what are the pitfalls of shap values?",ml fundamentals;responsible ai
+ai-ml,hard,how would you design features for a fraud model that must score each transaction in under 20 milliseconds?,ml fundamentals;mlops & production
+ai-ml,hard,you suspect your model's strong performance comes from a shortcut in the data rather than the real signal. how do you prove it and fix it?,ml fundamentals
+ai-ml,hard,how would you combine a rules-based system and an ml model in a production decision system?,ml fundamentals;mlops & production
+ai-ml,hard,"how do you train and evaluate a model when the labels only exist for cases a previous model approved, like loans?",ml fundamentals;evaluation
+ai-ml,hard,walk through how you would build a recommendation model from implicit feedback like views and purchases.,ml fundamentals
+ai-ml,hard,how would you forecast sales for thousands of store and product combinations?,ml fundamentals
+ai-ml,hard,"how would you decide between one global model and separate models per segment, like per country?",ml fundamentals
+ai-ml,hard,how would you build a classifier where a false negative costs 50 times more than a false positive?,ml fundamentals;evaluation
+ai-ml,easy,"compare relu, sigmoid and tanh as activation functions. why did relu become the default?",deep learning
+ai-ml,easy,"what is the difference between sgd, sgd with momentum and adam?",deep learning
+ai-ml,easy,"what is the vanishing gradient problem, and how do modern networks avoid it?",deep learning
+ai-ml,easy,why can't we initialize all the weights of a neural network to zero?,deep learning
+ai-ml,easy,"what is a convolution in a cnn, and why does it work better than a fully connected layer for images?",deep learning
+ai-ml,easy,what do pooling layers do in a cnn?,deep learning
+ai-ml,easy,"what is a recurrent neural network, and what makes it hard to train on long sequences?",deep learning
+ai-ml,easy,"what is softmax, and why is it usually paired with cross-entropy loss?",deep learning
+ai-ml,easy,"what is early stopping, and how does it act as regularization?",deep learning
+ai-ml,easy,what is data augmentation? give examples for images and for text.,deep learning
+ai-ml,easy,what is the difference between using a pretrained network as a feature extractor and fine-tuning it?,deep learning
+ai-ml,easy,"what is an autoencoder, and what can you use it for?",deep learning
+ai-ml,easy,what happens if the learning rate is too high or too low?,deep learning
+ai-ml,easy,"what is a residual or skip connection, and why did it allow much deeper networks?",deep learning
+ai-ml,easy,what is the difference between batch normalization and layer normalization?,deep learning
+ai-ml,easy,why might you train a model on one loss but report a different metric?,deep learning;evaluation
+ai-ml,easy,"what is the difference between encoder-only, decoder-only and encoder-decoder transformers? give an example of each.",deep learning;llms & rag
+ai-ml,easy,"what is positional encoding, and why do transformers need it?",deep learning
+ai-ml,easy,"what is a generative adversarial network, in plain words?",deep learning
+ai-ml,easy,"how would you read training and validation loss curves to tell whether a network is overfitting, underfitting or training well?",deep learning
+ai-ml,easy,"what is word2vec, and how does it learn word embeddings?",deep learning
+ai-ml,easy,why are gpus so much faster than cpus for training neural networks?,deep learning
+ai-ml,easy,"what is the difference between channels, filters and feature maps in a cnn?",deep learning
+ai-ml,easy,"what is label smoothing, and why might it help?",deep learning
+ai-ml,medium,"walk through what happens in one training step of a neural network, from input batch to weight update.",deep learning
+ai-ml,medium,"why does adam sometimes generalize worse than sgd, and what does adamw fix?",deep learning
+ai-ml,medium,explain how an lstm's gates help it remember information over long sequences.,deep learning
+ai-ml,medium,a 3x3 convolution with stride 2 and padding 1 takes a 64x64 input with 32 channels and outputs 64 channels. what is the output shape and how many parameters does it have?,deep learning
+ai-ml,medium,"how does the receptive field grow through a cnn, and why does it matter?",deep learning
+ai-ml,medium,"explain scaled dot-product attention, including why we divide by the square root of the key dimension.",deep learning
+ai-ml,medium,what does multi-head attention add over a single attention head?,deep learning
+ai-ml,medium,"why does self-attention cost grow quadratically with sequence length, and what are common ways around it?",deep learning
+ai-ml,medium,"what is a kv cache in transformer inference, and what does it trade off?",deep learning;llms & rag
+ai-ml,medium,"how does dropout behave differently during training and inference, and why?",deep learning
+ai-ml,medium,your validation loss starts rising while validation accuracy keeps improving. what's going on?,deep learning;evaluation
+ai-ml,medium,"how would you choose a batch size, and how does it interact with the learning rate?",deep learning
+ai-ml,medium,"what is learning rate warmup, and why do transformers usually need it?",deep learning
+ai-ml,medium,"what is gradient clipping, and when should you use it?",deep learning
+ai-ml,medium,how is a variational autoencoder different from a plain autoencoder?,deep learning
+ai-ml,medium,explain at a high level how diffusion models generate images.,deep learning
+ai-ml,medium,"what is contrastive learning, and how does a model like clip learn from image-text pairs?",deep learning
+ai-ml,medium,"how does mixed-precision training speed things up, and what can go wrong?",deep learning
+ai-ml,medium,"what is lora, and why does it make fine-tuning cheaper?",deep learning;llms & rag
+ai-ml,medium,"how would you fine-tune a pretrained vision model on images that look nothing like imagenet, such as x-rays?",deep learning
+ai-ml,medium,"what is knowledge distillation, and why can a small student beat the same model trained from scratch?",deep learning
+ai-ml,medium,"how do you tell whether training is bottlenecked by the gpu, the data loader or something else?",deep learning;mlops & production
+ai-ml,medium,"what is subword tokenization like bpe, and how does it affect a language model?",deep learning;llms & rag
+ai-ml,medium,"how do vision transformers process images, and why do they usually need more data than cnns?",deep learning
+ai-ml,medium,"what is weight decay, and how is it related to l2 regularization?",deep learning;ml fundamentals
+ai-ml,medium,"how would you build a model to segment objects in images, and how is it different from classification?",deep learning
+ai-ml,medium,how do you handle variable-length sequences in a batch when training a sequence model?,deep learning
+ai-ml,hard,your model trains fine in fp32 but produces nans as soon as you switch to fp16. what's happening and how do you fix it?,deep learning
+ai-ml,hard,"a 70-billion-parameter model doesn't fit on one gpu. explain how you'd split training using data, tensor and pipeline parallelism, or sharding like fsdp.",deep learning
+ai-ml,hard,why do most large transformers put layer norm before the attention and feed-forward blocks instead of after?,deep learning
+ai-ml,hard,"how would you design a model that answers questions about product photos, using both images and text?",deep learning
+ai-ml,hard,"what causes mode collapse in gans, and how would you detect and reduce it?",deep learning
+ai-ml,hard,how would you train a good image classifier with 100 labelled images per class but a million unlabelled images?,deep learning
+ai-ml,hard,your image model's accuracy drops sharply on photos from a new camera. how do you diagnose it and make the model more robust?,deep learning
+ai-ml,hard,"how would you extend a transformer trained on 4,000-token contexts to work well on 32,000 tokens?",deep learning;llms & rag
+ai-ml,hard,how would you decide model size and number of training tokens for a fixed compute budget?,deep learning;llms & rag
+ai-ml,hard,"compare post-training quantization, quantization-aware training and pruning. how do you choose, and how do you check you didn't break the model?",deep learning;mlops & production
+ai-ml,hard,why might a model with lower training loss generalize worse? discuss sharp and flat minima and what training choices affect them.,deep learning
+ai-ml,hard,"after fine-tuning a language model, it repeats itself and writes worse than the base model. what could have gone wrong?",deep learning;llms & rag
+ai-ml,hard,"explain what rlhf does after supervised fine-tuning, and how dpo simplifies it.",deep learning;llms & rag
+ai-ml,hard,how would you investigate what a trained neural network has actually learned?,deep learning;responsible ai
+ai-ml,hard,what are the trade-offs of mixture-of-experts models compared with dense models of similar quality?,deep learning
+ai-ml,hard,how would you train an embedding model for semantic search over your company's own documents?,deep learning;llms & rag
+ai-ml,hard,how would you speed up text generation from a language model without changing its outputs?,deep learning;mlops & production
+ai-ml,hard,your model needs to work in a low-resource language with very little labelled data. how do you approach it?,deep learning
+ai-ml,easy,what is the difference between a base model and an instruction-tuned model?,llms & rag
+ai-ml,easy,"what is few-shot prompting, and when does it help?",llms & rag
+ai-ml,easy,what is the difference between top-k and top-p sampling?,llms & rag
+ai-ml,easy,why do language models sometimes struggle to count letters in a word or do exact arithmetic?,llms & rag
+ai-ml,easy,"what is a system prompt, and what should and shouldn't go in it?",llms & rag
+ai-ml,easy,what is tool use or function calling in a language model?,llms & rag
+ai-ml,easy,"what is cosine similarity, and why is it used to compare embeddings?",llms & rag
+ai-ml,easy,"what is quantization of a language model, and why is a 4-bit model attractive?",llms & rag;mlops & production
+ai-ml,medium,"how does approximate nearest neighbour search like hnsw work, and what do you give up for speed?",llms & rag
+ai-ml,medium,how would you decide whether a question needs retrieval at all before running your rag pipeline?,llms & rag
+ai-ml,medium,how would you get a language model to extract fields from invoices reliably?,llms & rag
+ai-ml,medium,how would you answer a question that needs information combined from several documents?,llms & rag
+ai-ml,medium,"what is chain-of-thought prompting, and when does it hurt rather than help?",llms & rag
+ai-ml,medium,how would you handle memory for a chatbot whose conversations run longer than the context window?,llms & rag
+ai-ml,medium,how would you choose an embedding model for a retrieval system?,llms & rag
+ai-ml,medium,"what is the difference between an llm agent and a fixed llm workflow, and when would you choose each?",llms & rag
+ai-ml,medium,how would you add citations to a rag answer so users can check each claim?,llms & rag
+ai-ml,medium,how do prompt caching and batching reduce the cost of an llm feature?,llms & rag;mlops & production
+ai-ml,medium,how would you reduce how often your assistant refuses reasonable requests without making it unsafe?,llms & rag;responsible ai
+ai-ml,hard,design a system that answers questions about a large codebase using a language model.,llms & rag
+ai-ml,hard,"how would you build a text-to-sql assistant for business users, and stop it from giving confidently wrong numbers?",llms & rag
+ai-ml,hard,your agent works in demos but fails 30% of real multi-step tasks. how do you find where it breaks and improve it?,llms & rag
+ai-ml,hard,how would you decide between long-context prompting and rag for a document q&a product?,llms & rag
+ai-ml,hard,design a pipeline that uses a language model to generate synthetic training data without hurting quality.,llms & rag
+ai-ml,hard,how would you keep an llm feature working when your model provider has an outage?,llms & rag;mlops & production
+ai-ml,easy,"what is log loss, and why is it a stricter metric than accuracy?",evaluation
+ai-ml,easy,what is the difference between macro-averaged and micro-averaged f1?,evaluation
+ai-ml,easy,"which metrics would you use for a regression model, and how would you explain them to a non-technical person?",evaluation
+ai-ml,easy,"what is pr-auc, and when is it more informative than roc-auc?",evaluation
+ai-ml,easy,why does random k-fold cross-validation go wrong when the same user appears in many rows?,evaluation;ml fundamentals
+ai-ml,medium,how would you evaluate a ranking or search model?,evaluation
+ai-ml,medium,how would you put a confidence interval around a model's metric when the test set is small?,evaluation
+ai-ml,medium,how would you evaluate an object detection model?,evaluation;deep learning
+ai-ml,medium,how do you evaluate the retrieval and generation parts of a rag system separately?,evaluation;llms & rag
+ai-ml,medium,"your model has 95% test accuracy, but stakeholders don't trust it. how would you build that trust?",evaluation
+ai-ml,medium,how would you check whether an llm judge favours longer or more confident answers?,evaluation;llms & rag
+ai-ml,medium,how would you evaluate a speech recognition system?,evaluation;deep learning
+ai-ml,hard,how do you evaluate a generative text or image model when quality is subjective?,evaluation
+ai-ml,hard,design an offline evaluation that predicts how a new recommendation ranking will perform online.,evaluation
+ai-ml,hard,how would you set up evaluation for a model used by customers in 20 countries?,evaluation
+ai-ml,hard,your evaluation set is two years old and models now score 98% on it. what do you do?,evaluation
+ai-ml,easy,what is the difference between data drift and concept drift?,mlops & production
+ai-ml,easy,"what is a model registry, and why would a team use one?",mlops & production
+ai-ml,easy,why would you package a model in a container for deployment?,mlops & production
+ai-ml,easy,what does it take to make an ml experiment reproducible?,mlops & production
+ai-ml,medium,how would you design a training pipeline that anyone on the team can rerun from scratch?,mlops & production
+ai-ml,medium,how would you serve a deep learning model with low latency on gpus?,mlops & production;deep learning
+ai-ml,medium,what tests would you write for an ml pipeline beyond ordinary unit tests?,mlops & production
+ai-ml,medium,how do you avoid point-in-time leakage when building training features from event logs?,mlops & production
+ai-ml,medium,how would you set up alerting for a model in production without flooding the team with false alarms?,mlops & production
+ai-ml,medium,how do you safely switch the embedding model behind a vector search index?,mlops & production;llms & rag
+ai-ml,hard,design the infrastructure for a model that must be retrained every day on fresh data.,mlops & production
+ai-ml,hard,your gpu bill for model training doubled this quarter. how do you find and cut the waste?,mlops & production
+ai-ml,hard,how would you run a/b tests between ml models when each variant needs its own features and serving path?,mlops & production
+ai-ml,hard,you want to host a large language model yourself instead of using an api. what decides the hardware and serving setup?,mlops & production;llms & rag
+ai-ml,easy,what is the difference between demographic parity and equal opportunity as fairness measures?,responsible ai
+ai-ml,easy,how can a large model leak private information from its training data?,responsible ai
+ai-ml,easy,why can a model trained on historical decisions reproduce past discrimination?,responsible ai
+ai-ml,easy,what is a jailbreak in the context of language models?,responsible ai
+ai-ml,medium,why isn't dropping a sensitive attribute enough to stop a model from using it?,responsible ai
+ai-ml,medium,"what is differential privacy, and what does it cost you when training a model?",responsible ai
+ai-ml,medium,how would you design human review for an ai system that makes high-stakes decisions?,responsible ai
+ai-ml,medium,how would you detect whether content generated by your product is being misused?,responsible ai
+ai-ml,medium,how would you test a language model product for harmful outputs in languages other than english?,responsible ai;llms & rag
+ai-ml,hard,a fairness audit shows your model is calibrated across groups but has very different false positive rates. what do you do?,responsible ai
+ai-ml,hard,design a safety evaluation for an assistant that can browse the web and send emails on a user's behalf.,responsible ai;llms & rag
+ai-ml,hard,the most accurate model uses a feature your legal team says is risky. how do you handle it?,responsible ai
