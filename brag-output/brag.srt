@@ -1,75 +1,75 @@
 1
-00:00:00,250 --> 00:00:02,608
-Reading model answers isn't practice.
+00:00:00,500 --> 00:00:01,702
+The night before.
 
 2
-00:00:03,250 --> 00:00:04,700
-You rehearse in your head.
+00:00:02,000 --> 00:00:03,733
+Forty model answers in.
 
 3
-00:00:04,750 --> 00:00:06,327
-Nobody pushes back.
+00:00:04,000 --> 00:00:05,079
+You know this.
 
 4
-00:00:06,500 --> 00:00:08,565
-You never hear what good sounds like.
+00:00:06,000 --> 00:00:09,263
+YOU: So I'd check whether the right passage is even in the top-k.
 
 5
-00:00:10,500 --> 00:00:11,623
-Meet Preppy.
+00:00:09,500 --> 00:00:15,281
+INTERVIEWER: Okay. Using only logs, how would you tell a retrieval failure from a generation failure?
 
 6
-00:00:11,750 --> 00:00:13,786
-Interview practice that talks back.
+00:00:15,750 --> 00:00:17,693
+YOU: Um...
 
 7
-00:00:14,250 --> 00:00:15,610
-Here's how it works.
+00:00:21,000 --> 00:00:21,932
+You knew it.
 
 8
-00:00:17,250 --> 00:00:19,854
-Pick from seven domains, at three levels.
+00:00:22,000 --> 00:00:23,913
+You'd just never said it out loud.
 
 9
-00:00:20,250 --> 00:00:21,450
-Answer out loud.
+00:00:24,750 --> 00:00:26,640
+So say it out loud first.
 
 10
-00:00:21,500 --> 00:00:23,289
-Your words appear as you speak.
+00:00:28,500 --> 00:00:29,623
+Meet Preppy.
 
 11
-00:00:23,750 --> 00:00:27,886
-If an answer's thin, you get the follow-up a real interviewer would ask.
+00:00:30,250 --> 00:00:33,038
+It asks real interview questions, and listens.
 
 12
-00:00:28,750 --> 00:00:30,409
-Then a score out of a hundred.
+00:00:33,750 --> 00:00:37,323
+Then it pushes back with the follow-up, before an interviewer does.
 
 13
-00:00:30,500 --> 00:00:33,868
-Seventy percent what you said, thirty percent how you said it.
+00:00:38,750 --> 00:00:42,537
+INTERVIEWER: How would you tell a retrieval failure from a generation failure?
 
 14
-00:00:34,250 --> 00:00:37,226
-Plus the answer you should have given, for every question.
+00:00:42,750 --> 00:00:48,654
+YOU: Log the top-k. If the right passage isn't there, it's retrieval. If it is, it's generation.
 
 15
-00:00:38,250 --> 00:00:40,347
-Retry, and watch the number move.
+00:00:48,750 --> 00:00:50,097
+INTERVIEWER: That's exactly it.
 
 16
-00:00:41,250 --> 00:00:42,131
+00:00:53,750 --> 00:00:54,631
 Preppy.
 
 17
-00:00:42,250 --> 00:00:43,450
+00:00:54,750 --> 00:00:55,950
 Say it out loud.
 
 18
-00:00:43,500 --> 00:00:44,700
+00:00:56,000 --> 00:00:57,200
 Get the follow-up.
 
 19
-00:00:44,750 --> 00:00:45,711
+00:00:57,250 --> 00:00:58,211
 Get better.

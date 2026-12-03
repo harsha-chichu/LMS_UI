@@ -22,57 +22,104 @@
 <body class="flex min-h-full flex-col bg-black text-white">
 <div id="stage" class="relative h-screen w-screen overflow-hidden bg-background">
 
-  <!-- S1 · the problem, in the landing page's own words -->
-  <section id="s1" class="scene flex items-center justify-center">
-    <div class="landing-grid pointer-events-none absolute inset-x-0 top-0 h-[720px] opacity-60"></div>
-    <h1 id="s1-text" class="relative max-w-[980px] text-center text-[76px] leading-[1.02] font-semibold tracking-[-0.04em] text-balance v:max-w-[500px] v:text-[62px]"><span class="w">reading</span> <span class="w">model</span> <span class="w">answers</span> <span class="w text-brand-gradient">isn't</span> <span class="w text-brand-gradient">practice.</span></h1>
+  <!-- S1 · the night before -->
+  <section id="night" class="scene flex items-center justify-center v:pt-[60px] v:pb-[180px]">
+    <div class="landing-grid pointer-events-none absolute inset-x-0 top-0 h-[720px] opacity-40"></div>
+    <div class="relative grid w-full max-w-[1040px] grid-cols-[1fr_1.05fr] items-center gap-16 v:max-w-[500px] v:grid-cols-1 v:gap-12">
+      <div id="clock-wrap" class="v:text-center">
+        <p class="text-[168px] leading-[0.9] font-semibold tracking-[-0.06em] tabular-nums v:text-[132px]">11<span id="colon">:</span>48<span class="ml-3 text-[36px] font-medium tracking-tight text-subtle">pm</span></p>
+        <p id="night-line" class="mt-6 text-[30px] font-medium tracking-[-0.02em] text-subtle v:mt-4 v:text-[26px]">the night before.</p>
+      </div>
+      <div>
+        <ul class="space-y-2.5">
+          <li class="tab flex items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3"><icon name="file-text" class="size-[18px] shrink-0 text-subtle" sw="1.75"></icon><span class="truncate text-[16px] text-foreground/85">top 50 ml interview questions (with answers)</span></li>
+          <li class="tab flex items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3"><icon name="file-text" class="size-[18px] shrink-0 text-subtle" sw="1.75"></icon><span class="truncate text-[16px] text-foreground/85">rag interview questions: model answers</span></li>
+          <li class="tab flex items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3"><icon name="book-open" class="size-[18px] shrink-0 text-subtle" sw="1.75"></icon><span class="truncate text-[16px] text-foreground/85">system design cheat sheet</span></li>
+          <li class="tab flex items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3"><icon name="file-text" class="size-[18px] shrink-0 text-subtle" sw="1.75"></icon><span class="truncate text-[16px] text-foreground/85">how to answer "walk me through your project"</span></li>
+          <li class="tab flex items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3"><icon name="file-text" class="size-[18px] shrink-0 text-subtle" sw="1.75"></icon><span class="truncate text-[16px] text-foreground/85">ml interview notes (final) (2).pdf</span></li>
+        </ul>
+        <div id="notif" class="mt-6 flex items-center gap-4 rounded-2xl border border-brand/35 bg-surface-2 px-5 py-4 shadow-[0_24px_60px_-28px_color-mix(in_srgb,var(--brand)_60%,transparent)]">
+          <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-brand/15"><icon name="calendar" class="size-5 text-brand" sw="1.75"></icon></span>
+          <div class="min-w-0">
+            <p class="text-[13px] text-subtle">tomorrow</p>
+            <p class="text-[19px] font-medium tracking-tight">interview · 10:00 am</p>
+          </div>
+        </div>
+      </div>
+    </div>
   </section>
 
-  <!-- S2 + S4 · the landing "why it works" cards: the problem, then what Preppy changes -->
-  <section id="cards" class="scene flex flex-col items-center justify-center">
-    <div class="landing-grid pointer-events-none absolute inset-x-0 top-0 h-[720px] opacity-60"></div>
-    <p id="cards-eyebrow" class="relative mb-6 w-full max-w-[1040px] text-[13px] text-brand md:text-[14px] v:max-w-[500px]">why it works</p>
-    <ul class="relative grid w-full max-w-[1040px] grid-cols-3 gap-5 v:max-w-[500px] v:grid-cols-1 v:gap-4">
-      <li class="wcard rounded-3xl border border-line bg-surface/60 p-6">
-        <div class="grid min-h-[168px] v:min-h-[112px] [&>*]:col-start-1 [&>*]:row-start-1">
-          <div class="pb flex flex-col justify-between gap-5">
-            <icon name="x" class="size-6 text-faint" sw="1.75"></icon>
-            <p class="text-[28px] leading-[1.12] font-medium tracking-[-0.02em] text-foreground/90 v:text-[26px]">you rehearse in your head</p>
+  <!-- S2 + S6 · the interview, then the next one (a generic call, in the app's own styling) -->
+  <section id="call" class="scene">
+    <div class="relative mx-auto flex h-full w-full max-w-[1040px] flex-col justify-center v:max-w-[500px] v:pt-[150px] v:pb-[250px]">
+      <div id="call-head" class="flex items-center justify-between text-[15px] text-subtle">
+        <p class="flex items-center gap-2.5"><span id="rec" class="size-2 rounded-full bg-brand"></span><span id="call-title">interview · 10:00 am</span></p>
+        <p id="call-clock" class="tabular-nums">12:41</p>
+      </div>
+      <div id="q-strip" class="mt-3 flex items-baseline gap-2.5 rounded-2xl border border-line bg-surface/70 px-4 py-2.5 text-[14px] leading-snug text-foreground/80">
+        <span class="shrink-0 text-subtle">question 3</span><span>a retrieval-augmented chatbot keeps citing the wrong document. how do you debug it?</span>
+      </div>
+      <div class="mt-4 grid grid-cols-2 gap-4 v:mt-3 v:grid-cols-1 v:gap-3">
+        <div id="tile-i" class="relative aspect-[16/10] overflow-hidden rounded-3xl border border-line bg-surface v:aspect-[16/7.4]">
+          <div class="absolute inset-0 grid place-items-center">
+            <div class="relative grid size-[104px] place-items-center rounded-full bg-surface-2 v:size-[88px]">
+              <span id="ring-i" class="absolute -inset-[7px] rounded-full border-2 border-foreground/80"></span>
+              <icon name="user" class="size-10 text-foreground/55" sw="1.5"></icon>
+            </div>
           </div>
-          <div class="sv flex flex-col justify-end">
-            <p class="flex items-center gap-2 text-[15px] text-subtle"><icon name="x" class="size-3.5 shrink-0" sw="2"></icon><span class="relative">you rehearse in your head<span class="strike absolute inset-x-0 top-[55%] h-[1.5px] origin-left bg-faint"></span></span></p>
-            <h3 class="after mt-3 flex items-center gap-2 text-[26px] font-medium tracking-tight"><icon name="arrow-right" class="size-[22px] shrink-0 text-brand" sw="2"></icon>you say it out loud</h3>
-          </div>
+          <p class="absolute bottom-3.5 left-4 flex items-center gap-2 text-[14px] text-foreground/85">
+            <span id="bars-i" class="flex h-3.5 w-[13px] items-end gap-[2px]"><span class="w-[3px] rounded-full bg-foreground/80"></span><span class="w-[3px] rounded-full bg-foreground/80"></span><span class="w-[3px] rounded-full bg-foreground/80"></span></span>interviewer
+          </p>
         </div>
-      </li>
-      <li class="wcard rounded-3xl border border-line bg-surface/60 p-6">
-        <div class="grid min-h-[168px] v:min-h-[112px] [&>*]:col-start-1 [&>*]:row-start-1">
-          <div class="pb flex flex-col justify-between gap-5">
-            <icon name="x" class="size-6 text-faint" sw="1.75"></icon>
-            <p class="text-[28px] leading-[1.12] font-medium tracking-[-0.02em] text-foreground/90 v:text-[26px]">nobody pushes back</p>
+        <div id="tile-y" class="relative aspect-[16/10] overflow-hidden rounded-3xl border border-line bg-surface v:aspect-[16/7.4]">
+          <div class="absolute inset-0 grid place-items-center">
+            <div class="relative grid size-[104px] place-items-center rounded-full bg-bubble v:size-[88px]">
+              <span id="ring-y" class="absolute -inset-[7px] rounded-full border-2 border-brand"></span>
+              <icon name="user" class="size-10 text-brand/80" sw="1.5"></icon>
+            </div>
           </div>
-          <div class="sv flex flex-col justify-end">
-            <p class="flex items-center gap-2 text-[15px] text-subtle"><icon name="x" class="size-3.5 shrink-0" sw="2"></icon><span class="relative">nobody pushes back<span class="strike absolute inset-x-0 top-[55%] h-[1.5px] origin-left bg-faint"></span></span></p>
-            <h3 class="after mt-3 flex items-center gap-2 text-[26px] font-medium tracking-tight"><icon name="arrow-right" class="size-[22px] shrink-0 text-brand" sw="2"></icon>you get the follow-up</h3>
-          </div>
+          <span id="silence" class="absolute top-3.5 right-4 rounded-full border border-line bg-background/80 px-3.5 py-1.5 text-[16px] tabular-nums text-foreground/85">silence · <span id="sil-n" class="font-medium text-foreground">0:01</span></span>
+          <p class="absolute bottom-3.5 left-4 flex items-center gap-2 text-[14px] text-foreground/85">
+            <span id="bars-y" class="flex h-3.5 w-[13px] items-end gap-[2px]"><span class="w-[3px] rounded-full bg-brand"></span><span class="w-[3px] rounded-full bg-brand"></span><span class="w-[3px] rounded-full bg-brand"></span></span>you
+          </p>
         </div>
-      </li>
-      <li class="wcard rounded-3xl border border-line bg-surface/60 p-6">
-        <div class="grid min-h-[168px] v:min-h-[112px] [&>*]:col-start-1 [&>*]:row-start-1">
-          <div class="pb flex flex-col justify-between gap-5">
-            <icon name="x" class="size-6 text-faint" sw="1.75"></icon>
-            <p class="text-[28px] leading-[1.12] font-medium tracking-[-0.02em] text-foreground/90 v:text-[26px]">you never hear what good sounds like</p>
-          </div>
-          <div class="sv flex flex-col justify-end">
-            <p class="flex items-center gap-2 text-[15px] text-subtle"><icon name="x" class="size-3.5 shrink-0" sw="2"></icon><span class="relative">you never hear what good sounds like<span class="strike absolute inset-x-0 top-[55%] h-[1.5px] origin-left bg-faint"></span></span></p>
-            <h3 class="after mt-3 flex items-center gap-2 text-[26px] font-medium tracking-tight"><icon name="arrow-right" class="size-[22px] shrink-0 text-brand" sw="2"></icon>you see the strong answer</h3>
-          </div>
-        </div>
-      </li>
-    </ul>
+      </div>
+      <div id="cap" class="mx-auto mt-6 w-full max-w-[860px] text-left v:mt-5 v:max-w-none">
+        <p id="cap-who" class="text-[13px] text-subtle">interviewer</p>
+        <p id="cap-text" class="mt-2 min-h-[100px] text-[27px] leading-[1.25] font-medium tracking-[-0.015em] text-balance v:min-h-[124px] v:text-[23px]"></p>
+      </div>
+    </div>
+    <div id="call-dim" class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_35%,rgba(0,0,0,0.85)_100%)]"></div>
   </section>
 
-  <!-- S3 · the reveal -->
+  <!-- S3 + S7 · the text afterwards -->
+  <section id="thread" class="scene flex flex-col items-center justify-center v:pt-[40px] v:pb-[160px]">
+    <div class="landing-grid pointer-events-none absolute inset-x-0 top-0 h-[720px] opacity-40"></div>
+    <div id="phone" class="relative w-full max-w-[460px] rounded-[28px] border border-line bg-surface p-5 v:max-w-[440px]">
+      <div class="flex items-center gap-3 border-b border-line pb-3.5">
+        <span class="grid size-10 place-items-center rounded-full bg-surface-2 text-[16px] font-medium text-foreground/80">s</span>
+        <div>
+          <p class="text-[16px] font-medium">sam</p>
+          <p id="th-time" class="text-[12px] text-subtle">today, 10:52 am</p>
+        </div>
+      </div>
+      <div class="mt-4 min-h-[104px] space-y-2.5">
+        <p id="b-in" class="w-fit max-w-[80%] origin-bottom-left rounded-[18px] rounded-bl-md bg-surface-2 px-4 py-2.5 text-[18px] leading-snug">how'd it go?</p>
+        <p id="b-out" class="ml-auto w-fit max-w-[80%] origin-bottom-right rounded-[18px] rounded-br-md bg-bubble px-4 py-2.5 text-[18px] leading-snug">blanked on the follow-up.</p>
+      </div>
+    </div>
+    <h2 id="knew" class="relative mt-12 max-w-[900px] text-center text-[52px] leading-[1.08] font-semibold tracking-[-0.035em] text-balance v:mt-10 v:max-w-[480px] v:text-[42px]">
+      <span id="k1" class="w">you knew it.</span> <span id="k2" class="w">you'd just never said it <span class="text-brand-gradient">out loud.</span></span>
+    </h2>
+  </section>
+
+  <!-- S4 · the turn -->
+  <section id="turn" class="scene flex items-center justify-center">
+    <div class="landing-grid pointer-events-none absolute inset-x-0 top-0 h-[720px] opacity-60"></div>
+    <h1 id="turn-text" class="relative max-w-[980px] text-center text-[80px] leading-[1.02] font-semibold tracking-[-0.04em] text-balance v:max-w-[500px] v:text-[64px]"><span class="w">so</span> <span class="w">say</span> <span class="w">it</span> <span class="w text-brand-gradient">out</span> <span class="w text-brand-gradient">loud</span> <span class="w">first.</span></h1>
+  </section>
+
+  <!-- S5 · the reveal -->
   <section id="s3" class="scene flex flex-col items-center justify-center text-center">
     <div id="s3-glow" class="absolute inset-0">
       <div class="landing-glow-center pointer-events-none absolute inset-0"></div>
@@ -82,7 +129,7 @@
     <p id="s3-tag" class="relative mt-9 text-[42px] leading-[1.08] font-semibold tracking-[-0.03em] text-balance v:mt-7 v:max-w-[460px] v:text-[36px]">interview practice that <span class="text-brand-gradient">talks back.</span></p>
   </section>
 
-  <!-- S5–S10 · the landing hero layout with the product card -->
+  <!-- S5 · the montage: the landing hero layout with the real product card -->
   <section id="hero" class="scene">
     <div class="landing-glow pointer-events-none absolute inset-x-0 top-0 h-[720px]"></div>
     <div class="landing-grid pointer-events-none absolute inset-x-0 top-0 h-[720px]"></div>
@@ -93,20 +140,10 @@
       </header>
       <div class="grid min-h-0 flex-1 grid-cols-[1.05fr_1fr] items-center gap-14 pb-10 v:flex v:flex-none v:flex-col v:items-stretch v:gap-7 v:pb-0">
         <div class="min-w-0">
-          <div class="grid [&>*]:col-start-1 [&>*]:row-start-1">
-            <p id="e5" class="text-[13px] text-brand md:text-[14px]">01</p>
-            <p id="e6" class="text-[13px] text-brand md:text-[14px]">02</p>
-            <p id="e7" class="text-[13px] text-brand md:text-[14px]">03</p>
-            <p id="e8" class="text-[13px] text-brand md:text-[14px]">04</p>
-            <p id="e10" class="text-[13px] text-brand md:text-[14px]">after every session</p>
-          </div>
+          <p id="e-m" class="text-[13px] text-brand md:text-[14px]">practice with Preppy</p>
           <div class="mt-4 grid items-start [&>*]:col-start-1 [&>*]:row-start-1 v:mt-3">
-            <h1 id="h5" class="text-[60px] leading-[1.02] font-semibold tracking-[-0.04em] text-balance v:text-[44px]">pick your <span class="text-brand-gradient">domain.</span></h1>
-            <h1 id="h6" class="text-[60px] leading-[1.02] font-semibold tracking-[-0.04em] text-balance v:text-[44px]">answer <span class="text-brand-gradient">out loud.</span></h1>
-            <h1 id="h7" class="text-[60px] leading-[1.02] font-semibold tracking-[-0.04em] text-balance v:text-[44px]">get the <span class="text-brand-gradient">follow-up.</span></h1>
-            <h1 id="h8" class="text-[60px] leading-[1.02] font-semibold tracking-[-0.04em] text-balance v:text-[44px]">a score <span class="text-brand-gradient">out of 100.</span></h1>
-            <h1 id="h9" class="text-[60px] leading-[1.02] font-semibold tracking-[-0.04em] text-balance v:text-[44px]">and the answer you <span class="text-brand-gradient">should have given.</span></h1>
-            <h1 id="h10" class="text-[60px] leading-[1.02] font-semibold tracking-[-0.04em] text-balance v:text-[44px]">watch the <span class="text-brand-gradient">number move.</span></h1>
+            <h1 id="h-m1" class="text-[60px] leading-[1.02] font-semibold tracking-[-0.04em] text-balance v:text-[44px]">answer <span class="text-brand-gradient">out loud.</span></h1>
+            <h1 id="h-m2" class="text-[60px] leading-[1.02] font-semibold tracking-[-0.04em] text-balance v:text-[44px]">hear the follow-up <span class="text-brand-gradient">first.</span></h1>
           </div>
         </div>
 
@@ -114,51 +151,7 @@
           <figure id="card" class="relative w-full rounded-[28px] border border-foreground/10 bg-surface p-5 shadow-[0_30px_80px_-30px_color-mix(in_srgb,var(--brand)_45%,transparent)]">
             <div class="grid [&>*]:col-start-1 [&>*]:row-start-1">
 
-              <!-- 01 · session setup (components/setup/SetupScreen.tsx, common/SegmentedPicker.tsx) -->
-              <div id="scr-setup">
-                <p class="text-[22px] font-semibold tracking-tight">let's practice</p>
-                <p class="mt-1.5 text-[14px] leading-relaxed text-foreground/70">answer out loud, get follow-ups when you need them, and a score out of 100 at the end.</p>
-                <div class="mt-3 border-t border-line">
-                  <div class="border-b border-line py-3.5">
-                    <div class="flex items-center justify-between gap-4">
-                      <span class="text-[16px]">domain</span>
-                      <span class="flex items-center gap-3 text-[16px] text-foreground/85"><span id="dom">AI / ML</span><icon name="chevron-down" class="size-4 text-foreground/70" sw="2"></icon></span>
-                    </div>
-                  </div>
-                  <div class="border-b border-line py-3.5">
-                    <div class="flex items-center justify-between gap-4">
-                      <span class="text-[16px]">difficulty</span>
-                      <div class="flex items-start gap-6">
-                        <span class="seg-d relative flex flex-col items-center pb-3 text-[16px] font-medium text-foreground">easy<span class="dot absolute bottom-0 size-[5px] rounded-full bg-brand"></span></span>
-                        <span id="seg-medium" class="seg-d relative flex flex-col items-center pb-3 text-[16px] text-subtle">medium<span class="dot absolute bottom-0 size-[5px] rounded-full bg-brand"></span></span>
-                        <span class="seg-d relative flex flex-col items-center pb-3 text-[16px] text-subtle">hard<span class="dot absolute bottom-0 size-[5px] rounded-full bg-brand"></span></span>
-                      </div>
-                    </div>
-                    <p id="diff-hint" class="mt-1 text-[13px] text-subtle">fundamentals, no follow-ups</p>
-                  </div>
-                  <div class="border-b border-line py-3.5">
-                    <div class="flex items-center justify-between gap-4">
-                      <span class="text-[16px]">questions</span>
-                      <div class="flex items-start gap-5">
-                        <span class="relative flex flex-col items-center pb-3 text-[16px] text-subtle">3</span>
-                        <span class="relative flex flex-col items-center pb-3 text-[16px] font-medium text-foreground">5<span class="absolute bottom-0 size-[5px] rounded-full bg-brand"></span></span>
-                        <span class="relative flex flex-col items-center pb-3 text-[16px] text-subtle">8</span>
-                        <span class="relative flex flex-col items-center pb-3 text-[16px] text-subtle">10</span>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="flex items-center justify-between gap-6 py-3.5">
-                    <div>
-                      <p class="text-[16px]">answer by voice</p>
-                      <p class="mt-1 text-[13px] text-subtle">default · you can switch to typing anytime</p>
-                    </div>
-                    <icon name="mic" class="size-6 text-brand" sw="1.75"></icon>
-                  </div>
-                </div>
-                <span id="setup-pill" class="mt-2 flex h-[50px] w-full items-center justify-center gap-2.5 rounded-full bg-brand text-[17px] font-medium text-primary-foreground">start session<icon name="arrow-right" class="size-[1.1em]" sw="2"></icon></span>
-              </div>
-
-              <!-- 02 · answering out loud (components/session/ListeningView.tsx) -->
+              <!-- answering out loud (components/session/ListeningView.tsx) -->
               <div id="scr-listen" class="flex flex-col items-center">
                 <p class="text-center text-[13px] text-subtle tabular-nums">listening · <span id="l-clock">0:00</span></p>
                 <p class="mx-auto mt-3 max-w-[380px] text-center text-[14px] leading-relaxed text-foreground/75">a retrieval-augmented chatbot keeps citing the wrong document. how do you debug it?</p>
@@ -177,7 +170,7 @@
                 </div>
               </div>
 
-              <!-- 03 · the follow-up (LiveDemo + components/session/parts.tsx) -->
+              <!-- the follow-up (LiveDemo + components/session/parts.tsx) -->
               <div id="scr-session" class="flex flex-col">
                 <div class="flex items-center justify-between gap-4">
                   <p class="text-[13px] text-subtle md:text-[14px]">question 3 · ai/ml · medium</p>
@@ -204,105 +197,14 @@
                 </div>
               </div>
 
-              <!-- 04 · the report (LiveDemo's report + the landing SplitBar) -->
-              <div id="scr-report" class="flex flex-col items-center justify-center text-center">
-                <p class="text-[13px] text-subtle">your report</p>
-                <div class="relative mt-4" style="width: 156px; height: 156px">
-                  <svg width="156" height="156" class="-rotate-90">
-                    <circle cx="78" cy="78" r="73.5" fill="none" stroke="var(--track)" stroke-width="9"></circle>
-                    <circle id="r-fill" cx="78" cy="78" r="73.5" fill="none" stroke="var(--brand)" stroke-width="9" stroke-linecap="round" stroke-dasharray="0 462"></circle>
-                  </svg>
-                  <div class="absolute inset-0 flex flex-col items-center justify-center">
-                    <span id="r-score" class="text-[44px] leading-none font-medium tabular-nums">0</span>
-                    <span class="mt-1.5 text-[12px] text-foreground/70">out of 100</span>
-                  </div>
-                </div>
-                <div id="split" class="mt-7 w-full max-w-[340px]">
-                  <div class="flex h-2 gap-1">
-                    <span id="split-a" class="w-[70%] origin-left rounded-full bg-brand"></span>
-                    <span id="split-b" class="w-[30%] origin-left rounded-full bg-brand/40"></span>
-                  </div>
-                  <div id="split-l" class="mt-2 flex text-left text-[12px] text-subtle md:text-[13px]">
-                    <span class="w-[70%]">70% what you said</span>
-                    <span class="w-[30%] whitespace-nowrap">30% how</span>
-                  </div>
-                </div>
-                <dl id="stats" class="mt-6 grid w-full max-w-[300px] grid-cols-3 gap-2 border-t border-line pt-5 text-[12px]">
-                  <div><dd class="text-[20px] font-medium tabular-nums">70</dd><dt class="mt-1 text-subtle">answers</dt></div>
-                  <div><dd class="text-[20px] font-medium tabular-nums">64</dd><dt class="mt-1 text-subtle">communication</dt></div>
-                  <div><dd class="text-[20px] font-medium tabular-nums">3</dd><dt class="mt-1 text-subtle">follow-ups</dt></div>
-                </dl>
-              </div>
-
-              <!-- 04 · the suggested answer (FeedbackPreview + report/QuestionDetail.tsx) -->
-              <div id="scr-sugg" class="flex flex-col justify-center text-[14px]">
-                <div class="flex items-start justify-between gap-4">
-                  <div>
-                    <p class="text-[13px] text-subtle md:text-[14px]">question 2 · ai/ml · easy</p>
-                    <p class="mt-2 text-[16px] leading-snug font-medium">what does an roc curve show?</p>
-                  </div>
-                  <div class="flex shrink-0 flex-col items-end">
-                    <span class="text-[17px] font-medium tabular-nums text-brand">7.5</span>
-                    <span class="text-[11px] text-brand tabular-nums">+2.5</span>
-                  </div>
-                </div>
-                <div class="mt-5 space-y-5 border-t border-line pt-5 text-[15px]">
-                  <div id="tip" class="flex gap-3 rounded-[14px] bg-brand/15 px-4 py-3.5">
-                    <icon name="lightbulb" class="mt-0.5 size-[18px] shrink-0 text-brand" sw="1.75"></icon>
-                    <div>
-                      <p class="text-[12px] font-medium text-brand">next time</p>
-                      <p class="mt-0.5 leading-relaxed text-foreground/95">finish with when you'd prefer precision-recall instead.</p>
-                    </div>
-                  </div>
-                  <div>
-                    <p class="text-[12px] text-subtle">suggested answer</p>
-                    <div class="mt-2.5 rounded-[14px] bg-surface-2 px-4 py-3.5">
-                      <p class="text-[12px] text-subtle">key points</p>
-                      <ol class="mt-2 space-y-2">
-                        <li class="kp flex gap-3 leading-snug text-foreground/95"><span class="grid size-5 shrink-0 place-items-center rounded-full bg-brand/15 text-[11px] font-medium text-brand tabular-nums">1</span>tpr on y, fpr on x — one point per threshold</li>
-                        <li class="kp flex gap-3 leading-snug text-foreground/95"><span class="grid size-5 shrink-0 place-items-center rounded-full bg-brand/15 text-[11px] font-medium text-brand tabular-nums">2</span>diagonal = random guessing</li>
-                        <li class="kp flex gap-3 leading-snug text-foreground/95"><span class="grid size-5 shrink-0 place-items-center rounded-full bg-brand/15 text-[11px] font-medium text-brand tabular-nums">3</span>auc: 0.5 random, 1.0 perfect</li>
-                        <li class="kp flex gap-3 leading-snug text-foreground/95"><span class="grid size-5 shrink-0 place-items-center rounded-full bg-brand/15 text-[11px] font-medium text-brand tabular-nums">4</span>imbalanced data? check precision-recall too</li>
-                      </ol>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- after every session · progress (components/landing/Bento.tsx, ScoreRing, StreakFlame) -->
-              <div id="scr-prog" class="flex flex-col justify-center gap-7">
-                <div class="flex flex-wrap items-center gap-x-7 gap-y-3">
-                  <div class="relative" style="width: 124px; height: 124px">
-                    <svg width="124" height="124" class="-rotate-90">
-                      <circle cx="62" cy="62" r="57.5" fill="none" stroke="var(--track)" stroke-width="9"></circle>
-                      <circle id="p-fill" cx="62" cy="62" r="57.5" fill="none" stroke="var(--brand)" stroke-width="9" stroke-linecap="round" stroke-dasharray="0 362"></circle>
-                    </svg>
-                    <div class="absolute inset-0 flex flex-col items-center justify-center">
-                      <span id="p-score" class="text-[38px] leading-none font-medium tabular-nums">52</span>
-                      <span class="mt-1.5 text-[12px] text-foreground/70">out of 100</span>
-                    </div>
-                  </div>
-                  <div>
-                    <p class="text-[15px] text-subtle">52 → <span id="p-new" class="font-medium text-foreground">68</span></p>
-                    <p id="p-delta" class="mt-1 text-[22px] leading-none font-medium text-brand">+16</p>
-                    <p id="p-vs" class="mt-1.5 text-[13px] text-subtle">vs the last try</p>
-                  </div>
-                </div>
-                <div class="border-t border-line pt-6">
-                  <p class="flex items-center gap-2 text-[15px] font-medium"><svg id="flame" viewBox="0 0 32 40" class="size-5 shrink-0 overflow-visible"></svg>12 day streak</p>
-                  <div id="heat" class="mt-4 grid grid-flow-col grid-cols-[repeat(18,minmax(0,1fr))] grid-rows-7 gap-[3px]"></div>
-                </div>
-              </div>
-
             </div>
-            <span id="tap" class="pointer-events-none absolute size-11 rounded-full border-2 border-brand"></span>
           </figure>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- S11 · call to action (FinalCta, Hero facts, Logo, PillLink) -->
+  <!-- S8 · call to action (FinalCta, Hero facts, Logo, PillLink) -->
   <section id="s11" class="scene">
     <div id="o-glow" class="absolute inset-0">
       <div class="landing-glow-center pointer-events-none absolute inset-0"></div>
@@ -332,6 +234,7 @@
 <script>
 const TL = window.TL;
 const EV = TL.ev;
+const FPS = TL.fps;
 const SC = Object.fromEntries(TL.scenes.map((s) => [s.id, s]));
 const cut = (id) => SC[id].cut;
 
@@ -341,6 +244,7 @@ const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const seg = (t, a, b) => clamp((t - a) / (b - a));
 const easeOut = (x) => 1 - Math.pow(1 - x, 3);
 const easeInOut = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
 /** Fade + rise in from `start`; fade + lift out ending at `end`. */
 function show(el, t, start, end = Infinity, { din = 0.35, dout = 0.25, dy = 18, dyOut = -12, scale = 0 } = {}) {
@@ -372,7 +276,6 @@ function pulse(el, t, period, offset = 0, on = true) {
   el.style.transform = `scale(${0.85 + 0.5 * e})`;
   el.style.opacity = 0.9 * (1 - e);
 }
-
 /* typed transcript: said words, a caret while typing, unsaid words invisible so nothing shifts */
 function buildTyped(el) {
   const words = el.dataset.words.split(' ');
@@ -391,170 +294,147 @@ function drawTyped(b, t, at, per) {
   b.rest.textContent = ' ' + b.words.slice(shown).join(' ');
   return shown;
 }
+/** How loud a speaker is on this frame, 0–1 (measured from their voice track by voice.py). */
+const level = (who, t) => {
+  const a = TL.env[who];
+  return a[clamp(Math.floor(t * FPS + 1e-6), 0, a.length - 1)];
+};
 
-/* ---- static parts built once ---- */
 const tr = buildTyped($('l-tr'));
-const C_R = 2 * Math.PI * 73.5, C_P = 2 * Math.PI * 57.5;
 
-// heatmap: 18 weeks of the landing page's made-up activity (Bento.tsx)
-const HEAT_CLASS = ['bg-(--heat-0)', 'bg-(--heat-1)', 'bg-(--heat-2)', 'bg-(--heat-3)', 'bg-brand'];
-for (let i = 0; i < 18 * 7; i++) {
-  const week = Math.floor(i / 7);
-  const noise = (i * 37 + week * 11) % 9;
-  const level = noise < 3 - Math.floor(week / 7) ? 0 : Math.min(4, Math.max(1, Math.round((noise / 8) * 2 + week / 6)));
-  const cell = document.createElement('span');
-  cell.className = `aspect-square rounded-[3px] ${HEAT_CLASS[level]}`;
-  $('heat').append(cell);
-}
+/* ---- the call: both takes use the same screen ---- */
+function drawCall(t, sc, take) {
+  const start = sc.cut;
+  show($('call-head'), t, start, Infinity, { din: 0.3, dy: 8 });
+  show($('q-strip'), t, start + 0.125, Infinity, { din: 0.3, dy: 10 });
+  const oi = show($('tile-i'), t, start + 0.125, Infinity, { din: 0.35, dy: 16 });
+  show($('tile-y'), t, start + 0.25, Infinity, { din: 0.35, dy: 16 });
+  $('call-title').innerHTML = take === 1 ? 'interview · 10:00 am' : '<span class="text-brand">next interview</span> · 2:00 pm';
+  const secs = (take === 1 ? 12 * 60 + 41 : 18 * 60 + 7) + Math.max(0, Math.floor(t - start));
+  $('call-clock').textContent = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
+  $('rec').style.opacity = Math.floor(t * 2) % 2 === 0 ? 1 : 0.35;
 
-// streak flame: StreakFlame.tsx's first keyframe, drawn once
-(() => {
-  const r = (n) => Math.round(n * 100) / 100;
-  const outer = ([tx, ty], [sx, sy], [nx, ny], [rx, ry]) =>
-    `M16 39C8.3 39 3 33.6 3 26.6C3 21.2 ${r(sx - 2.4)} ${r(sy + 2.6)} ${sx} ${sy}C${r(sx + 0.4)} ${r(sy + 2.7)} ${r(nx - 1.7)} ${r(ny - 1)} ${nx} ${ny}C${r(nx - 1)} ${r(ny - 6.5)} ${r(tx - 5.1)} ${r(ty + 5.6)} ${tx} ${ty}C${r(tx + 0.4)} ${r(ty + 5)} ${r(rx - 2.8)} ${r(ry - 3.4)} ${rx} ${ry}C${r(rx + 2.9)} ${r(ry + 3.6)} 29 21.6 29 26.6C29 33.6 23.7 39 16 39Z`;
-  const inner = ([tx, ty], [sx, sy], [nx, ny]) =>
-    `M16 37.2C11.6 37.2 8.8 34.2 8.8 30.2C8.8 26.7 ${r(sx - 1.6)} ${r(sy + 2.5)} ${sx} ${sy}C${r(sx + 0.5)} ${r(sy + 2.4)} ${r(nx - 1.2)} ${r(ny - 0.5)} ${nx} ${ny}C${r(nx - 0.6)} ${r(ny - 3.6)} ${r(tx - 2.7)} ${r(ty + 2.7)} ${tx} ${ty}C${r(tx + 0.4)} ${r(ty + 3.6)} 23.2 22.7 23.2 29.1C23.2 34 20.2 37.2 16 37.2Z`;
-  const core = ([tx, ty]) => `M16 37.2C13.6 37.2 12.4 35.5 12.4 33.6C12.4 31.2 ${r(tx - 1.6)} ${r(ty + 2.2)} ${tx} ${ty}C${r(tx + 1.6)} ${r(ty + 2.2)} 19.6 31.2 19.6 33.6C19.6 35.5 18.4 37.2 16 37.2Z`;
-  const O = outer([18.3, 2], [8.2, 15], [11.6, 20.4], [23.8, 13.8]);
-  $('flame').innerHTML = `
-    <defs>
-      <linearGradient id="fo" x1="0" y1="1" x2="0" y2="0"><stop offset="0" style="stop-color: color-mix(in oklch, var(--brand) 65%, white)"/><stop offset="0.55" style="stop-color: var(--brand)"/><stop offset="1" style="stop-color: color-mix(in oklch, var(--brand) 85%, #000)"/></linearGradient>
-      <linearGradient id="fi" x1="0" y1="1" x2="0" y2="0"><stop offset="0" style="stop-color: #fffaf0"/><stop offset="0.6" style="stop-color: color-mix(in oklch, var(--brand) 30%, white)"/><stop offset="1" style="stop-color: color-mix(in oklch, var(--brand) 60%, white)"/></linearGradient>
-      <filter id="fh" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.6"/></filter>
-    </defs>
-    <g transform="matrix(-1 0 0 1 32 0)">
-      <path d="${O}" fill="var(--brand)" filter="url(#fh)" opacity="0.55"/>
-      <path d="${O}" fill="url(#fo)"/>
-      <path d="${inner([19.6, 16.3], [12.8, 21.8], [15.9, 25.9])}" fill="url(#fi)"/>
-      <path d="${core([16, 27.4])}" fill="#fffdf4"/>
-    </g>`;
-})();
+  // who is speaking: rings and level bars follow the real voice
+  for (const [who, k] of [['interviewer', 'i'], ['you', 'y']]) {
+    const l = level(who, t);
+    $(`ring-${k}`).style.opacity = 0.1 + 0.9 * l;
+    $(`ring-${k}`).style.transform = `scale(${1 + 0.07 * l})`;
+    $$(`#bars-${k} span`).forEach((b, j) => {
+      const wob = 0.55 + 0.45 * Math.abs(Math.sin(t * (9 + 4 * j) + j * 1.7));
+      b.style.height = `${3 + 11 * l * wob}px`;
+    });
+  }
 
-const DOMAIN_LABELS = ['Data science', 'Backend', 'Frontend', 'System design', 'Behavioral', 'Finance & accounting', 'AI / ML'];
-const cards = $$('.wcard');
+  // live caption: the line being spoken, typed in step with the voice
+  const ps = sc.phrases;
+  let idx = -1;
+  ps.forEach((p, i) => { if (t >= p.start - 0.05) idx = i; });
+  if (idx < 0) $('cap').style.opacity = 0;
+  else {
+    const p = ps[idx];
+    const next = idx + 1 < ps.length ? ps[idx + 1].start - 0.05 : Infinity;
+    show($('cap'), t, p.start - 0.05, next, { din: 0.18, dy: 6, dout: 0.15, dyOut: 0 });
+    $('cap-who').textContent = p.who === 'you' ? 'you' : 'interviewer';
+    $('cap-who').className = `text-[13px] ${p.who === 'you' ? 'text-brand' : 'text-subtle'}`;
+    const pre = take === 2 && idx === 0 ? 'using only logs, ' : ''; // the rerun cuts in mid-question
+    const words = p.text.toLowerCase().replace('...', '…').split(' ');
+    const shown = clamp(Math.floor((t - p.start) / (p.dur / words.length)) + 1, 0, words.length);
+    // while you're stuck, the question you're stuck on stays up above your "um…"
+    const stuck = p.who === 'you' && /^um/i.test(p.text) && idx > 0;
+    const above = stuck
+      ? `<span class="mb-2 block text-[20px] leading-snug font-normal text-subtle v:text-[18px]">“${esc(ps[idx - 1].text.toLowerCase().replace(/^okay\. /, ''))}”</span>`
+      : '';
+    $('cap-text').innerHTML = `${above}<span>${esc(pre + words.slice(0, shown).join(' '))}</span><span style="visibility:hidden"> ${esc(words.slice(shown).join(' '))}</span>`;
+  }
 
-/** A tap: a brand ring that grows and fades over the element's centre, for 0.45 s. */
-function drawTap(t, taps) {
-  const tap = $('tap');
-  const active = taps.filter(([at]) => t >= at && t < at + 0.45).pop();
-  if (!active) { tap.style.opacity = 0; return; }
-  const [at, el] = active;
-  const card = $('card').getBoundingClientRect();
-  const b = el.getBoundingClientRect();
-  const p = seg(t, at, at + 0.45);
-  const size = 44;
-  tap.style.left = `${b.left - card.left + b.width / 2 - size / 2}px`;
-  tap.style.top = `${b.top - card.top + b.height / 2 - size / 2}px`;
-  tap.style.transform = `scale(${0.5 + 0.9 * easeOut(p)})`;
-  tap.style.opacity = 0.9 * (1 - p);
+  // take 1: the freeze — the room closes in, the silence counts up
+  const f = take === 1 ? easeInOut(seg(t, EV.freezeFrom, EV.freezeFrom + 0.8)) : 0;
+  $('call-dim').style.opacity = f;
+  $('tile-i').style.opacity = oi * (1 - 0.45 * f);
+  if (take === 1) {
+    show($('silence'), t, EV.freezeFrom + 0.25, Infinity, { din: 0.25, dy: 6 });
+    $('sil-n').textContent = `0:0${clamp(1 + Math.floor(t - EV.freezeFrom), 1, 9)}`;
+  } else $('silence').style.opacity = 0;
+
+  // take 2: "that's exactly it."
+  const g = take === 2 ? easeOut(seg(t, EV.exactlyIt, EV.exactlyIt + 0.4)) : 0;
+  $('tile-y').style.boxShadow = g > 0
+    ? `0 0 0 ${2 * g}px var(--brand), 0 30px 90px -30px color-mix(in srgb, var(--brand) ${Math.round(70 * g)}%, transparent)`
+    : 'none';
 }
 
 window.render = function render(t) {
   const blinkOn = Math.floor(t * 2) % 2 === 0; // caret-blink: 1 s, steps(1)
 
-  /* S1 · the problem */
-  if (scene($('s1'), t, -1, cut('s2'), { din: 0, dout: 0.25, dyOut: 0 }) > 0) {
-    $$('#s1-text .w').forEach((w, i) => show(w, t, EV.s1Words[i], Infinity, { din: 0.18, dy: 16, scale: 0.04 }));
+  /* S1 · the night before */
+  if (scene($('night'), t, -1, cut('call1'), { din: 0, dout: 0.3, dyOut: 0 }) > 0) {
+    show($('clock-wrap'), t, 0, Infinity, { din: 0.6, dy: 10 });
+    $('colon').style.opacity = blinkOn ? 1 : 0.2;
+    show($('night-line'), t, EV.nightLine, Infinity, { din: 0.35, dy: 10 });
+    $$('.tab').forEach((el, i) => show(el, t, EV.tabs[i], Infinity, { din: 0.3, dy: 14 }));
+    show($('notif'), t, EV.notif, Infinity, { din: 0.35, dy: 16, scale: 0.04 });
   }
 
-  /* S2 + S4 · the cards: problem, then solved */
-  const solved = t >= cut('s3');
-  const cardsO = solved
-    ? scene($('cards'), t, cut('s4'), cut('s5'), { din: 0.01, dy: 0 })
-    : scene($('cards'), t, cut('s2'), cut('s3'), { din: 0.01, dy: 0 });
-  if (cardsO > 0) {
-    show($('cards-eyebrow'), t, solved ? cut('s4') : Infinity, Infinity, { din: 0.3, dy: 8 });
-    cards.forEach((card, i) => {
-      show(card, t, solved ? cut('s4') + i * 0.125 : EV.s2Lines[i], Infinity, { din: 0.35, dy: 16 });
-      card.querySelector('.pb').style.opacity = solved ? 0 : 1;
-      card.querySelector('.sv').style.opacity = solved ? 1 : 0;
-      const flip = EV.s4Flips[i];
-      card.querySelector('.strike').style.transform = `scaleX(${easeOut(seg(t, flip, flip + 0.2))})`;
-      show(card.querySelector('.after'), t, flip + 0.25, Infinity, { din: 0.3, dy: 10 });
-    });
+  /* S2 + S6 · the call */
+  const take = t >= cut('turn') ? 2 : 1; // the second call and the second text come after the turn
+  const callSc = take === 1 ? SC.call1 : SC.call2;
+  const callEnd = take === 1 ? cut('after') : cut('payoff');
+  if (scene($('call'), t, callSc.cut, callEnd, { din: 0.3, dy: 0, dout: 0.3, dyOut: 0 }) > 0) drawCall(t, callSc, take);
+
+  /* S3 + S7 · the text afterwards */
+  const tk = take;
+  const [a, b] = tk === 1 ? [cut('after'), cut('turn')] : [cut('payoff'), cut('cta')];
+  if (scene($('thread'), t, a, b, { din: 0.01, dy: 0, dout: 0.3, dyOut: 0 }) > 0) {
+    const B = tk === 1 ? EV.bubbles1 : EV.bubbles2;
+    show($('phone'), t, a, Infinity, { din: 0.35, dy: 16 });
+    $('th-time').textContent = tk === 1 ? 'today, 10:52 am' : 'today, 2:47 pm';
+    show($('b-in'), t, B[0], Infinity, { din: 0.25, dy: 10, scale: 0.06 });
+    $('b-out').textContent = tk === 1 ? 'blanked on the follow-up.' : 'they asked the follow-up. i was ready.';
+    show($('b-out'), t, B[1], Infinity, { din: 0.25, dy: 10, scale: 0.06 });
+    $('knew').style.display = tk === 1 ? '' : 'none';
+    show($('k1'), t, EV.knewIt[0], Infinity, { din: 0.3, dy: 14 });
+    show($('k2'), t, EV.knewIt[1], Infinity, { din: 0.35, dy: 14 });
   }
 
-  /* S3 · the reveal */
-  if (scene($('s3'), t, cut('s3'), cut('s4'), { din: 0.01, dy: 0 }) > 0) {
-    show($('s3-glow'), t, cut('s3'), Infinity, { din: 0.6, dy: 0 });
-    show($('s3-logo'), t, EV.s3Logo, Infinity, { din: 0.4, dy: 12, scale: 0.08 });
-    show($('s3-tag'), t, EV.s3Tag, Infinity, { din: 0.35, dy: 14 });
+  /* S4 · the turn */
+  if (scene($('turn'), t, cut('turn'), cut('reveal'), { din: 0.01, dy: 0, dout: 0.2, dyOut: 0 }) > 0) {
+    $$('#turn-text .w').forEach((w, i) => show(w, t, EV.turnWords[i], Infinity, { din: 0.18, dy: 16, scale: 0.04 }));
   }
 
-  /* S5–S10 · how it works */
-  if (scene($('hero'), t, cut('s5'), cut('s11'), { din: 0.3, dy: 0, dout: 0.25, dyOut: 0 }) > 0) {
-    show($('nav'), t, cut('s5'), Infinity, { din: 0.35, dy: -8 });
-    [['e5', 's5', 's6'], ['e6', 's6', 's7'], ['e7', 's7', 's8'], ['e8', 's8', 's10'], ['e10', 's10', null]]
-      .forEach(([id, a, b]) => show($(id), t, cut(a), b ? cut(b) : Infinity, { din: 0.3, dy: 8, dyOut: -6 }));
-    [['h5', 's5', 's6'], ['h6', 's6', 's7'], ['h7', 's7', 's8'], ['h8', 's8', 's9'], ['h9', 's9', 's10'], ['h10', 's10', null]]
-      .forEach(([id, a, b]) => show($(id), t, cut(a), b ? cut(b) : Infinity));
-    show($('card'), t, cut('s5') + 0.125, Infinity, { din: 0.4, dy: 24 });
+  /* S5 · the reveal, on the drop */
+  if (scene($('s3'), t, cut('reveal'), cut('m1'), { din: 0.01, dy: 0 }) > 0) {
+    show($('s3-glow'), t, cut('reveal'), Infinity, { din: 0.6, dy: 0 });
+    show($('s3-logo'), t, EV.logo, Infinity, { din: 0.4, dy: 12, scale: 0.08 });
+    show($('s3-tag'), t, EV.tag, Infinity, { din: 0.35, dy: 14 });
+  }
+
+  /* S5 · the montage: answering out loud, then the same follow-up, before the interview */
+  if (scene($('hero'), t, cut('m1'), cut('call2'), { din: 0.3, dy: 0, dout: 0.3, dyOut: 0 }) > 0) {
+    show($('nav'), t, cut('m1'), Infinity, { din: 0.35, dy: -8 });
+    show($('e-m'), t, cut('m1'), Infinity, { din: 0.3, dy: 8 });
+    show($('h-m1'), t, cut('m1'), cut('m2'));
+    show($('h-m2'), t, cut('m2'), Infinity);
+    show($('card'), t, cut('m1') + 0.125, Infinity, { din: 0.4, dy: 24 });
     const S = { din: 0.35, dy: 12, dyOut: -8 };
-    show($('scr-setup'), t, cut('s5') + 0.125, cut('s6'), S);
-    show($('scr-listen'), t, cut('s6'), cut('s7'), S);
-    show($('scr-session'), t, cut('s7'), cut('s8'), S);
-    show($('scr-report'), t, cut('s8'), cut('s9'), S);
-    show($('scr-sugg'), t, cut('s9'), cut('s10'), S);
-    show($('scr-prog'), t, cut('s10'), Infinity, S);
-
-    // 01 · setup: the domain runs through all seven, difficulty goes to medium, start session is pressed
-    const k = Math.floor((t - EV.s5Domains[0]) / 0.25);
-    $('dom').textContent = t < EV.s5Domains[0] ? 'AI / ML' : DOMAIN_LABELS[clamp(k, 0, 6)];
-    const medium = t >= EV.s5Diff;
-    $$('.seg-d').forEach((el, i) => {
-      const on = medium ? i === 1 : i === 0;
-      el.className = `seg-d relative flex flex-col items-center pb-3 text-[16px] ${on ? 'font-medium text-foreground' : 'text-subtle'}`;
-      el.querySelector('.dot').style.opacity = on ? 1 : 0;
-    });
-    $('diff-hint').textContent = medium ? 'follow-ups when an answer is thin' : 'fundamentals, no follow-ups';
-    const press = seg(t, EV.s5Press, EV.s5Press + 0.1) * (1 - seg(t, EV.s5Press + 0.15, EV.s5Press + 0.3));
-    $('setup-pill').style.transform = `scale(${1 - 0.03 * press})`;
-    $('setup-pill').style.filter = `brightness(${1 + 0.12 * press})`;
-    if (t < cut('s6')) drawTap(t, [[EV.s5Diff, $('seg-medium')], [EV.s5Press, $('setup-pill')]]);
-    else $('tap').style.opacity = 0;
-
-    // 02 · answering out loud
-    $('l-clock').textContent = `0:0${clamp(Math.floor(t - cut('s6')), 0, 9)}`;
+    show($('scr-listen'), t, cut('m1') + 0.125, cut('m2'), S);
+    show($('scr-session'), t, cut('m2'), Infinity, S);
+    $('l-clock').textContent = `0:0${clamp(Math.floor(t - cut('m1')), 0, 9)}`;
     pulse($('l-ring1'), t, 1.0, 0);
     pulse($('l-ring2'), t, 1.0, 0.5);
-    const said = drawTyped(tr, t, EV.s6Type, 0.125);
+    const said = drawTyped(tr, t, EV.m1Type, 0.125);
     tr.caret.style.opacity = blinkOn || said < tr.words.length ? 1 : 0;
-
-    // 03 · the follow-up
-    show($('fu'), t, EV.s7FollowUp, Infinity, { din: 0.35, dy: 10 });
-    pulse($('s-ring'), t, 1.0, 0, t >= EV.s7FollowUp + 0.35);
-    $('s-status').textContent = t >= EV.s7FollowUp + 0.35 ? 'your turn' : 'follow-up';
-
-    // 04 · the report
-    const score = Math.round(68 * easeOut(seg(t, EV.s8RingFrom, EV.s8RingTo)));
-    $('r-score').textContent = score;
-    $('r-fill').setAttribute('stroke-dasharray', `${(score / 100) * C_R} ${C_R}`);
-    const sp = easeOut(seg(t, EV.s8Split, EV.s8Split + 0.5));
-    $('split-a').style.transform = `scaleX(${sp})`;
-    $('split-b').style.transform = `scaleX(${easeOut(seg(t, EV.s8Split + 0.25, EV.s8Split + 0.75))})`;
-    show($('split-l'), t, EV.s8Split + 0.25, Infinity, { din: 0.3, dy: 6 });
-    show($('stats'), t, EV.s8Stats, Infinity, { din: 0.3, dy: 8 });
-
-    // 04 · the suggested answer
-    show($('tip'), t, EV.s9Tip, Infinity, { din: 0.3, dy: 8 });
-    $$('.kp').forEach((li, i) => show(li, t, EV.s9Points[i], Infinity, { din: 0.25, dy: 6 }));
-
-    // after every session · progress
-    const v = 52 + 16 * easeOut(seg(t, EV.s10From, EV.s10To));
-    $('p-score').textContent = Math.round(v);
-    $('p-fill').setAttribute('stroke-dasharray', `${(v / 100) * C_P} ${C_P}`);
-    show($('p-new'), t, EV.s10To - 0.25, Infinity, { din: 0.25, dy: 0 });
-    show($('p-delta'), t, EV.s10To, Infinity, { din: 0.3, dy: 8, scale: 0.1 });
-    show($('p-vs'), t, EV.s10To, Infinity, { din: 0.3, dy: 6 });
+    show($('fu'), t, EV.m2FollowUp, Infinity, { din: 0.35, dy: 10 });
+    pulse($('s-ring'), t, 1.0, 0, t >= EV.m2FollowUp + 0.35);
+    $('s-status').textContent = t >= EV.m2FollowUp + 0.35 ? 'your turn' : 'follow-up';
   }
 
-  /* S11 · call to action */
-  if (scene($('s11'), t, cut('s11'), Infinity, { din: 0.01, dy: 0 }) > 0) {
-    show($('o-glow'), t, cut('s11'), Infinity, { din: 0.6, dy: 0 });
-    show($('o-logo'), t, EV.s11Logo, Infinity, { din: 0.35, dy: 10, scale: 0.08 });
-    EV.s11Lines.forEach((at, i) => show($(`o-l${i + 1}`), t, at, Infinity, { din: 0.3, dy: 16 }));
-    show($('o-pill'), t, EV.s11Pill, Infinity, { din: 0.35, dy: 10 });
-    show($('o-facts'), t, EV.s11Facts, Infinity, { din: 0.35, dy: 8 });
+  /* S8 · call to action */
+  if (scene($('s11'), t, cut('cta'), Infinity, { din: 0.01, dy: 0 }) > 0) {
+    show($('o-glow'), t, cut('cta'), Infinity, { din: 0.6, dy: 0 });
+    show($('o-logo'), t, EV.ctaLogo, Infinity, { din: 0.35, dy: 10, scale: 0.08 });
+    EV.ctaLines.forEach((at, i) => show($(`o-l${i + 1}`), t, at, Infinity, { din: 0.3, dy: 16 }));
+    show($('o-pill'), t, EV.ctaPill, Infinity, { din: 0.35, dy: 10 });
+    show($('o-facts'), t, EV.ctaFacts, Infinity, { din: 0.35, dy: 8 });
   }
 };
 

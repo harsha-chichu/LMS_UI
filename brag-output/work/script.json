@@ -1,100 +1,170 @@
 {
   "bpm": 120,
-  "voice": "af_heart",
   "speed": 1.0,
   "lang": "en-us",
+  "voices": {
+    "narrator": "af_heart",
+    "interviewer": "am_michael",
+    "you": "af_bella"
+  },
   "scenes": [
     {
-      "id": "s1",
-      "act": "problem",
+      "id": "night",
+      "act": "night",
+      "lead": 0.5,
+      "minDur": 5.5,
       "phrases": [
-        "Reading model answers isn't practice."
+        {
+          "who": "narrator",
+          "text": "The night before."
+        },
+        {
+          "who": "narrator",
+          "text": "Forty model answers in.",
+          "gap": 0.5
+        },
+        {
+          "who": "narrator",
+          "text": "You know this.",
+          "gap": 0.5
+        }
       ]
     },
     {
-      "id": "s2",
-      "act": "problem",
-      "phrases": [
-        "You rehearse in your head.",
-        "Nobody pushes back.",
-        "You never hear what good sounds like."
-      ]
-    },
-    {
-      "id": "s3",
-      "act": "reveal",
-      "barCut": true,
+      "id": "call1",
+      "act": "interview",
       "lead": 0.5,
       "phrases": [
-        "Meet Preppy.",
-        "Interview practice that talks back."
+        {
+          "who": "you",
+          "text": "So I'd check whether the right passage is even in the top-k."
+        },
+        {
+          "who": "interviewer",
+          "text": "Okay. Using only logs, how would you tell a retrieval failure from a generation failure?"
+        },
+        {
+          "who": "you",
+          "text": "Um...",
+          "gap": 0.75,
+          "hold": 2.5
+        }
       ]
     },
     {
-      "id": "s4",
-      "act": "reveal",
+      "id": "after",
+      "act": "after",
+      "lead": 1.5,
+      "phrases": [
+        {
+          "who": "narrator",
+          "text": "You knew it."
+        },
+        {
+          "who": "narrator",
+          "text": "You'd just never said it out loud.",
+          "gap": 0.35
+        }
+      ]
+    },
+    {
+      "id": "turn",
+      "act": "turn",
+      "minDur": 2.0,
+      "phrases": [
+        {
+          "who": "narrator",
+          "text": "So say it out loud first."
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "act": "preppy",
+      "barCut": true,
+      "lead": 0.5,
+      "minDur": 2.0,
+      "phrases": [
+        {
+          "who": "narrator",
+          "text": "Meet Preppy."
+        }
+      ]
+    },
+    {
+      "id": "m1",
+      "act": "preppy",
+      "phrases": [
+        {
+          "who": "narrator",
+          "text": "It asks real interview questions, and listens."
+        }
+      ]
+    },
+    {
+      "id": "m2",
+      "act": "preppy",
+      "minDur": 4.0,
+      "phrases": [
+        {
+          "who": "narrator",
+          "text": "Then it pushes back with the follow-up, before an interviewer does."
+        }
+      ]
+    },
+    {
+      "id": "call2",
+      "act": "rerun",
+      "lead": 0.75,
+      "phrases": [
+        {
+          "who": "interviewer",
+          "text": "How would you tell a retrieval failure from a generation failure?"
+        },
+        {
+          "who": "you",
+          "text": "Log the top-k. If the right passage isn't there, it's retrieval. If it is, it's generation.",
+          "gap": 0.4
+        },
+        {
+          "who": "interviewer",
+          "text": "That's exactly it."
+        }
+      ]
+    },
+    {
+      "id": "payoff",
+      "act": "payoff",
       "minDur": 3.0,
-      "phrases": [
-        "Here's how it works."
-      ]
+      "phrases": []
     },
     {
-      "id": "s5",
-      "act": "how",
-      "minDur": 3.0,
-      "phrases": [
-        "Pick from seven domains, at three levels."
-      ]
-    },
-    {
-      "id": "s6",
-      "act": "how",
-      "phrases": [
-        "Answer out loud.",
-        "Your words appear as you speak."
-      ]
-    },
-    {
-      "id": "s7",
-      "act": "how",
-      "phrases": [
-        "If an answer's thin, you get the follow-up a real interviewer would ask."
-      ],
-      "minDur": 5.0
-    },
-    {
-      "id": "s8",
-      "act": "how",
-      "phrases": [
-        "Then a score out of a hundred.",
-        "Seventy percent what you said, thirty percent how you said it."
-      ]
-    },
-    {
-      "id": "s9",
-      "act": "how",
-      "phrases": [
-        "Plus the answer you should have given, for every question."
-      ]
-    },
-    {
-      "id": "s10",
-      "act": "progress",
-      "minDur": 2.5,
-      "phrases": [
-        "Retry, and watch the number move."
-      ]
-    },
-    {
-      "id": "s11",
+      "id": "cta",
       "act": "cta",
-      "hold": 1.75,
+      "hold": 1.5,
       "phrases": [
-        "Preppy.",
-        "Say it out loud.",
-        "Get the follow-up.",
-        "Get better."
+        {
+          "who": "narrator",
+          "text": "Preppy."
+        },
+        {
+          "who": "narrator",
+          "text": "Say it out loud."
+        },
+        {
+          "who": "narrator",
+          "text": "Get the follow-up."
+        },
+        {
+          "who": "narrator",
+          "text": "Get better."
+        }
       ]
     }
-  ]
+  ],
+  "speeds": {
+    "narrator": 1.0,
+    "interviewer": 1.1,
+    "you": 1.05
+  }
 }
