@@ -47,7 +47,7 @@ The name **Preppy** appears only in the video and its share copy. The app's code
 | 6 | How | 20.0–23.5 | `02` **answer out loud.** The listening card: pulsing mic, the live transcript typing | "Answer out loud." (20.25) "Your words appear as you speak." (21.5) |
 | 7 | How | 23.5–28.5 | `03` **get the follow-up.** Question, spoken answer, then the follow-up slides in (24.75) | "If an answer's thin, you get the follow-up a real interviewer would ask." (23.75) |
 | 8 | How | 28.5–34.0 | `04` **a score out of 100.** Ring fills to 68 (28.75–29.75), the 70% / 30% split bar (30.5), then answers 70 · communication 64 · follow-ups 3 | "Then a score out of a hundred." (28.75) "Seventy percent what you said, thirty percent how you said it." (30.5) |
-| 9 | How | 34.0–38.0 | **and the answer you should have given.** Next-time tip, four key points popping in on 8ths | "Plus the answer you should have given, for every question." (34.25) |
+| 9 | How | 34.0–38.0 | `04` stays (the suggested answer is part of the report) **and the answer you should have given.** Next-time tip, four key points popping in on 8ths | "Plus the answer you should have given, for every question." (34.25) |
 | 10 | Progress | 38.0–41.0 | `after every session` **watch the number move.** Score 52 → 68, +16 vs the last try, the day streak flame and the practice heatmap (from `Bento`) | "Retry, and watch the number move." (38.25) |
 | 11 | CTA | 41.0–47.5 | **Preppy.** then *say it out loud. get the follow-up. get better.* one line per phrase, the `start practising →` pill (45.75) and the facts row: 7 domains · voice or text · follow-ups on thin answers · scored out of 100 | "Preppy." (41.25) "Say it out loud." (42.25) "Get the follow-up." (43.5) "Get better." (44.75) |
 
