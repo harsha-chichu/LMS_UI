@@ -1,0 +1,9 @@
+# Keep the video, its poster, share copy, plan and the scripts that build them.
+# Downloaded tools and scratch renders stay out of the repo.
+work/*
+!work/scene.src.html
+!work/build.py
+!work/render.js
+!work/music.py
+!work/package.json
+!work/package-lock.json

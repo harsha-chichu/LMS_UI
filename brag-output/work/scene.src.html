@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en" class="h-full antialiased" style="--font-inter-tight: 'Inter Tight'">
+<head>
+<meta charset="utf-8">
+<title>LMS. brag</title>
+<link rel="stylesheet" href="app.out.css">
+<style>
+  @font-face {
+    font-family: 'Inter Tight';
+    font-style: normal;
+    font-display: block;
+    font-weight: 100 900;
+    src: url(node_modules/@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2) format('woff2-variations');
+  }
+  html, body { width: 1200px; height: 675px; overflow: hidden; }
+  /* Every frame is drawn from the timeline below, never from CSS clocks. */
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  .scene { position: absolute; inset: 0; }
+  .w { display: inline-block; }
+</style>
+</head>
+<body class="flex min-h-full flex-col bg-black text-white">
+<div id="stage" class="relative h-[675px] w-[1200px] overflow-hidden bg-background">
+
+  <!-- 1 · hook: the real listening screen (components/session/ListeningView.tsx) -->
+  <section id="s1" class="scene flex flex-col bg-background">
+    <div class="mx-auto flex min-h-0 w-full max-w-[760px] flex-1 flex-col px-5 pt-8 pb-14">
+      <p class="shrink-0 text-center text-[14px] text-subtle tabular-nums">listening · <span id="s1-clock">0:00</span></p>
+      <p class="mx-auto mt-4 max-w-[440px] shrink-0 text-center text-[14px] leading-relaxed text-foreground/75 md:text-[15px]">
+        a retrieval-augmented chatbot keeps citing the wrong document. how do you debug it?
+      </p>
+      <div class="flex flex-1 shrink-0 items-center justify-center py-6">
+        <div class="relative flex size-[190px] items-center justify-center">
+          <span id="s1-ring1" class="absolute inset-0 rounded-full border border-brand/25"></span>
+          <span id="s1-ring2" class="absolute inset-0 rounded-full border border-brand/25"></span>
+          <span class="absolute inset-[8%] rounded-full border border-brand/20"></span>
+          <span class="flex size-[128px] items-center justify-center rounded-full bg-bubble ring-1 ring-brand/80 ring-offset-4 ring-offset-background">
+            <icon name="mic" class="size-8 text-brand" sw="1.75"></icon>
+          </span>
+        </div>
+      </div>
+      <p id="s1-transcript" class="shrink-0 text-center text-[68px] leading-[1.05] font-semibold tracking-[-0.04em]"><span class="w">say</span> <span class="w">it</span> <span class="w">out</span> <span class="w">loud.</span><span id="s1-caret" class="ml-1 inline-block h-[0.9em] w-[4px] translate-y-[6px] bg-brand"></span></p>
+    </div>
+  </section>
+
+  <!-- 2–5 · the landing hero layout (components/landing/sections.tsx) with the LiveDemo card -->
+  <section id="hero" class="scene">
+    <div class="landing-glow pointer-events-none absolute inset-x-0 top-0 h-[720px]"></div>
+    <div class="landing-grid pointer-events-none absolute inset-x-0 top-0 h-[720px]"></div>
+    <div class="relative mx-auto flex h-full w-full max-w-[1040px] flex-col">
+      <header id="nav" class="flex h-16 shrink-0 items-center justify-between gap-3 md:h-20">
+        <span class="text-xl font-semibold tracking-tight text-foreground">LMS<span class="text-brand">.</span></span>
+        <span class="text-[13px] text-subtle">interview practice</span>
+      </header>
+      <div class="grid min-h-0 flex-1 grid-cols-[1.05fr_1fr] items-center gap-14 pb-10">
+        <div class="grid min-w-0 items-center [&>*]:col-start-1 [&>*]:row-start-1">
+          <h1 id="h2" class="text-[60px] leading-[1.02] font-semibold tracking-[-0.04em] text-balance">interview practice that <span class="text-brand-gradient">talks back.</span></h1>
+          <h1 id="h3" class="text-[60px] leading-[1.02] font-semibold tracking-[-0.04em] text-balance">get the <span class="text-brand-gradient">follow-up.</span></h1>
+          <h1 id="h4" class="text-[60px] leading-[1.02] font-semibold tracking-[-0.04em] text-balance">then a score <span class="text-brand-gradient">out of 100.</span></h1>
+          <h1 id="h5" class="text-[60px] leading-[1.02] font-semibold tracking-[-0.04em] text-balance">and the answer you <span class="text-brand-gradient">should have given.</span></h1>
+        </div>
+
+        <div class="w-full max-w-[460px] min-w-0 justify-self-end">
+          <figure id="card" class="relative w-full rounded-[28px] border border-foreground/10 bg-surface p-5 shadow-[0_30px_80px_-30px_color-mix(in_srgb,var(--brand)_45%,transparent)]">
+            <div class="grid [&>*]:col-start-1 [&>*]:row-start-1">
+
+              <!-- the session (LiveDemo + components/session/parts.tsx) -->
+              <div id="scr-session">
+                <div class="flex items-center justify-between gap-4">
+                  <p class="text-[13px] text-subtle md:text-[14px]">question 3 · ai/ml · medium</p>
+                  <div class="flex items-center gap-1.5 md:gap-2">
+                    <span class="h-[3px] w-5 rounded-full bg-foreground/55"></span>
+                    <span class="h-[3px] w-5 rounded-full bg-foreground/55"></span>
+                    <span class="h-[3px] w-5 rounded-full bg-brand"></span>
+                    <span class="h-[3px] w-5 rounded-full bg-foreground/15"></span>
+                    <span class="h-[3px] w-5 rounded-full bg-foreground/15"></span>
+                  </div>
+                </div>
+                <p class="mt-3 text-[15px] leading-snug font-medium md:text-[16px]">
+                  a retrieval-augmented chatbot keeps citing the wrong document. how do you debug it?
+                </p>
+
+                <div id="ans" class="mt-4 ml-auto w-fit max-w-[85%] rounded-[18px] bg-bubble px-4 py-3 text-[13px] leading-relaxed text-foreground/95 md:text-[14px]" data-words="i'd check whether the right passage is even in the top-k, then look at chunking and the embedding model."></div>
+
+                <div id="fu" class="mt-4 border-l-2 border-brand pl-4 md:pl-5">
+                  <p class="text-[13px] text-brand md:text-[14px]">follow-up</p>
+                  <p class="mt-1.5 text-[15px] leading-snug font-medium">using only logs, how would you tell a retrieval failure from a generation failure?</p>
+                </div>
+
+                <div id="reply" class="mt-4 ml-auto w-fit max-w-[85%] rounded-[18px] bg-bubble px-4 py-3 text-[13px] leading-relaxed text-foreground/95 md:text-[14px]" data-words="log the retrieved ids with every response. if the right one is there, it's generation."></div>
+
+                <div class="mt-5 flex flex-col items-center gap-2">
+                  <span class="relative inline-flex size-12 items-center justify-center">
+                    <span id="mic-ring" class="absolute inset-0 rounded-full border border-brand"></span>
+                    <span class="relative inline-flex size-full items-center justify-center rounded-full bg-brand text-primary-foreground">
+                      <icon name="mic" class="size-5" sw="1.75"></icon>
+                    </span>
+                  </span>
+                  <span id="mic-status" class="text-[13px] text-subtle">your turn</span>
+                </div>
+              </div>
+
+              <!-- the report (LiveDemo's report screen) -->
+              <div id="scr-report" class="flex flex-col items-center justify-center text-center">
+                <p class="text-[13px] text-subtle">your report</p>
+                <div class="relative mt-5" style="width: 156px; height: 156px">
+                  <svg width="156" height="156" class="-rotate-90">
+                    <circle cx="78" cy="78" r="73.5" fill="none" stroke="var(--track)" stroke-width="9"></circle>
+                    <circle id="ring-fill" cx="78" cy="78" r="73.5" fill="none" stroke="var(--brand)" stroke-width="9" stroke-linecap="round" stroke-dasharray="0 462"></circle>
+                  </svg>
+                  <div class="absolute inset-0 flex flex-col items-center justify-center">
+                    <span id="ring-score" class="text-[44px] leading-none font-medium tabular-nums">0</span>
+                    <span class="mt-1.5 text-[12px] text-foreground/70">out of 100</span>
+                  </div>
+                </div>
+                <p id="delta" class="mt-5 text-[15px]">
+                  <span class="text-subtle">52 → </span><span class="font-medium">68</span><span class="text-brand"> · +16 vs the last try</span>
+                </p>
+                <dl id="stats" class="mt-6 grid w-full max-w-[300px] grid-cols-3 gap-2 border-t border-line pt-5 text-[12px]">
+                  <div><dd class="text-[20px] font-medium tabular-nums">70</dd><dt class="mt-1 text-subtle">answers</dt></div>
+                  <div><dd class="text-[20px] font-medium tabular-nums">64</dd><dt class="mt-1 text-subtle">communication</dt></div>
+                  <div><dd class="text-[20px] font-medium tabular-nums">3</dd><dt class="mt-1 text-subtle">follow-ups</dt></div>
+                </dl>
+              </div>
+
+              <!-- the suggested answer (FeedbackPreview + report/QuestionDetail.tsx) -->
+              <div id="scr-sugg" class="flex flex-col justify-center text-[14px]">
+                <div class="flex items-start justify-between gap-4">
+                  <div>
+                    <p class="text-[13px] text-subtle md:text-[14px]">question 2 · ai/ml · easy</p>
+                    <p class="mt-2 text-[16px] leading-snug font-medium">what does an roc curve show?</p>
+                  </div>
+                  <div class="flex shrink-0 flex-col items-end">
+                    <span class="text-[17px] font-medium tabular-nums text-brand">7.5</span>
+                    <span class="text-[11px] text-brand tabular-nums">+2.5</span>
+                  </div>
+                </div>
+                <div class="mt-5 space-y-5 border-t border-line pt-5 text-[15px]">
+                  <div class="flex gap-3 rounded-[14px] bg-brand/15 px-4 py-3.5">
+                    <icon name="lightbulb" class="mt-0.5 size-[18px] shrink-0 text-brand" sw="1.75"></icon>
+                    <div>
+                      <p class="text-[12px] font-medium text-brand">next time</p>
+                      <p class="mt-0.5 leading-relaxed text-foreground/95">finish with when you'd prefer precision-recall instead.</p>
+                    </div>
+                  </div>
+                  <div>
+                    <p class="text-[12px] text-subtle">suggested answer</p>
+                    <div class="mt-2.5 rounded-[14px] bg-surface-2 px-4 py-3.5">
+                      <p class="text-[12px] text-subtle">key points</p>
+                      <ol class="mt-2 space-y-2">
+                        <li class="kp flex gap-3 leading-snug text-foreground/95"><span class="grid size-5 shrink-0 place-items-center rounded-full bg-brand/15 text-[11px] font-medium text-brand tabular-nums">1</span>tpr on y, fpr on x — one point per threshold</li>
+                        <li class="kp flex gap-3 leading-snug text-foreground/95"><span class="grid size-5 shrink-0 place-items-center rounded-full bg-brand/15 text-[11px] font-medium text-brand tabular-nums">2</span>diagonal = random guessing</li>
+                        <li class="kp flex gap-3 leading-snug text-foreground/95"><span class="grid size-5 shrink-0 place-items-center rounded-full bg-brand/15 text-[11px] font-medium text-brand tabular-nums">3</span>auc: 0.5 random, 1.0 perfect</li>
+                        <li class="kp flex gap-3 leading-snug text-foreground/95"><span class="grid size-5 shrink-0 place-items-center rounded-full bg-brand/15 text-[11px] font-medium text-brand tabular-nums">4</span>imbalanced data? check precision-recall too</li>
+                      </ol>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 · outro: the final call to action (FinalCta, Hero facts, Logo, PillLink) -->
+  <section id="s6" class="scene">
+    <div id="o-glow" class="absolute inset-0">
+      <div class="landing-glow-center pointer-events-none absolute inset-0"></div>
+      <div class="landing-grid pointer-events-none absolute inset-x-0 top-0 h-[720px]"></div>
+    </div>
+    <div class="relative flex h-full flex-col items-center justify-center pb-4 text-center">
+      <p id="o-logo" class="text-[64px] leading-none font-semibold tracking-tight text-foreground">LMS<span class="text-brand">.</span></p>
+      <h2 class="mt-9 max-w-[940px] text-[56px] leading-[1.06] font-semibold tracking-[-0.035em]">
+        <span id="o-l1" class="w">say it out loud.</span> <span id="o-l2" class="w">get the follow-up.</span><br><span id="o-l3" class="w text-brand-gradient">get better.</span>
+      </h2>
+      <span id="o-pill" class="mt-10 inline-flex h-[56px] items-center justify-center gap-2.5 rounded-full bg-brand px-8 text-[17px] font-medium text-primary-foreground">
+        start practising
+        <icon name="arrow-right" class="size-[1.1em]" sw="2"></icon>
+      </span>
+      <ul id="o-facts" class="mt-8 flex flex-wrap justify-center gap-x-5 gap-y-2 text-[13px] text-subtle md:text-[14px]">
+        <li class="flex items-center gap-2"><span class="size-1 rounded-full bg-brand"></span>7 domains</li>
+        <li class="flex items-center gap-2"><span class="size-1 rounded-full bg-brand"></span>voice or text</li>
+        <li class="flex items-center gap-2"><span class="size-1 rounded-full bg-brand"></span>follow-ups on thin answers</li>
+        <li class="flex items-center gap-2"><span class="size-1 rounded-full bg-brand"></span>scored out of 100</li>
+      </ul>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ---------- timeline (seconds). 120 BPM: one beat = 0.5 s. ---------- */
+const T = {
+  hookWords: [0, 0.25, 0.5, 0.75],
+  s1Out: 2.5,
+  heroIn: 2.5,
+  cardIn: 2.625,
+  ansAt: 2.875, perWord: 0.125,
+  cut3: 6.5, fuAt: 6.75,
+  replyAt: 9.0,
+  cut4: 11.5, reportIn: 11.75, ringFrom: 12.0, ringTo: 13.0, deltaAt: 13.0, statsAt: 13.25,
+  cut5: 14.5, suggIn: 14.75, keyPoints: [15.25, 15.5, 15.75, 16.0],
+  heroOut: 18.0,
+  logoAt: 18.0, lines: [18.25, 18.5, 18.75], pillAt: 19.25, factsAt: 19.5,
+  end: 22.0,
+};
+
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const easeOut = (x) => 1 - Math.pow(1 - x, 3);
+const easeInOut = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+
+/** Fade + rise in from `start`; fade + lift out ending at `end`. */
+function show(el, t, start, end = Infinity, { din = 0.35, dout = 0.25, dy = 18, dyOut = -12, scale = 0 } = {}) {
+  let o = 1, y = 0, s = 1;
+  if (t < start + din) {
+    const p = easeOut(seg(t, start, start + din));
+    o = p; y = (1 - p) * dy; s = 1 - (1 - p) * scale;
+  }
+  if (t > end - dout) {
+    const p = easeInOut(seg(t, end - dout, end));
+    o *= 1 - p; y += p * dyOut;
+  }
+  el.style.opacity = o;
+  el.style.transform = `translateY(${y}px) scale(${s})`;
+  return o;
+}
+/** Whole scenes: display none when gone (visibility could be overridden by a child). */
+function scene(el, t, start, end, opts) {
+  const o = show(el, t, start, end, opts);
+  el.style.display = o <= 0.001 ? 'none' : '';
+  return o;
+}
+
+/* Typed bubbles: said words, a caret while typing, unsaid words invisible so nothing shifts (LiveDemo's Typed). */
+function buildTyped(el) {
+  const words = el.dataset.words.split(' ');
+  el.innerHTML = '';
+  const said = document.createElement('span');
+  const caret = document.createElement('span');
+  caret.className = 'ml-0.5 inline-block h-[1em] w-[2px] translate-y-[2px] bg-brand';
+  const rest = document.createElement('span');
+  rest.style.visibility = 'hidden';
+  el.append(said, caret, rest);
+  return { el, words, said, caret, rest };
+}
+function drawTyped(b, t, at) {
+  const shown = clamp(Math.floor((t - at) / T.perWord) + 1, 0, b.words.length);
+  b.said.textContent = b.words.slice(0, shown).join(' ');
+  b.rest.textContent = ' ' + b.words.slice(shown).join(' ');
+  const typing = shown > 0 && shown < b.words.length;
+  b.caret.style.display = typing ? 'inline-block' : 'none';
+  b.el.style.opacity = shown === 0 ? 0 : 1;
+  return { shown, done: shown === b.words.length, typing };
+}
+
+const ans = buildTyped($('ans'));
+const reply = buildTyped($('reply'));
+const hookWords = [...document.querySelectorAll('#s1-transcript .w')];
+const keyPoints = [...document.querySelectorAll('.kp')];
+const C = 2 * Math.PI * 73.5;
+
+/** One pulse ring: scale 0.85 → 1.35 while fading out, once every `period` seconds (the app's ring-pulse). */
+function pulse(el, t, period, offset = 0, on = true) {
+  if (!on) { el.style.opacity = 0; return; }
+  const ph = (((t - offset) % period) + period) % period / period;
+  const e = 1 - Math.pow(1 - ph, 2.2);
+  el.style.transform = `scale(${0.85 + 0.5 * e})`;
+  el.style.opacity = 0.9 * (1 - e);
+}
+
+window.render = function render(t) {
+  const blinkOn = Math.floor(t * 2) % 2 === 0; // caret-blink: 1 s, steps(1)
+
+  /* 1 · hook */
+  const s1 = scene($('s1'), t, -1, T.s1Out, { din: 0, dout: 0.25, dyOut: 0 });
+  if (s1 > 0) {
+    $('s1-clock').textContent = `0:0${Math.floor(t)}`;
+    pulse($('s1-ring1'), t, 1.0, 0);
+    pulse($('s1-ring2'), t, 1.0, 0.5);
+    hookWords.forEach((w, i) => show(w, t, T.hookWords[i], Infinity, { din: 0.15, dy: 14, scale: 0.04 }));
+    $('s1-caret').style.opacity = t >= T.hookWords[3] + 0.15 ? (blinkOn ? 1 : 0) : 1;
+  }
+
+  /* 2–5 · hero */
+  const hero = $('hero');
+  const heroO = scene(hero, t, T.heroIn, T.heroOut, { din: 0.3, dy: 0, dout: 0.25, dyOut: 0 });
+  if (heroO > 0) {
+    show($('nav'), t, T.heroIn, Infinity, { din: 0.35, dy: -8 });
+    show($('h2'), t, T.heroIn, T.cut3);
+    show($('h3'), t, T.cut3, T.cut4);
+    show($('h4'), t, T.cut4, T.cut5);
+    show($('h5'), t, T.cut5, Infinity);
+    show($('card'), t, T.cardIn, Infinity, { din: 0.4, dy: 24 });
+
+    // session screen
+    show($('scr-session'), t, -1, T.cut4 + 0.25, { din: 0, dout: 0.25, dyOut: -8 });
+    const a = drawTyped(ans, t, T.ansAt);
+    const fu = $('fu');
+    show(fu, t, T.fuAt, Infinity, { din: 0.35, dy: 8 });
+    const r = drawTyped(reply, t, T.replyAt);
+    const listening = a.typing || r.typing;
+    ans.caret.style.opacity = blinkOn ? 1 : 0;
+    reply.caret.style.opacity = blinkOn ? 1 : 0;
+    pulse($('mic-ring'), t, 1.0, 0, listening);
+    $('mic-status').textContent = listening ? 'listening…' : t < T.ansAt ? 'your turn' : !r.done ? 'follow-up' : 'scoring…';
+
+    // report screen
+    show($('scr-report'), t, T.reportIn, T.cut5 + 0.25, { din: 0.35, dy: 12, dyOut: -8 });
+    const p = easeOut(seg(t, T.ringFrom, T.ringTo));
+    const score = Math.round(68 * p);
+    $('ring-score').textContent = score;
+    $('ring-fill').setAttribute('stroke-dasharray', `${(score / 100) * C} ${C}`);
+    show($('delta'), t, T.deltaAt, Infinity, { din: 0.3, dy: 8 });
+    show($('stats'), t, T.statsAt, Infinity, { din: 0.3, dy: 8 });
+
+    // suggested answer screen
+    show($('scr-sugg'), t, T.suggIn, Infinity, { din: 0.35, dy: 12 });
+    keyPoints.forEach((li, i) => show(li, t, T.keyPoints[i], Infinity, { din: 0.25, dy: 6 }));
+  }
+
+  /* 6 · outro */
+  const outroO = scene($('s6'), t, T.heroOut, Infinity, { din: 0.01, dy: 0 });
+  if (outroO > 0) {
+    show($('o-glow'), t, T.heroOut, Infinity, { din: 0.6, dy: 0 });
+    show($('o-logo'), t, T.logoAt, Infinity, { din: 0.35, dy: 10, scale: 0.08 });
+    T.lines.forEach((at, i) => show($(`o-l${i + 1}`), t, at, Infinity, { din: 0.3, dy: 16 }));
+    show($('o-pill'), t, T.pillAt, Infinity, { din: 0.35, dy: 10 });
+    show($('o-facts'), t, T.factsAt, Infinity, { din: 0.35, dy: 8 });
+  }
+};
+
+window.TIMELINE = T;
+window.render(0);
+</script>
+</body>
+</html>
