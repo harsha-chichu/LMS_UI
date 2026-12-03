@@ -5,5 +5,8 @@ work/*
 !work/build.py
 !work/render.js
 !work/music.py
+!work/voice.py
+!work/script.json
+!work/timeline.json
 !work/package.json
 !work/package-lock.json

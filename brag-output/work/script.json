@@ -1,0 +1,100 @@
+{
+  "bpm": 120,
+  "voice": "af_heart",
+  "speed": 1.0,
+  "lang": "en-us",
+  "scenes": [
+    {
+      "id": "s1",
+      "act": "problem",
+      "phrases": [
+        "Reading model answers isn't practice."
+      ]
+    },
+    {
+      "id": "s2",
+      "act": "problem",
+      "phrases": [
+        "You rehearse in your head.",
+        "Nobody pushes back.",
+        "You never hear what good sounds like."
+      ]
+    },
+    {
+      "id": "s3",
+      "act": "reveal",
+      "barCut": true,
+      "lead": 0.5,
+      "phrases": [
+        "Meet Preppy.",
+        "Interview practice that talks back."
+      ]
+    },
+    {
+      "id": "s4",
+      "act": "reveal",
+      "minDur": 3.0,
+      "phrases": [
+        "Here's how it works."
+      ]
+    },
+    {
+      "id": "s5",
+      "act": "how",
+      "minDur": 3.0,
+      "phrases": [
+        "Pick from seven domains, at three levels."
+      ]
+    },
+    {
+      "id": "s6",
+      "act": "how",
+      "phrases": [
+        "Answer out loud.",
+        "Your words appear as you speak."
+      ]
+    },
+    {
+      "id": "s7",
+      "act": "how",
+      "phrases": [
+        "If an answer's thin, you get the follow-up a real interviewer would ask."
+      ],
+      "minDur": 5.0
+    },
+    {
+      "id": "s8",
+      "act": "how",
+      "phrases": [
+        "Then a score out of a hundred.",
+        "Seventy percent what you said, thirty percent how you said it."
+      ]
+    },
+    {
+      "id": "s9",
+      "act": "how",
+      "phrases": [
+        "Plus the answer you should have given, for every question."
+      ]
+    },
+    {
+      "id": "s10",
+      "act": "progress",
+      "minDur": 2.5,
+      "phrases": [
+        "Retry, and watch the number move."
+      ]
+    },
+    {
+      "id": "s11",
+      "act": "cta",
+      "hold": 1.75,
+      "phrases": [
+        "Preppy.",
+        "Say it out loud.",
+        "Get the follow-up.",
+        "Get better."
+      ]
+    }
+  ]
+}

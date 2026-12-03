@@ -1,0 +1,305 @@
+{
+ "bpm": 120,
+ "end": 47.5,
+ "speed": 1.0,
+ "scenes": [
+  {
+   "id": "s1",
+   "act": "problem",
+   "cut": 0.0,
+   "phrases": [
+    {
+     "text": "Reading model answers isn't practice.",
+     "file": "00.wav",
+     "start": 0.25,
+     "dur": 2.058,
+     "end": 2.308
+    }
+   ],
+   "voEnd": 2.308,
+   "minDur": 0,
+   "end": 3.0
+  },
+  {
+   "id": "s2",
+   "act": "problem",
+   "cut": 3.0,
+   "phrases": [
+    {
+     "text": "You rehearse in your head.",
+     "file": "01.wav",
+     "start": 3.25,
+     "dur": 1.173,
+     "end": 4.423
+    },
+    {
+     "text": "Nobody pushes back.",
+     "file": "02.wav",
+     "start": 4.75,
+     "dur": 1.277,
+     "end": 6.027
+    },
+    {
+     "text": "You never hear what good sounds like.",
+     "file": "03.wav",
+     "start": 6.5,
+     "dur": 1.765,
+     "end": 8.265
+    }
+   ],
+   "voEnd": 8.265,
+   "minDur": 0,
+   "end": 10.0
+  },
+  {
+   "id": "s3",
+   "act": "reveal",
+   "cut": 10.0,
+   "phrases": [
+    {
+     "text": "Meet Preppy.",
+     "file": "04.wav",
+     "start": 10.5,
+     "dur": 0.823,
+     "end": 11.323
+    },
+    {
+     "text": "Interview practice that talks back.",
+     "file": "05.wav",
+     "start": 11.75,
+     "dur": 1.736,
+     "end": 13.486
+    }
+   ],
+   "voEnd": 13.486,
+   "minDur": 0,
+   "end": 14.0
+  },
+  {
+   "id": "s4",
+   "act": "reveal",
+   "cut": 14.0,
+   "phrases": [
+    {
+     "text": "Here's how it works.",
+     "file": "06.wav",
+     "start": 14.25,
+     "dur": 1.06,
+     "end": 15.31
+    }
+   ],
+   "voEnd": 15.31,
+   "minDur": 3.0,
+   "end": 17.0
+  },
+  {
+   "id": "s5",
+   "act": "how",
+   "cut": 17.0,
+   "phrases": [
+    {
+     "text": "Pick from seven domains, at three levels.",
+     "file": "07.wav",
+     "start": 17.25,
+     "dur": 2.304,
+     "end": 19.554
+    }
+   ],
+   "voEnd": 19.554,
+   "minDur": 3.0,
+   "end": 20.0
+  },
+  {
+   "id": "s6",
+   "act": "how",
+   "cut": 20.0,
+   "phrases": [
+    {
+     "text": "Answer out loud.",
+     "file": "08.wav",
+     "start": 20.25,
+     "dur": 0.986,
+     "end": 21.236
+    },
+    {
+     "text": "Your words appear as you speak.",
+     "file": "09.wav",
+     "start": 21.5,
+     "dur": 1.489,
+     "end": 22.989
+    }
+   ],
+   "voEnd": 22.989,
+   "minDur": 0,
+   "end": 23.5
+  },
+  {
+   "id": "s7",
+   "act": "how",
+   "cut": 23.5,
+   "phrases": [
+    {
+     "text": "If an answer's thin, you get the follow-up a real interviewer would ask.",
+     "file": "10.wav",
+     "start": 23.75,
+     "dur": 3.836,
+     "end": 27.586
+    }
+   ],
+   "voEnd": 27.586,
+   "minDur": 5.0,
+   "end": 28.5
+  },
+  {
+   "id": "s8",
+   "act": "how",
+   "cut": 28.5,
+   "phrases": [
+    {
+     "text": "Then a score out of a hundred.",
+     "file": "11.wav",
+     "start": 28.75,
+     "dur": 1.359,
+     "end": 30.109
+    },
+    {
+     "text": "Seventy percent what you said, thirty percent how you said it.",
+     "file": "12.wav",
+     "start": 30.5,
+     "dur": 3.068,
+     "end": 33.568
+    }
+   ],
+   "voEnd": 33.568,
+   "minDur": 0,
+   "end": 34.0
+  },
+  {
+   "id": "s9",
+   "act": "how",
+   "cut": 34.0,
+   "phrases": [
+    {
+     "text": "Plus the answer you should have given, for every question.",
+     "file": "13.wav",
+     "start": 34.25,
+     "dur": 2.676,
+     "end": 36.926
+    }
+   ],
+   "voEnd": 36.926,
+   "minDur": 0,
+   "end": 38.0
+  },
+  {
+   "id": "s10",
+   "act": "progress",
+   "cut": 38.0,
+   "phrases": [
+    {
+     "text": "Retry, and watch the number move.",
+     "file": "14.wav",
+     "start": 38.25,
+     "dur": 1.797,
+     "end": 40.047
+    }
+   ],
+   "voEnd": 40.047,
+   "minDur": 2.5,
+   "end": 41.0
+  },
+  {
+   "id": "s11",
+   "act": "cta",
+   "cut": 41.0,
+   "phrases": [
+    {
+     "text": "Preppy.",
+     "file": "15.wav",
+     "start": 41.25,
+     "dur": 0.581,
+     "end": 41.831
+    },
+    {
+     "text": "Say it out loud.",
+     "file": "16.wav",
+     "start": 42.25,
+     "dur": 0.917,
+     "end": 43.167
+    },
+    {
+     "text": "Get the follow-up.",
+     "file": "17.wav",
+     "start": 43.5,
+     "dur": 0.922,
+     "end": 44.422
+    },
+    {
+     "text": "Get better.",
+     "file": "18.wav",
+     "start": 44.75,
+     "dur": 0.661,
+     "end": 45.411
+    }
+   ],
+   "voEnd": 45.411,
+   "minDur": 0,
+   "end": 47.5
+  }
+ ],
+ "ev": {
+  "s1Words": [
+   0.25,
+   0.375,
+   0.5,
+   0.625,
+   0.75
+  ],
+  "s2Lines": [
+   3.25,
+   4.75,
+   6.5
+  ],
+  "s3Logo": 10.0,
+  "s3Tag": 11.75,
+  "s4Flips": [
+   14.25,
+   14.5,
+   14.75
+  ],
+  "s5Domains": [
+   17.25,
+   17.5,
+   17.75,
+   18.0,
+   18.25,
+   18.5,
+   18.75
+  ],
+  "s5Diff": 19.0,
+  "s5Press": 19.5,
+  "s6Type": 20.25,
+  "s7FollowUp": 24.75,
+  "s8RingFrom": 28.75,
+  "s8RingTo": 29.75,
+  "s8Split": 30.5,
+  "s8Stats": 32.25,
+  "s9Tip": 34.25,
+  "s9Points": [
+   34.75,
+   35.0,
+   35.25,
+   35.5
+  ],
+  "s10From": 39.0,
+  "s10To": 40.0,
+  "s11Logo": 41.0,
+  "s11Lines": [
+   42.25,
+   43.5,
+   44.75
+  ],
+  "s11Pill": 45.75,
+  "s11Facts": 46.0
+ }
+}
