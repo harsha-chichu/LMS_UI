@@ -2,6 +2,7 @@
 
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
+import { RestingBee } from "@/components/brand/Bee";
 import { AppColumn, BackHeader, Card, CardHead, ProfileColumn, SectionLabel } from "@/components/common/Layout";
 import { PillLink } from "@/components/common/PillButton";
 import { Avatar } from "@/components/common/UserBits";
@@ -92,9 +93,10 @@ export function FriendProfileView() {
           <section>
             <SectionLabel className="mt-1.5 mb-2 px-1">recent sessions</SectionLabel>
             {sessions.length === 0 ? (
-              <p className="rounded-[18px] bg-surface px-5 py-8 text-center text-[15px] text-foreground/85">
-                no finished sessions yet.
-              </p>
+              <div className="flex flex-col items-center gap-3 rounded-[18px] bg-surface px-5 py-8 text-center">
+                <RestingBee />
+                <p className="text-[15px] text-foreground/85">no finished sessions yet.</p>
+              </div>
             ) : (
               <ul className="rounded-[18px] bg-surface px-2 py-1">
                 {sessions.slice(0, 10).map((s) => (

@@ -52,3 +52,27 @@ export function WaggleBee({ className }: { className?: string }) {
     </div>
   );
 }
+
+/**
+ * A bee resting on a comb cell, for empty states: it bobs gently and gives its
+ * wings a short flutter now and then (.bee-rest in globals.css). Still under
+ * reduced motion.
+ */
+export function RestingBee({ className }: { className?: string }) {
+  return (
+    <div aria-hidden className={cn("relative h-12 w-14 shrink-0", className)}>
+      <svg viewBox="0 0 24 24" className="absolute bottom-0 left-1/2 size-9 -translate-x-1/2 overflow-visible">
+        <path
+          d="M12 1.6 21 6.8v10.4L12 22.4 3 17.2V6.8Z"
+          fill="color-mix(in srgb, var(--brand) 12%, transparent)"
+          stroke="color-mix(in srgb, var(--brand) 55%, transparent)"
+          strokeWidth="1.5"
+          strokeLinejoin="round"
+        />
+      </svg>
+      <div className="bee-rest absolute top-0 left-1/2 -translate-x-1/2">
+        <Bee className="w-6" />
+      </div>
+    </div>
+  );
+}

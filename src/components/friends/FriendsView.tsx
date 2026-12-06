@@ -2,6 +2,7 @@
 
 import { Check, Search } from "lucide-react";
 import { useEffect, useState } from "react";
+import { RestingBee } from "@/components/brand/Bee";
 import { QueenBee } from "@/components/brand/QueenBee";
 import { AppColumn, BackHeader, Section, SectionLabel } from "@/components/common/Layout";
 import { Avatar, StreakCount } from "@/components/common/UserBits";
@@ -247,7 +248,10 @@ function Leaderboard() {
         {hasFriends && <span className="text-[12px] text-subtle">ranked by this week</span>}
       </div>
       {!hasFriends ? (
-        <p className="mt-3 text-[15px] text-foreground/70">your hive is just you for now. add friends to compare progress — only friends can see it.</p>
+        <div className="mt-4 flex items-center gap-4">
+          <RestingBee />
+          <p className="text-[15px] text-foreground/70">your hive is just you for now. add friends to compare progress — only friends can see it.</p>
+        </div>
       ) : (
         <>
           <div className="mt-4 grid grid-cols-[20px_1fr_48px_44px_44px] items-center gap-x-3 pb-2 text-[12px] text-subtle">
