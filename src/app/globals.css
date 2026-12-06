@@ -238,7 +238,7 @@
   4%, 8%, 54%, 58% { transform: rotate(-16deg); }
 }
 
-/* Landing: a bee flies in from the hero and settles into the logo's hexagon (components/landing/BeeArrival.tsx). */
+/* A bee flies in from the page and settles into the logo's hexagon, every 12s (components/brand/BeeArrival.tsx). */
 .bee-arrival {
   display: none;
 }
@@ -250,6 +250,12 @@
   offset-rotate: auto;
   offset-anchor: center;
   animation: bee-arrive 1.9s cubic-bezier(0.45, 0, 0.3, 1) both;
+}
+/* Phones: a shorter flight that starts on screen. */
+@media (max-width: 639px) {
+  .bee-arrival[data-fly] .bee-arrival-path {
+    offset-path: path("M250 300 C190 330 110 240 130 140 C150 60 60 -20 0 0");
+  }
 }
 @keyframes bee-arrive {
   0% {
