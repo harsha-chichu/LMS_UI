@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 /** One honeycomb cell in the accent colour. Sits after the name like a full stop. */
 export function HexMark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden className={cn("inline-block size-[0.34em] shrink-0", className)}>
+    <svg viewBox="0 0 24 24" aria-hidden data-hex className={cn("inline-block size-[0.34em] shrink-0", className)}>
       <path d="M12 1.6 21 6.8v10.4L12 22.4 3 17.2V6.8Z" fill="var(--brand)" stroke="var(--brand)" strokeWidth="2" strokeLinejoin="round" />
     </svg>
   );

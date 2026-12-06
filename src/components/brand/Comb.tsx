@@ -28,8 +28,11 @@ export function combCellClass(column: number) {
  * carry `group`: hover, `aria-pressed` and keyboard focus then show a hexagon
  * ring (subtle, white, accent; focus wins) with a dark gap before the shrunken
  * fill, so the ring reads even on the busiest, accent-filled days.
+ *
+ * With `fillDelay` (ms), the cell starts empty and fills with its colour that
+ * long after the nearest `Reveal` scrolls into view (.comb-fill in globals.css).
  */
-export function CombHex({ level, interactive }: { level: number; interactive?: boolean }) {
+export function CombHex({ level, interactive, fillDelay }: { level: number; interactive?: boolean; fillDelay?: number }) {
   const box = "hex pointer-events-none absolute inset-y-0 left-1/2 w-[133.4%] -translate-x-1/2";
   const shown = "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-aria-pressed:opacity-100";
   const shrink = "group-hover:scale-[0.6] group-focus-visible:scale-[0.6] group-aria-pressed:scale-[0.6]";
@@ -48,7 +51,11 @@ export function CombHex({ level, interactive }: { level: number; interactive?: b
           <span aria-hidden className={cn(box, shown, "scale-[0.76] bg-surface")} />
         </>
       )}
-      <span aria-hidden className={cn(box, "scale-[0.84]", COMB_LEVELS[level], interactive && shrink)} />
+      <span
+        aria-hidden
+        className={cn(box, "scale-[0.84]", COMB_LEVELS[level], interactive && shrink, fillDelay !== undefined && "comb-fill")}
+        style={fillDelay !== undefined ? ({ "--d": `${fillDelay}ms` } as React.CSSProperties) : undefined}
+      />
     </>
   );
 }

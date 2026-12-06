@@ -200,6 +200,152 @@
   }
 }
 
+/* ---- bee (components/brand/Bee.tsx) ---- */
+
+.bee-wings {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: bee-flutter 0.12s linear infinite alternate;
+}
+@keyframes bee-flutter {
+  to {
+    transform: scaleY(0.45);
+  }
+}
+
+/* Waggle dance in a 96x56 box: straight run up the middle, loop right, run again, loop left. */
+.waggle-path {
+  offset-path: path("M48 44 L48 14 C48 0 86 2 86 28 C86 50 56 50 48 44 L48 14 C48 0 10 2 10 28 C10 50 40 50 48 44");
+  offset-rotate: auto;
+  offset-anchor: center;
+  animation: waggle-travel 3.2s linear infinite;
+}
+@keyframes waggle-travel {
+  from {
+    offset-distance: 0%;
+  }
+  to {
+    offset-distance: 100%;
+  }
+}
+/* The straight runs are about the first and the middle tenth of the path: wiggle there. */
+.waggle-wiggle {
+  animation: waggle-wiggle 3.2s linear infinite;
+}
+@keyframes waggle-wiggle {
+  0%, 11%, 50%, 61%, 100% { transform: rotate(0deg); }
+  2%, 6%, 52%, 56% { transform: rotate(16deg); }
+  4%, 8%, 54%, 58% { transform: rotate(-16deg); }
+}
+
+/* Landing: a bee flies in from the hero and settles into the logo's hexagon (components/landing/BeeArrival.tsx). */
+.bee-arrival {
+  display: none;
+}
+.bee-arrival[data-fly] {
+  display: block;
+}
+.bee-arrival[data-fly] .bee-arrival-path {
+  offset-path: path("M560 420 C430 470 250 330 300 190 C340 80 120 -30 0 0");
+  offset-rotate: auto;
+  offset-anchor: center;
+  animation: bee-arrive 1.9s cubic-bezier(0.45, 0, 0.3, 1) both;
+}
+@keyframes bee-arrive {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  86% {
+    offset-distance: 100%;
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    offset-distance: 100%;
+    transform: scale(0.2);
+    opacity: 0;
+  }
+}
+.bee-arrival-pulse {
+  opacity: 0;
+  transform: translate(-50%, -50%);
+}
+.bee-arrival[data-fly] .bee-arrival-pulse {
+  animation: hex-pulse 0.7s ease-out 1.65s;
+}
+@keyframes hex-pulse {
+  from {
+    transform: translate(-50%, -50%) scale(0.6);
+    opacity: 0.9;
+  }
+  to {
+    transform: translate(-50%, -50%) scale(2.4);
+    opacity: 0;
+  }
+}
+
+/* Landing honeycomb preview fills with honey, oldest week first, when its card scrolls in.
+   Needs scripts (Reveal sets data-shown): without them the cells show their colour outright. */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .reveal:not([data-shown]) .comb-fill {
+    background-color: var(--heat-0);
+  }
+  /* A transition, not an animation: an animation would restart when a route kept by cacheComponents is shown again. */
+  .reveal[data-shown] .comb-fill {
+    transition: background-color 0.45s ease-out var(--d);
+  }
+}
+
+/* Milestones (components/profile/Milestones.tsx): a newly reached badge fills, and a bee loops round it.
+   A fresh badge is held empty until it plays ([data-play], once counts are in and it's on screen). */
+.ms-fill {
+  transform-origin: 50% 100%;
+}
+[data-fresh] .ms-fill {
+  transform: scaleY(0);
+}
+[data-fresh][data-play] .ms-fill {
+  animation: honey-rise 0.9s cubic-bezier(0.3, 0.7, 0.3, 1) 0.2s both;
+}
+@keyframes honey-rise {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+.ms-bee {
+  display: none;
+}
+[data-fresh-bee][data-play] .ms-bee {
+  display: block;
+  offset-path: path("M0 -30 A30 30 0 1 1 -0.01 -30");
+  offset-rotate: auto;
+  offset-anchor: center;
+  animation: bee-loop 1.7s ease-in-out 0.5s both;
+}
+@keyframes bee-loop {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+
 /* ---- landing page (components/landing) ---- */
 
 /* Soft accent light behind the hero and the final call to action. */
@@ -258,6 +404,9 @@
   .animate-ring-pulse,
   .animate-caret,
   .marquee,
+  .bee-wings,
+  .waggle-path,
+  .waggle-wiggle,
   .flame,
   .flame path,
   .flame circle {
@@ -265,5 +414,17 @@
   }
   .flame {
     filter: drop-shadow(0 0 6px color-mix(in srgb, var(--brand) 60%, transparent));
+  }
+  .waggle-path {
+    offset-distance: 0%;
+  }
+  .bee-arrival[data-fly],
+  [data-fresh-bee][data-play] .ms-bee {
+    display: none;
+  }
+  [data-fresh] .ms-fill,
+  [data-fresh][data-play] .ms-fill {
+    animation: none;
+    transform: none;
   }
 }
