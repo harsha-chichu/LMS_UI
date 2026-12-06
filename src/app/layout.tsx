@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter_Tight } from "next/font/google";
+import { SignedOutCleanup } from "@/components/common/SignedOutCleanup";
 import { ACCENT_SCRIPT } from "@/lib/accent";
 import { BRAND_NAME, TAGLINE } from "@/lib/brand";
 import "./globals.css";
@@ -31,7 +32,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: ACCENT_SCRIPT }} />
       </head>
-      <body className="flex min-h-full flex-col bg-black text-white">{children}</body>
+      <body className="flex min-h-full flex-col bg-black text-white">
+        {children}
+        <SignedOutCleanup />
+      </body>
     </html>
   );
 }
