@@ -218,7 +218,7 @@ export interface Preferences {
   difficulty: Difficulty;
   domain: Domain;
   count: number;
-  /** Accent colour as `#rrggbb`; unset means the default orange. */
+  /** Accent colour as `#rrggbb`; unset means the default honey. */
   accent?: string;
   /** Last topics picked for each domain. */
   topicsByDomain?: Partial<Record<Domain, string[]>>;

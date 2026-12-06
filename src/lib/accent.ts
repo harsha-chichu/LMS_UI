@@ -3,11 +3,11 @@
  * <html>; globals.css derives every other accent token from it.
  */
 
-export const DEFAULT_ACCENT = "#ff6a00";
+export const DEFAULT_ACCENT = "#ffb000";
 
 export const ACCENT_PRESETS: { value: string; name: string }[] = [
-  { value: DEFAULT_ACCENT, name: "orange" },
-  { value: "#fbbf24", name: "amber" },
+  { value: DEFAULT_ACCENT, name: "honey" },
+  { value: "#ff6a00", name: "orange" },
   { value: "#4ade80", name: "green" },
   { value: "#22d3ee", name: "cyan" },
   { value: "#60a5fa", name: "blue" },
@@ -16,6 +16,7 @@ export const ACCENT_PRESETS: { value: string; name: string }[] = [
   { value: "#f87171", name: "red" },
 ];
 
+// Named before the rename to BePrep; kept so colours people already saved still apply.
 const STORAGE_KEY = "lms-accent";
 const HEX = /^#[0-9a-f]{6}$/i;
 
@@ -92,5 +93,5 @@ export function currentAccent() {
   return document.documentElement.style.getPropertyValue("--brand").trim() || DEFAULT_ACCENT;
 }
 
-/** Runs in <head> before first paint so a saved accent never flashes orange. */
+/** Runs in <head> before first paint so a saved accent never flashes the default. */
 export const ACCENT_SCRIPT = `try{var a=localStorage.getItem("${STORAGE_KEY}");if(a&&${HEX}.test(a))document.documentElement.style.setProperty("--brand",a)}catch(e){}`;

@@ -2,6 +2,7 @@ import "server-only";
 import type { User } from "@supabase/supabase-js";
 import { logServerError } from "@/lib/admin/errors";
 import { appUrl, emailConfigured, notifyAdmins, sendEmail } from "@/lib/admin/notify";
+import { BRAND_NAME, TAGLINE } from "@/lib/brand";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { parseWelcome, personalize, shouldEmailWelcome, signupAlert, welcomeTitle, type WelcomeSetting } from "@/lib/welcome";
 
@@ -50,7 +51,7 @@ export async function announceSignup(user: User, welcome: WelcomeSetting) {
     }
 
     if (shouldEmailWelcome(welcome, { emailConfigured: emailConfigured(), optedOut: Boolean(profile?.email_opt_out), email: user.email })) {
-      const text = `${personalize(welcome.body, name)}\n\n—\n${appUrl("/setup")}`;
+      const text = `${personalize(welcome.body, name)}\n\n—\n${BRAND_NAME} · ${TAGLINE}\n${appUrl("/setup")}`;
       await sendEmail([user.email!], personalize(welcomeTitle(welcome), name), text);
       await db.from("lms_signups").update({ welcome_emailed_at: new Date().toISOString() }).eq("user_id", user.id);
     }

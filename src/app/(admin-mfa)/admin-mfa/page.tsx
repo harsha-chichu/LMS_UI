@@ -3,16 +3,17 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { MfaSetup } from "@/components/admin/MfaSetup";
+import { Wordmark } from "@/components/brand/Logo";
 import { requireAdminForMfa } from "@/lib/admin/guard";
 
-export const metadata: Metadata = { title: "two-factor sign-in · admin · LMS.", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "two-factor sign-in · admin", robots: { index: false, follow: false } };
 
 /** Two-factor sign-in, required before the admin dashboard opens. */
 export default function AdminMfaPage() {
   return (
     <main className="mx-auto flex w-full max-w-[440px] flex-1 flex-col px-5 py-12">
       <Link href="/admin" className="text-[17px] font-medium tracking-tight">
-        LMS<span className="text-brand">.</span> <span className="text-subtle">admin</span>
+        <Wordmark /> <span className="text-subtle">admin</span>
       </Link>
       <Suspense fallback={<div className="mt-10 h-64 animate-pulse rounded-[18px] bg-surface" />}>
         <Gate />

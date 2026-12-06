@@ -167,11 +167,39 @@ export interface Milestone {
   done: boolean;
 }
 
+/**
+ * Each ladder's steps, with a bee name per step (the label) and what the step
+ * takes (the detail). Steps and names line up by index.
+ */
 const LADDERS = [
-  { id: "sessions", steps: [1, 10, 25, 50, 100], label: (n: number) => (n === 1 ? "first session" : `${n} sessions`), detail: (cur: number, n: number) => `${cur} of ${n}` },
-  { id: "solved", steps: [10, 25, 50, 100, 200], label: (n: number) => `${n} solved`, detail: (cur: number, n: number) => `${cur} of ${n}` },
-  { id: "streak", steps: [3, 7, 14, 30, 60], label: (n: number) => `${n}-day streak`, detail: (cur: number) => `longest so far ${cur}` },
-  { id: "best", steps: [60, 70, 80, 90], label: (n: number) => `score ${n} or more`, detail: (cur: number) => `best so far ${cur}` },
+  {
+    id: "sessions",
+    steps: [1, 10, 25, 50, 100],
+    names: ["first flight", "busy bee", "forager", "comb builder", "hive legend"],
+    goal: (n: number) => (n === 1 ? "first session" : `${n} sessions`),
+    toGo: (cur: number, n: number) => (n === 1 ? "finish your first session" : `${cur} of ${n} sessions`),
+  },
+  {
+    id: "solved",
+    steps: [10, 25, 50, 100, 200],
+    names: ["first honey", "honey pot", "full comb", "honey harvest", "golden hive"],
+    goal: (n: number) => `${n} solved`,
+    toGo: (cur: number, n: number) => `${cur} of ${n} solved`,
+  },
+  {
+    id: "streak",
+    steps: [3, 7, 14, 30, 60],
+    names: ["buzzing", "worker bee", "steady wings", "tireless", "unstoppable swarm"],
+    goal: (n: number) => `${n}-day streak`,
+    toGo: (cur: number, n: number) => `${n}-day streak · longest ${cur}`,
+  },
+  {
+    id: "best",
+    steps: [60, 70, 80, 90],
+    names: ["sweet start", "golden", "pure honey", "royal jelly"],
+    goal: (n: number) => `score ${n}+`,
+    toGo: (cur: number, n: number) => `score ${n}+ · best ${cur}`,
+  },
 ] as const;
 
 /**
@@ -188,9 +216,17 @@ export function milestones(current: { sessions: number; solved: number; streak: 
     reached += passed.length;
     const last = passed[passed.length - 1];
     const target = ladder.steps[passed.length];
-    if (last !== undefined) done.push({ key: `${ladder.id}-${last}`, label: ladder.label(last), detail: "reached", progress: 1, done: true });
+    if (last !== undefined) {
+      done.push({ key: `${ladder.id}-${last}`, label: ladder.names[passed.length - 1], detail: ladder.goal(last), progress: 1, done: true });
+    }
     if (target !== undefined) {
-      next.push({ key: `${ladder.id}-${target}`, label: ladder.label(target), detail: ladder.detail(value, target), progress: value / target, done: false });
+      next.push({
+        key: `${ladder.id}-${target}`,
+        label: ladder.names[passed.length],
+        detail: ladder.toGo(value, target),
+        progress: value / target,
+        done: false,
+      });
     }
   }
   return { items: [...done, ...next], reached };

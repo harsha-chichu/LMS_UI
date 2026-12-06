@@ -1,5 +1,6 @@
 import "server-only";
 import { parseAdminEmails } from "@/lib/admin/emails";
+import { BRAND_NAME } from "@/lib/brand";
 
 const RESEND_URL = "https://api.resend.com";
 
@@ -68,7 +69,7 @@ export async function notifyAdmins(subject: string, text: string): Promise<Chann
   else if (!to.length) results.push({ channel: "email", ok: false, skipped: "no ALERT_EMAILS or ADMIN_EMAILS" });
   else {
     try {
-      await sendEmail(to, `[LMS] ${subject}`, text);
+      await sendEmail(to, `[${BRAND_NAME}] ${subject}`, text);
       results.push({ channel: "email", ok: true });
     } catch (err) {
       results.push({ channel: "email", ok: false, error: err instanceof Error ? err.message : String(err) });

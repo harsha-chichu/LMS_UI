@@ -1,12 +1,13 @@
 import Link from "next/link";
-import { ArrowRight, Mic, X } from "lucide-react";
-import { Logo } from "@/components/brand/Logo";
+import { ArrowRight, AudioLines, Droplet, Hexagon, Mic, Route, X } from "lucide-react";
+import { HexMark, Logo } from "@/components/brand/Logo";
 import { PillLink } from "@/components/common/PillButton";
 import { Faq } from "@/components/landing/Faq";
 import { FeedbackPreview } from "@/components/landing/FeedbackPreview";
 import { LiveDemo } from "@/components/landing/LiveDemo";
 import { NavActions } from "@/components/landing/NavActions";
 import { Reveal } from "@/components/landing/Reveal";
+import { BRAND_NAME, TAGLINE } from "@/lib/brand";
 import { DOMAINS, TOPICS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
@@ -33,10 +34,11 @@ export function Hero() {
       <div className="min-w-0">
         <p className={EYEBROW}>interview practice</p>
         <h1 className="mt-5 text-[36px] leading-[1.02] font-semibold tracking-[-0.04em] text-balance sm:text-[48px] lg:text-[60px]">
-          say it out loud. get the follow-up. <span className="text-brand-gradient">get better.</span>
+          say it out loud. <span className="whitespace-nowrap">get the follow-up.</span>{" "}
+          <span className="text-brand-gradient">{TAGLINE}</span>
         </h1>
         <p className="mt-5 max-w-[520px] text-[15px] leading-relaxed text-foreground/70 md:text-[17px]">
-          interview practice that talks back. answer real questions by voice, get the follow-up a real interviewer
+          {BRAND_NAME} is interview practice that talks back. answer real questions by voice, get the follow-up a real interviewer
           would ask, then a score out of 100 and the answer you should have given.
         </p>
         <div className="mt-7 flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:gap-6">
@@ -50,7 +52,7 @@ export function Hero() {
         <ul className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-subtle md:text-[14px]">
           {["7 domains", "voice or text", "follow-ups on thin answers", "scored out of 100"].map((fact) => (
             <li key={fact} className="flex items-center gap-2">
-              <span className="size-1 rounded-full bg-brand" />
+              <HexMark className="size-2" />
               {fact}
             </li>
           ))}
@@ -102,6 +104,60 @@ export function Why() {
                   {after}
                 </h3>
                 <p className="mt-3 text-[14px] leading-relaxed text-foreground/65 md:text-[15px]">{body}</p>
+              </div>
+            </Reveal>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+const BEE_WAY = [
+  {
+    Icon: Route,
+    title: "practice flights",
+    body: "young bees fly short loops round the hive to learn the way before they ever forage. a mock interview is your practice flight.",
+  },
+  {
+    Icon: Hexagon,
+    title: "one cell at a time",
+    body: "comb goes up cell by cell. a few questions a day and a streak you keep will beat a weekend of cramming.",
+  },
+  {
+    Icon: Droplet,
+    title: "nectar into honey",
+    body: "nectar only becomes honey with work, and raw answers are the same. see what landed, what was missing and the answer to aim for, then try again.",
+  },
+  {
+    Icon: AudioLines,
+    title: "the waggle dance",
+    body: "a bee that finds flowers has to dance the directions to the hive. knowing the answer is half the job: 30% of your score is how you say it.",
+  },
+];
+
+/** The brand idea: steady work, the way bees do it. */
+export function BeeWay() {
+  return (
+    <section className={SECTION}>
+      <Reveal>
+        <p className={EYEBROW}>the bee way</p>
+        <h2 className={cn(H2, "max-w-[620px]")}>bees don&apos;t cram. they show up every day.</h2>
+        <p className={cn(LEAD, "max-w-[560px]")}>
+          a honeybee makes about a twelfth of a teaspoon of honey in its whole life. the hive still fills up, one small
+          trip at a time. interview prep works the same way.
+        </p>
+      </Reveal>
+      <ul className={cn(GRID_GAP, "grid gap-4 md:grid-cols-2 lg:grid-cols-4 lg:gap-5")}>
+        {BEE_WAY.map(({ Icon, title, body }, i) => (
+          <li key={title}>
+            <Reveal delay={i * 80} className="h-full">
+              <div className="h-full rounded-3xl border border-line bg-surface/60 p-5 md:p-6">
+                <span className="hex inline-flex h-12 w-14 items-center justify-center bg-brand text-primary-foreground">
+                  <Icon className="size-5" strokeWidth={1.75} aria-hidden />
+                </span>
+                <h3 className="mt-5 text-[18px] font-medium md:text-[19px]">{title}</h3>
+                <p className="mt-2.5 text-[14px] leading-relaxed text-foreground/65 md:text-[15px]">{body}</p>
               </div>
             </Reveal>
           </li>
@@ -311,7 +367,7 @@ export function FinalCta() {
       <div className="landing-glow-center pointer-events-none absolute inset-0" aria-hidden />
       <Reveal className="relative flex flex-col items-center py-16 text-center md:py-24">
         <h2 className="max-w-[640px] text-[30px] leading-[1.05] font-semibold tracking-[-0.035em] text-balance md:text-[48px]">
-          your next interview is a few <span className="text-brand-gradient">reps</span> away.
+          don&apos;t wing it. <span className="text-brand-gradient">{TAGLINE}</span>
         </h2>
         <p className={cn(LEAD, "max-w-[420px]")}>pick a domain, answer three questions, and see where you stand.</p>
         <PillLink href="/signup" arrow className="mt-8 h-[52px] px-8 md:h-[56px]">
@@ -326,7 +382,7 @@ export function Footer() {
   return (
     <footer className="flex items-center justify-between border-t border-line py-8 md:py-10">
       <Logo className="text-[17px]" />
-      <span className="text-[13px] text-subtle">interview practice</span>
+      <span className="text-[13px] text-subtle">{TAGLINE}</span>
     </footer>
   );
 }

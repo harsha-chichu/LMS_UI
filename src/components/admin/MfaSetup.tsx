@@ -5,6 +5,7 @@ import { useEffect, useState, useTransition } from "react";
 import { buttonCls } from "@/components/admin/actions";
 import { inputCls } from "@/components/admin/inputs";
 import { getSupabase } from "@/lib/supabase/client";
+import { BRAND_NAME } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 
 type Factor = { id: string; status: string; factor_type: string };
@@ -38,7 +39,7 @@ export function MfaSetup({ step }: { step: "enroll" | "verify" }) {
       for (const f of data.all.filter((x: Factor) => x.factor_type === "totp" && x.status !== "verified")) {
         await supabase.auth.mfa.unenroll({ factorId: f.id });
       }
-      const { data: en, error: enrollError } = await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: `LMS admin ${new Date().toISOString().slice(0, 10)}` });
+      const { data: en, error: enrollError } = await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: `${BRAND_NAME} admin ${new Date().toISOString().slice(0, 10)}` });
       if (cancelled) return;
       if (enrollError) return setError(`${enrollError.message} — check that TOTP is enabled under Authentication → Multi-factor in Supabase.`);
       setEnrollment({ factorId: en.id, qr: en.totp.qr_code, secret: en.totp.secret });

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter_Tight } from "next/font/google";
 import { ACCENT_SCRIPT } from "@/lib/accent";
+import { BRAND_NAME, TAGLINE } from "@/lib/brand";
 import "./globals.css";
 
 const interTight = Inter_Tight({
@@ -8,10 +9,15 @@ const interTight = Inter_Tight({
   subsets: ["latin"],
 });
 
+const TITLE = `${BRAND_NAME} — ${TAGLINE}`;
+const DESCRIPTION =
+  "interview practice that talks back. answer out loud, get the follow-up a real interviewer would ask, and a score out of 100. bee prepared.";
+
 export const metadata: Metadata = {
-  title: "LMS. — interview practice",
-  description:
-    "pick a domain and answer out loud. an evaluator asks the follow-up a real interviewer would, then scores the session out of 100.",
+  title: { default: TITLE, template: `%s · ${BRAND_NAME}` },
+  description: DESCRIPTION,
+  applicationName: BRAND_NAME,
+  openGraph: { type: "website", siteName: BRAND_NAME, title: TITLE, description: DESCRIPTION },
 };
 
 export const viewport: Viewport = {

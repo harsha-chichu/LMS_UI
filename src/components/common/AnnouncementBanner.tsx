@@ -39,7 +39,7 @@ export async function AnnouncementBanner() {
             className={
               b.level === "warning"
                 ? "flex items-start justify-center gap-2 border-b border-[#4a3a10] bg-[#2a2108] px-4 py-2.5 text-center text-[13px] text-[#fbd27a]"
-                : "flex items-start justify-center gap-2 border-b border-line bg-bubble px-4 py-2.5 text-center text-[13px] text-foreground/90"
+                : "flex items-start justify-center gap-2 border-b border-line bg-surface-2 px-4 py-2.5 text-center text-[13px] text-foreground/90 [&>svg]:text-brand"
             }
           >
             <Icon className="mt-0.5 size-4 shrink-0" aria-hidden />

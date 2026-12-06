@@ -1,5 +1,6 @@
 import { logAdminAction } from "@/lib/admin/audit";
 import { db, rpc } from "@/lib/admin/data";
+import { BRAND_NAME } from "@/lib/brand";
 import { appUrl, emailConfigured, sendEmailBatch } from "@/lib/admin/notify";
 import { AdminError, adminRoute, body } from "@/lib/admin/route";
 import { emailSchema } from "@/lib/admin/schemas";
@@ -43,7 +44,7 @@ export const POST = adminRoute(async ({ admin, request }) => {
   const footer =
     audience === "one"
       ? ""
-      : `\n\n—\nYou're getting this because you have an LMS account. To stop these emails, turn off "product emails" in settings: ${appUrl("/settings")}`;
+      : `\n\n—\nYou're getting this because you have a ${BRAND_NAME} account. To stop these emails, turn off "product emails" in settings: ${appUrl("/settings")}`;
   const messages = recipients.map((r) => ({
     to: r.email,
     subject,

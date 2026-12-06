@@ -3,14 +3,13 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { useMemo, useState } from "react";
+import { COMB_GRID, COMB_LEVELS, CombHex, combCellClass, combStyle } from "@/components/brand/Comb";
 import { Card, CardHead } from "@/components/common/Layout";
 import { domainShort } from "@/lib/constants";
 import { dayKey } from "@/lib/dates";
 import { activityFromSessions, heatmap, longestStreak } from "@/lib/stats";
 import { cn } from "@/lib/utils";
 import type { SessionConfig } from "@/types";
-
-const LEVEL_CLASS = ["bg-(--heat-0)", "bg-(--heat-1)", "bg-(--heat-2)", "bg-(--heat-3)", "bg-brand"];
 
 interface DaySession {
   id: string;
@@ -23,7 +22,7 @@ const plural = (n: number) => `${n} session${n === 1 ? "" : "s"}`;
 const dayLabel = (key: string) =>
   new Date(`${key}T00:00:00`).toLocaleDateString("en", { weekday: "short", month: "short", day: "numeric" }).toLowerCase();
 
-/** Six months of sessions per day. Tap a day to list its sessions; today is open to start with. */
+/** Six months of sessions per day, drawn as honeycomb. Tap a day to list its sessions; today is open to start with. */
 export function ActivityHeatmap({ sessions, reportHref }: { sessions: DaySession[]; reportHref: (id: string) => string }) {
   const activity = useMemo(() => activityFromSessions(sessions), [sessions]);
   const { columns, months, total } = heatmap(activity);
@@ -39,7 +38,7 @@ export function ActivityHeatmap({ sessions, reportHref }: { sessions: DaySession
       <CardHead label="activity">{plural(total)} in the last 6 months</CardHead>
 
       <div className="mt-4" style={{ "--cols": columns.length } as React.CSSProperties}>
-        <div className="grid grid-cols-[repeat(var(--cols),minmax(0,1fr))] gap-[3px] text-[10px] text-subtle md:text-[11px]">
+        <div className="grid grid-cols-[repeat(var(--cols),minmax(0,1fr))] text-[10px] text-subtle md:text-[11px]">
           {months.map((m) => (
             <span key={`${m.col}-${m.label}`} style={{ gridColumnStart: m.col + 1 }} className="col-span-3 leading-none">
               {m.label}
@@ -47,7 +46,8 @@ export function ActivityHeatmap({ sessions, reportHref }: { sessions: DaySession
           ))}
         </div>
         <div
-          className="mt-2 grid grid-flow-col grid-cols-[repeat(var(--cols),minmax(0,1fr))] grid-rows-7 gap-[3px]"
+          className={cn("mt-2", COMB_GRID)}
+          style={combStyle(columns.length)}
           role="group"
           aria-label={`${plural(total)} in the last 6 months, by day`}
         >
@@ -61,14 +61,12 @@ export function ActivityHeatmap({ sessions, reportHref }: { sessions: DaySession
                   aria-label={`${dayLabel(cell.key)}, ${plural(cell.count)}`}
                   title={`${dayLabel(cell.key)}: ${plural(cell.count)}`}
                   onClick={() => setPicked(cell.key)}
-                  className={cn(
-                    "aspect-square rounded-[3px] outline-offset-1 hover:outline hover:outline-1 hover:outline-subtle focus-visible:outline-2 focus-visible:outline-brand",
-                    LEVEL_CLASS[cell.level],
-                    cell.key === selected && "outline outline-[1.5px] outline-foreground hover:outline-foreground",
-                  )}
-                />
+                  className={cn("group outline-hidden", combCellClass(w))}
+                >
+                  <CombHex level={cell.level} interactive />
+                </button>
               ) : (
-                <span key={`empty-${w}-${d}`} className="aspect-square" />
+                <span key={`empty-${w}-${d}`} className={combCellClass(w)} />
               ),
             ),
           )}
@@ -81,8 +79,8 @@ export function ActivityHeatmap({ sessions, reportHref }: { sessions: DaySession
         </span>
         <span className="flex items-center gap-1.5">
           less
-          {LEVEL_CLASS.map((c) => (
-            <span key={c} className={cn("size-2.5 rounded-[2px]", c)} />
+          {COMB_LEVELS.map((c) => (
+            <span key={c} className={cn("hex h-2.5 w-3", c)} />
           ))}
           more
         </span>

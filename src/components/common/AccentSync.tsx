@@ -9,7 +9,7 @@ export function AccentSync() {
   const { data: profile } = useProfile();
   const saved = profile?.preferences.accent;
 
-  // Only act on an explicit choice; picking orange saves it too, so a missing
+  // Only act on an explicit choice; picking the default saves it too, so a missing
   // value never needs to reset the page.
   useEffect(() => {
     const accent = saved && normalizeAccent(saved);

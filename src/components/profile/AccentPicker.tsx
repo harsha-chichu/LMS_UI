@@ -6,7 +6,7 @@ import { updatePreferences } from "@/lib/data";
 import { cn } from "@/lib/utils";
 import type { Profile } from "@/types";
 
-const RAINBOW = "conic-gradient(#ff6a00, #fbbf24, #4ade80, #22d3ee, #60a5fa, #a78bfa, #f472b6, #ff6a00)";
+const RAINBOW = "conic-gradient(#ffb000, #ff6a00, #f87171, #f472b6, #a78bfa, #60a5fa, #22d3ee, #4ade80, #ffb000)";
 
 /** Preset swatches plus a "custom" swatch that opens the system colour picker. Saves as you pick. */
 export function AccentPicker({ profile }: { profile: Profile }) {
