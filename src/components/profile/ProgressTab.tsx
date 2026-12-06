@@ -7,7 +7,7 @@ import { DomainScores } from "@/components/profile/DomainScores";
 import { Milestones } from "@/components/profile/Milestones";
 import { ScoreTrend } from "@/components/profile/ScoreTrend";
 import { SolvedCard, type StatTile } from "@/components/profile/SolvedCard";
-import { type CompletedSession, useAttempts, useBankCounts } from "@/lib/data";
+import { type CompletedSession, useAttempts, useBankCounts, useProfile } from "@/lib/data";
 import { relativeDay } from "@/lib/dates";
 import { solvedByDifficulty, totalsByDifficulty } from "@/lib/mastery";
 import { activityFromSessions, longestStreak, personStats, recentDelta } from "@/lib/stats";
@@ -32,6 +32,7 @@ export function statTiles(sessions: { total: number; completed_at: string }[]): 
 export function ProgressTab({ sessions }: { sessions: CompletedSession[] }) {
   const { data: attempts } = useAttempts();
   const { data: bank } = useBankCounts();
+  const { data: profile } = useProfile();
 
   const solved = solvedByDifficulty(attempts ?? []);
   const best = sessions.reduce((max, s) => Math.max(max, s.total), 0);
@@ -58,6 +59,8 @@ export function ProgressTab({ sessions }: { sessions: CompletedSession[] }) {
           solved={solved.easy + solved.medium + solved.hard}
           streak={longestStreak(activityFromSessions(sessions))}
           best={best}
+          userId={profile?.id}
+          ready={attempts !== undefined}
         />
       </div>
     </div>

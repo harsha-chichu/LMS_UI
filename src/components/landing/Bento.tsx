@@ -92,7 +92,7 @@ export function Bento() {
             <div className={cn("mt-4", COMB_GRID)} style={combStyle(HEAT_WEEKS)} aria-hidden>
               {HEAT.map((level, i) => (
                 <span key={i} className={combCellClass(Math.floor(i / 7))}>
-                  <CombHex level={level} />
+                  <CombHex level={level} fillDelay={Math.floor(i / 7) * 55 + (i % 7) * 12} />
                 </span>
               ))}
             </div>

@@ -2,6 +2,7 @@
 
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { WaggleBee } from "@/components/brand/Bee";
 import { PillLink } from "@/components/common/PillButton";
 import { SaveButton } from "@/components/common/SaveButton";
 import { ListeningView } from "@/components/session/ListeningView";
@@ -227,7 +228,7 @@ function SessionRunner({ row, defaultInput }: { row: SessionRow; defaultInput: A
           </>
         ) : (
           <>
-            <span className="size-10 animate-spin rounded-full border-2 border-foreground/10 border-t-brand" aria-hidden />
+            <WaggleBee />
             <p className="text-[16px] text-foreground/80">scoring your session…</p>
             <p className="text-[13px] text-subtle">this can take up to a minute</p>
           </>

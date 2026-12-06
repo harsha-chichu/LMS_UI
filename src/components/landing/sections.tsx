@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, AudioLines, Droplet, Hexagon, Mic, Route, X } from "lucide-react";
 import { HexMark, Logo } from "@/components/brand/Logo";
 import { PillLink } from "@/components/common/PillButton";
+import { BeeArrival } from "@/components/landing/BeeArrival";
 import { Faq } from "@/components/landing/Faq";
 import { FeedbackPreview } from "@/components/landing/FeedbackPreview";
 import { LiveDemo } from "@/components/landing/LiveDemo";
@@ -20,7 +21,9 @@ const LEAD = "mt-4 text-[15px] leading-relaxed text-foreground/70 md:text-[16px]
 export function LandingNav() {
   return (
     <header className="flex h-16 items-center justify-between gap-3 md:h-20">
-      <Logo />
+      <BeeArrival>
+        <Logo />
+      </BeeArrival>
       <nav className="flex items-center gap-3 md:gap-5">
         <NavActions />
       </nav>
