@@ -1,6 +1,6 @@
-# LMS. — interview practice
+# BePrep — bee prepared.
 
-Pick a domain, answer out loud (or type), get follow-ups when an answer is thin, and finish with a report scored out of 100 (70% answer content, 30% communication). Each question shows what worked, what to improve, your answer and a suggested answer.
+BePrep is interview practice that talks back. Pick a domain, answer out loud (or type), get follow-ups when an answer is thin, and finish with a report scored out of 100 (70% answer content, 30% communication). Each question shows what worked, what to improve, your answer and a suggested answer.
 
 **Built with:** Next.js 16 (App Router), Supabase (auth + Postgres), Tailwind CSS v4 and shadcn/ui (Base UI).
 
@@ -8,6 +8,19 @@ Pick a domain, answer out loud (or type), get follow-ups when an answer is thin,
 - **Scoring:** the separate **eval agent** ([`harsha-chichu/preppy_eval_agent`](https://github.com/harsha-chichu/preppy_eval_agent), Python, Gemini) decides follow-ups, scores answers, writes the suggested answers and summarises the session.
 - **Claude** (Anthropic SDK) is the **backup** scorer when the agent fails, and writes new questions when the question bank can't fill a session.
 - **Deepgram** transcribes voice answers live.
+
+## Brand
+
+**BePrep**, tagline **bee prepared.** Bees get the hive full through small, steady work, and that's the idea here: short daily practice beats cramming. The bee shows up where it fits the product:
+- **practice flights:** young bees fly practice loops round the hive before they forage; a session is your practice flight.
+- **one cell at a time:** honeycomb visuals (logo, activity heatmap, landing background) and the streak.
+- **nectar into honey:** feedback and suggested answers turn raw answers into strong ones.
+- **the waggle dance:** bees have to communicate what they found; 30% of the score is how you say it.
+- **the hive:** friends and the weekly board, topped by the "queen bee".
+
+Puns stay on brand moments (landing, logo, milestones, celebrations, the hive); functional UI text stays plain, and all copy is lowercase. The name and tagline live in `src/lib/brand.ts`; the logo in `src/components/brand/Logo.tsx`; the default honey accent in `src/lib/accent.ts`. `src/app/favicon.ico` and `apple-icon.png` are rendered from `src/app/icon.svg`.
+
+Older internal names stay on purpose: `lms_*` tables and functions, the `lms-accent` storage key (so saved colours survive), the repo names and past migrations.
 
 ## Run it
 
@@ -187,7 +200,7 @@ src/
 │     └─ cron/tick         scheduled health check (alerts)
 ├─ instrumentation.ts      records uncaught server errors for /admin/errors
 ├─ proxy.ts                Supabase session refresh + route gating (Next 16's "middleware")
-├─ components/             auth, landing, setup, session, report, profile, admin, common, ui (shadcn)
+├─ components/             brand (logo), auth, landing, setup, session, report, profile, admin, common, ui (shadcn)
 ├─ hooks/                  speech recognition, audio recorder, session state machine, timer
 ├─ lib/
 │  ├─ admin/               guard (roles, 2FA), audit log, usage + error logging, alerts, budget, CSV, dashboard queries

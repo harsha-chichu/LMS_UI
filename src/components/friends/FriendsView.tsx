@@ -2,6 +2,7 @@
 
 import { Check, Search } from "lucide-react";
 import { useEffect, useState } from "react";
+import { QueenBee } from "@/components/brand/QueenBee";
 import { AppColumn, BackHeader, Section, SectionLabel } from "@/components/common/Layout";
 import { Avatar, StreakCount } from "@/components/common/UserBits";
 import { Chip, PersonRow } from "@/components/friends/parts";
@@ -222,7 +223,7 @@ function Leaderboard() {
   if (error && !data) {
     return (
       <Section>
-        <SectionLabel>leaderboard</SectionLabel>
+        <SectionLabel>your hive</SectionLabel>
         <p className="mt-3 text-[15px] text-foreground/70">friends aren&apos;t available right now.</p>
       </Section>
     );
@@ -242,11 +243,11 @@ function Leaderboard() {
   return (
     <Section>
       <div className="flex items-baseline justify-between">
-        <SectionLabel>leaderboard</SectionLabel>
+        <SectionLabel>your hive</SectionLabel>
         {hasFriends && <span className="text-[12px] text-subtle">ranked by this week</span>}
       </div>
       {!hasFriends ? (
-        <p className="mt-3 text-[15px] text-foreground/70">add friends to compare progress — only friends can see it.</p>
+        <p className="mt-3 text-[15px] text-foreground/70">your hive is just you for now. add friends to compare progress — only friends can see it.</p>
       ) : (
         <>
           <div className="mt-4 grid grid-cols-[20px_1fr_48px_44px_44px] items-center gap-x-3 pb-2 text-[12px] text-subtle">
@@ -267,6 +268,7 @@ function Leaderboard() {
                   <span className="flex min-w-0 items-center gap-3">
                     <Avatar name={r.name || "?"} src={r.avatar_url} size={32} />
                     <span className={cn("truncate text-[16px]", r.is_me && "text-brand")}>{r.is_me ? "you" : r.name}</span>
+                    {i === 0 && r.stats.thisWeek > 0 && <QueenBee />}
                   </span>
                   <span className="text-right text-[15px] tabular-nums">{r.stats.thisWeek}</span>
                   <span className="text-right text-[15px] tabular-nums">{r.stats.average ?? "–"}</span>

@@ -1,3 +1,5 @@
+import { COMB_GRID, CombHex, combCellClass, combStyle } from "@/components/brand/Comb";
+import { QueenBee } from "@/components/brand/QueenBee";
 import { StreakFlame } from "@/components/common/StreakFlame";
 import { Reveal } from "@/components/landing/Reveal";
 import { ScoreRing } from "@/components/report/ScoreRing";
@@ -87,9 +89,11 @@ export function Bento() {
               <StreakFlame className="size-5" />
               12 day streak
             </p>
-            <div className="mt-4 grid grid-flow-col grid-cols-[repeat(18,minmax(0,1fr))] grid-rows-7 gap-[3px]" aria-hidden>
+            <div className={cn("mt-4", COMB_GRID)} style={combStyle(HEAT_WEEKS)} aria-hidden>
               {HEAT.map((level, i) => (
-                <span key={i} className={cn("aspect-square rounded-[3px]", HEAT_CLASS[level])} />
+                <span key={i} className={combCellClass(Math.floor(i / 7))}>
+                  <CombHex level={level} />
+                </span>
               ))}
             </div>
           </div>
@@ -98,7 +102,7 @@ export function Bento() {
         <Cell
           className="md:col-span-2"
           delay={160}
-          title="practise with friends"
+          title="practise with your hive"
           body="add friends and climb the weekly leaderboard. they see your scores, never your answers."
         >
           <ol className="w-full space-y-2.5">
@@ -114,7 +118,10 @@ export function Bento() {
                 <span className="inline-flex size-7 items-center justify-center rounded-full bg-brand text-[12px] font-medium text-primary-foreground">
                   {name[0]}
                 </span>
-                <span className="flex-1">{name}</span>
+                <span className="flex min-w-0 flex-1 items-center gap-2">
+                  <span className="truncate">{name}</span>
+                  {i === 0 && <QueenBee />}
+                </span>
                 <span className="font-medium tabular-nums">{score}</span>
               </li>
             ))}
@@ -144,9 +151,9 @@ const LEADERBOARD: [string, number, boolean][] = [
   ["arjun", 61, false],
 ];
 
-const HEAT_CLASS = ["bg-(--heat-0)", "bg-(--heat-1)", "bg-(--heat-2)", "bg-(--heat-3)", "bg-brand"];
+const HEAT_WEEKS = 18;
 /** 18 weeks of made-up activity that gets busier towards today. */
-const HEAT = Array.from({ length: 18 * 7 }, (_, i) => {
+const HEAT = Array.from({ length: HEAT_WEEKS * 7 }, (_, i) => {
   const week = Math.floor(i / 7);
   const noise = (i * 37 + week * 11) % 9;
   if (noise < 3 - Math.floor(week / 7)) return 0;

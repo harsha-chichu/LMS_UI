@@ -49,7 +49,7 @@ export function WelcomeForm({ initial, emailReady }: { initial: WelcomeSetting; 
             onChange={(e) => set("body", e.target.value)}
             maxLength={5000}
             rows={9}
-            placeholder="Hi {name}, thanks for signing up! …"
+            placeholder="Hi {name}, welcome to BePrep! …"
             className={cn(inputCls, "resize-y leading-relaxed")}
           />
           <span className="text-faint">

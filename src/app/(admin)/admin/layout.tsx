@@ -3,11 +3,13 @@ import Link from "next/link";
 import { Search } from "lucide-react";
 import { Suspense, type ReactNode } from "react";
 import { AdminNav, AdminNavLinks } from "@/components/admin/AdminNav";
+import { Wordmark } from "@/components/brand/Logo";
 import { Badge } from "@/components/admin/ui";
 import { requireAdminPage } from "@/lib/admin/guard";
+import { BRAND_NAME } from "@/lib/brand";
 
 export const metadata: Metadata = {
-  title: { template: "%s · admin · LMS.", default: "admin · LMS." },
+  title: { template: `%s · admin · ${BRAND_NAME}`, default: "admin" },
   robots: { index: false, follow: false },
 };
 
@@ -21,7 +23,7 @@ async function AdminShell({ children }: { children: ReactNode }) {
     <div className="mx-auto flex w-full max-w-[1320px] flex-1 flex-col px-4 py-6 lg:px-8">
       <header className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-3">
         <Link href="/admin" className="text-[17px] font-medium tracking-tight">
-          LMS<span className="text-brand">.</span> <span className="text-subtle">admin</span>
+          <Wordmark /> <span className="text-subtle">admin</span>
         </Link>
         {access === "support" && <Badge>support · read-only</Badge>}
         <form action="/admin/search" method="get" role="search" className="order-last w-full sm:order-none sm:ml-auto sm:w-72">

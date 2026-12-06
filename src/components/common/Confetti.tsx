@@ -2,14 +2,27 @@
 
 import { useEffect, useRef } from "react";
 
-const COLORS = ["#ff6a00", "#ffb27a", "#ffffff", "#ffd27a", "#ff8a3d"];
+// Honey, from deep amber to pale cream, plus white.
+const COLORS = ["#ffb000", "#ffd166", "#ffffff", "#ffe9a8", "#e69500"];
 const DURATION_MS = 3200;
 
-type Piece = { x: number; y: number; vx: number; vy: number; size: number; rot: number; vr: number; color: string; round: boolean };
+type Piece = { x: number; y: number; vx: number; vy: number; size: number; rot: number; vr: number; color: string; pollen: boolean };
+
+/** A flat-top hexagon of the given width, centred on the origin. */
+function hexagon(ctx: CanvasRenderingContext2D, size: number) {
+  const r = size / 2;
+  ctx.beginPath();
+  for (let k = 0; k < 6; k++) {
+    const a = (Math.PI / 3) * k;
+    ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+  }
+  ctx.closePath();
+  ctx.fill();
+}
 
 /**
- * A short burst of confetti from both bottom corners, drawn on a canvas that
- * ignores clicks. Skipped for people who prefer reduced motion.
+ * A short burst of honeycomb confetti (hexagons, with a few round pollen
+ * dots) from both bottom corners, drawn on a canvas that ignores clicks. Skipped for people who prefer reduced motion.
  */
 export function Confetti() {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -45,7 +58,7 @@ export function Confetti() {
         rot: Math.random() * Math.PI,
         vr: (Math.random() - 0.5) * 0.3,
         color: COLORS[i % COLORS.length],
-        round: Math.random() < 0.3,
+        pollen: Math.random() < 0.25,
       };
     });
 
@@ -66,12 +79,12 @@ export function Confetti() {
         ctx.translate(p.x, p.y);
         ctx.rotate(p.rot);
         ctx.fillStyle = p.color;
-        if (p.round) {
+        if (p.pollen) {
           ctx.beginPath();
-          ctx.arc(0, 0, p.size / 2, 0, Math.PI * 2);
+          ctx.arc(0, 0, p.size / 3, 0, Math.PI * 2);
           ctx.fill();
         } else {
-          ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+          hexagon(ctx, p.size);
         }
         ctx.restore();
       }

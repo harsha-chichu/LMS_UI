@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * The text-only toggle from the designs: unselected options are grey, the
- * selected one is full-strength with an orange dot underneath.
+ * selected one is full-strength with an accent-coloured dot underneath.
  */
 export function SegmentedPicker<T extends string | number>({
   options,

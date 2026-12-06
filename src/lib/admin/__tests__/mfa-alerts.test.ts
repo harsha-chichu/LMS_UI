@@ -34,9 +34,9 @@ describe("alert text", () => {
     expect(a.text).toContain("IP: 1.2.3.4");
   });
   it("describes a new authenticator", () => {
-    const a = factorAddedAlert({ email: "a@b.co", factorName: "LMS admin", createdAt: "2026-11-25T10:40:00Z", request: { ip: null, userAgent: null } });
+    const a = factorAddedAlert({ email: "a@b.co", factorName: "BePrep admin", createdAt: "2026-11-25T10:40:00Z", request: { ip: null, userAgent: null } });
     expect(a.subject).toBe("New authenticator for admin a@b.co");
-    expect(a.text).toContain("Name: LMS admin");
+    expect(a.text).toContain("Name: BePrep admin");
     expect(a.text).toContain("IP: unknown");
   });
 });

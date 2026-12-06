@@ -15,7 +15,7 @@ export type WelcomeSetting = {
 
 export const DEFAULT_WELCOME: WelcomeSetting = { enabled: false, title: "", body: "", sendEmail: true };
 
-export const DEFAULT_WELCOME_TITLE = "Welcome!";
+export const DEFAULT_WELCOME_TITLE = "Welcome to BePrep!";
 
 /** Stored value merged over the defaults, ignoring anything malformed. */
 export function parseWelcome(value: unknown): WelcomeSetting {
