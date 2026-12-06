@@ -1,20 +1,27 @@
 "use client";
 
 import { Check } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { Bee } from "@/components/brand/Bee";
 import { Card, CardHead } from "@/components/common/Layout";
 import { Arc } from "@/components/profile/parts";
-import { newlyReached, readSeen, writeSeen } from "@/lib/milestone-seen";
+import { readSeen, settle, writeSeen } from "@/lib/milestone-seen";
 import { milestones } from "@/lib/stats";
 import { cn } from "@/lib/utils";
 
 /**
  * The latest milestone reached on each ladder, and how far along the next one is.
- * A milestone reached since this browser last showed them fills with honey and,
- * for the first of them, a bee flies a loop round it (.ms-fill / .ms-bee in
- * globals.css). That waits for `ready` (every count loaded) and a `userId`, so
- * a count still loading can't look like a new milestone.
+ *
+ * A milestone reached since this browser last showed them is celebrated once:
+ * its honey rises and, for the first of them, a bee flies a loop round it
+ * (.ms-fill / .ms-bee in globals.css). Rules:
+ * - Nothing is decided until `ready` (every count loaded) and a `userId`, so a
+ *   count still loading can't look like a new milestone. While `waiting`, the
+ *   honey is held back so a fresh badge doesn't show full and then drain.
+ * - The decision runs before paint (layout effect), so no frame shows it full.
+ * - It plays, and is recorded as seen, only once the card is on screen.
+ * - The marks come off when the animation ends, or when the route is hidden
+ *   (cacheComponents keeps it mounted), so returning never replays it.
  */
 export function Milestones(props: {
   sessions: number;
@@ -23,34 +30,67 @@ export function Milestones(props: {
   best: number;
   userId?: string;
   ready?: boolean;
+  waiting?: boolean;
 }) {
-  const { userId, ready = true } = props;
+  const { userId, ready = true, waiting = false } = props;
   const { items, reached } = milestones(props);
   const listRef = useRef<HTMLUListElement>(null);
+  const beeFlown = useRef(false);
   const doneSig = items
     .filter((m) => m.done)
     .map((m) => m.key)
     .join(" ");
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const list = listRef.current;
     if (!list || !ready || !userId) return;
-    const keys = doneSig ? doneSig.split(" ") : [];
-    const seen = readSeen(userId);
-    const fresh = newlyReached(keys, seen);
-    if (seen === null || fresh.length > 0) writeSeen(userId, [...new Set([...(seen ?? []), ...keys])]);
-    fresh.forEach((key, i) => {
-      const item = list.querySelector<HTMLElement>(`[data-key="${key}"]`);
-      if (!item) return;
-      item.dataset.fresh = "";
-      if (i === 0) item.dataset.freshBee = "";
-    });
+    const { fresh, write } = settle(doneSig ? doneSig.split(" ") : [], readSeen(userId));
+    if (fresh.length === 0) {
+      if (write) writeSeen(userId, write);
+      return;
+    }
+
+    const marked = fresh.flatMap((key) => list.querySelector<HTMLElement>(`[data-key="${key}"]`) ?? []);
+    marked.forEach((item) => (item.dataset.fresh = ""));
+    const beeItem = beeFlown.current ? undefined : marked[0];
+    if (beeItem) beeItem.dataset.freshBee = "";
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        list.dataset.play = "";
+        writeSeen(userId, write ?? []);
+        if (beeItem) beeFlown.current = true;
+        for (const item of marked) {
+          item.querySelector(".ms-fill")?.addEventListener("animationend", () => delete item.dataset.fresh, { once: true });
+        }
+        beeItem?.querySelector(".ms-bee")?.addEventListener("animationend", () => delete beeItem.dataset.freshBee, {
+          once: true,
+        });
+      },
+      { threshold: 0.4 },
+    );
+    observer.observe(list);
+
+    return () => {
+      observer.disconnect();
+      delete list.dataset.play;
+      for (const item of marked) {
+        delete item.dataset.fresh;
+        delete item.dataset.freshBee;
+      }
+    };
   }, [doneSig, ready, userId]);
 
   return (
     <Card>
       <CardHead label="milestones">{reached === 0 ? "none reached yet" : `${reached} reached`}</CardHead>
-      <ul ref={listRef} className="mt-4 grid grid-cols-2 gap-x-3.5 gap-y-4">
+      <ul
+        ref={listRef}
+        data-waiting={waiting ? "" : undefined}
+        className="mt-4 grid grid-cols-2 gap-x-3.5 gap-y-4"
+      >
         {items.map((m) => (
           <li key={m.key} data-key={m.key} className="flex min-w-0 items-center gap-3">
             {m.done ? (

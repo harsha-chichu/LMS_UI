@@ -4,6 +4,7 @@ import useSWR, { mutate } from "swr";
 import { applyAccent, DEFAULT_ACCENT } from "@/lib/accent";
 import { DEFAULT_PREFERENCES } from "@/lib/constants";
 import { type Attempt, type ByDifficulty, type TopicMastery, topicMastery } from "@/lib/mastery";
+import { clearSeen } from "@/lib/milestone-seen";
 import { getSupabase } from "@/lib/supabase/client";
 import type {
   AnswerMode,
@@ -323,6 +324,7 @@ export async function signOut() {
   await mutate(() => true, undefined, { revalidate: false });
   // The accent belongs to the account, not the browser; don't leave it for the next person.
   applyAccent(DEFAULT_ACCENT);
+  clearSeen();
 }
 
 // ---- session API ----

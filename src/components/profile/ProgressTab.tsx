@@ -30,7 +30,7 @@ export function statTiles(sessions: { total: number; completed_at: string }[]): 
 
 /** The dashboard: solved ring and headline numbers, then activity, trend, domains and milestones. What to practise is on the focus tab. */
 export function ProgressTab({ sessions }: { sessions: CompletedSession[] }) {
-  const { data: attempts } = useAttempts();
+  const { data: attempts, error: attemptsError } = useAttempts();
   const { data: bank } = useBankCounts();
   const { data: profile } = useProfile();
 
@@ -61,6 +61,7 @@ export function ProgressTab({ sessions }: { sessions: CompletedSession[] }) {
           best={best}
           userId={profile?.id}
           ready={attempts !== undefined}
+          waiting={attempts === undefined && attemptsError === undefined}
         />
       </div>
     </div>
