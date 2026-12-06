@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight, AudioLines, Droplet, Hexagon, Mic, Route, X } from "lucide-react";
 import { HexMark, Logo } from "@/components/brand/Logo";
 import { PillLink } from "@/components/common/PillButton";
-import { BeeArrival } from "@/components/landing/BeeArrival";
+import { BeeArrival } from "@/components/brand/BeeArrival";
 import { Faq } from "@/components/landing/Faq";
 import { FeedbackPreview } from "@/components/landing/FeedbackPreview";
 import { LiveDemo } from "@/components/landing/LiveDemo";

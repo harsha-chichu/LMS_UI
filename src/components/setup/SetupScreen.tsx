@@ -2,6 +2,7 @@
 
 import { Keyboard, Mic } from "lucide-react";
 import { useState } from "react";
+import { BeeArrival } from "@/components/brand/BeeArrival";
 import { Logo } from "@/components/brand/Logo";
 import { MicCheck } from "@/components/setup/MicCheck";
 import { RubricInfo } from "@/components/setup/RubricInfo";
@@ -28,7 +29,9 @@ export function SetupScreen() {
   return (
     <AppColumn className="flex flex-1 flex-col">
       <header className="flex h-20 items-center justify-between md:h-24">
-        <Logo />
+        <BeeArrival>
+          <Logo />
+        </BeeArrival>
         {user && activity && <UserCluster name={user.name} avatarUrl={user.avatarUrl} streak={currentStreak(activity)} />}
       </header>
 
