@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowRight, Bookmark, Check, ListChecks } from "lucide-react";
 import { useState } from "react";
+import { RestingBee } from "@/components/brand/Bee";
 import { PillButton } from "@/components/common/PillButton";
 import { SaveButton } from "@/components/common/SaveButton";
 import { Arc, Tag } from "@/components/profile/parts";
@@ -36,8 +37,11 @@ export function SavedTab({ sessions }: { sessions: CompletedSession[] }) {
   if (saved.length === 0) {
     return (
       <div className="flex flex-col items-center gap-3 rounded-[18px] bg-surface px-5 py-10 text-center">
-        <Bookmark className="size-5 text-subtle" strokeWidth={1.75} />
-        <p className="text-[15px] text-foreground/85">tap the bookmark on any question to save it here.</p>
+        <RestingBee />
+        <p className="text-[15px] text-foreground/85">
+          tap the <Bookmark className="inline size-4 align-[-2px] text-subtle" strokeWidth={1.75} aria-label="bookmark" /> on any
+          question to save it here.
+        </p>
       </div>
     );
   }

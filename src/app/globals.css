@@ -213,6 +213,50 @@
   }
 }
 
+/* Empty states (RestingBee): a gentle bob, and a short wing flutter now and then. */
+.bee-rest {
+  animation: bee-bob 3.2s ease-in-out infinite;
+}
+@keyframes bee-bob {
+  50% {
+    transform: translateY(-2px);
+  }
+}
+.bee-rest .bee-wings {
+  animation: bee-wing-burst 4.8s linear infinite;
+}
+@keyframes bee-wing-burst {
+  0%, 14%, 100% { transform: scaleY(1); }
+  2%, 6%, 10% { transform: scaleY(0.45); }
+  4%, 8%, 12% { transform: scaleY(1); }
+}
+
+/* Report score (ScoreRing celebrate): the ring pours in like honey; at 80+ a bee lands on its tip. */
+.score-fill {
+  animation: score-pour 1.1s cubic-bezier(0.3, 0.7, 0.3, 1) 0.15s both;
+}
+@keyframes score-pour {
+  from {
+    stroke-dasharray: 0 var(--c);
+  }
+}
+.score-bee {
+  animation: score-bee-land 0.8s cubic-bezier(0.2, 0.8, 0.3, 1) 1.15s both;
+}
+@keyframes score-bee-land {
+  from {
+    transform: translate(18px, -28px) rotate(25deg) scale(0.7);
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+/* Wings settle once it has landed. */
+.score-bee .bee-wings {
+  animation-iteration-count: 18;
+}
+
 /* Waggle dance in a 96x56 box: straight run up the middle, loop right, run again, loop left. */
 .waggle-path {
   offset-path: path("M48 44 L48 14 C48 0 86 2 86 28 C86 50 56 50 48 44 L48 14 C48 0 10 2 10 28 C10 50 40 50 48 44");
@@ -411,6 +455,10 @@
   .animate-caret,
   .marquee,
   .bee-wings,
+  .bee-rest,
+  .bee-rest .bee-wings,
+  .score-fill,
+  .score-bee,
   .waggle-path,
   .waggle-wiggle,
   .flame,

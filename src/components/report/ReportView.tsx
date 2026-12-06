@@ -74,7 +74,7 @@ export function ReportBody({
         <div className="contents lg:grid lg:min-w-0 lg:gap-3.5">
           <Card className="order-1 lg:order-none">
             <div className="flex items-center gap-5 sm:gap-7">
-              <ScoreRing score={report.total} />
+              <ScoreRing score={report.total} celebrate />
               <dl className="min-w-0 flex-1 space-y-3.5">
                 <ScoreLine label="answers" note={`${ANSWER_WEIGHT * 100}% of the total`} value={report.answersScore} />
                 <ScoreLine

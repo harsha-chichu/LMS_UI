@@ -1,5 +1,6 @@
 "use client";
 
+import { RestingBee } from "@/components/brand/Bee";
 import { Card } from "@/components/common/Layout";
 import { PillLink } from "@/components/common/PillButton";
 import { ActivityHeatmap } from "@/components/profile/ActivityHeatmap";
@@ -43,6 +44,7 @@ export function ProgressTab({ sessions }: { sessions: CompletedSession[] }) {
         <SolvedCard solved={solved} totals={bank ? totalsByDifficulty(bank) : null} tiles={statTiles(sessions)} />
         {sessions.length === 0 && (
           <Card className="flex flex-col items-center gap-4 py-8 text-center">
+            <RestingBee />
             <p className="text-[15px] text-foreground/85">finish a session and your progress will fill in here.</p>
             <PillLink href="/setup" size="sm" arrow>
               start a session

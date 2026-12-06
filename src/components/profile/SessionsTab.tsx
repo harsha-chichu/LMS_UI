@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { RestingBee } from "@/components/brand/Bee";
 import { PillLink } from "@/components/common/PillButton";
 import { SessionRow } from "@/components/profile/parts";
 import { DIFFICULTIES, DOMAINS, domainShort } from "@/lib/constants";
@@ -16,7 +17,8 @@ export function SessionsTab({ sessions }: { sessions: CompletedSession[] }) {
 
   if (sessions.length === 0) {
     return (
-      <div className="flex flex-col items-center gap-5 rounded-[18px] bg-surface px-5 py-10 text-center">
+      <div className="flex flex-col items-center gap-4 rounded-[18px] bg-surface px-5 py-10 text-center">
+        <RestingBee />
         <p className="text-[15px] text-foreground/85">no sessions yet — your reports will show up here.</p>
         <PillLink href="/setup" size="sm" arrow>
           start a session
