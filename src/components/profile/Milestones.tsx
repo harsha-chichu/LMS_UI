@@ -15,13 +15,17 @@ import { cn } from "@/lib/utils";
  * A milestone reached since this browser last showed them is celebrated once:
  * its honey rises and, for the first of them, a bee flies a loop round it
  * (.ms-fill / .ms-bee in globals.css). Rules:
- * - Nothing is decided until `ready` (every count loaded) and a `userId`, so a
- *   count still loading can't look like a new milestone. While `waiting`, the
- *   honey is held back so a fresh badge doesn't show full and then drain.
- * - The decision runs before paint (layout effect), so no frame shows it full.
- * - It plays, and is recorded as seen, only once the card is on screen.
- * - The marks come off when the animation ends, or when the route is hidden
- *   (cacheComponents keeps it mounted), so returning never replays it.
+ * - Fresh badges are marked before paint (layout effect) and held empty, so
+ *   none shows full and then drains. Badges that aren't fresh stay full.
+ * - Nothing plays or is recorded until `ready` (every count loaded), so a
+ *   count still loading can't look like a new milestone; and not until the
+ *   card is at least 40% on screen.
+ * - At play time the record is re-read and merged, and not written back if it
+ *   was cleared meanwhile (signed out in another tab).
+ * - Marks come off when the animation ends or is cancelled (the route hidden:
+ *   cacheComponents keeps it mounted), so returning never replays it. A data
+ *   refresh mid-play leaves a playing badge alone.
+ * - Under reduced motion nothing is marked; reached ones are just recorded.
  */
 export function Milestones(props: {
   sessions: number;
@@ -30,9 +34,8 @@ export function Milestones(props: {
   best: number;
   userId?: string;
   ready?: boolean;
-  waiting?: boolean;
 }) {
-  const { userId, ready = true, waiting = false } = props;
+  const { userId, ready = true } = props;
   const { items, reached } = milestones(props);
   const listRef = useRef<HTMLUListElement>(null);
   const beeFlown = useRef(false);
@@ -43,54 +46,60 @@ export function Milestones(props: {
 
   useLayoutEffect(() => {
     const list = listRef.current;
-    if (!list || !ready || !userId) return;
-    const { fresh, write } = settle(doneSig ? doneSig.split(" ") : [], readSeen(userId));
-    if (fresh.length === 0) {
-      if (write) writeSeen(userId, write);
+    if (!list || !userId) return;
+    const keys = doneSig ? doneSig.split(" ") : [];
+    const seen = readSeen(userId);
+    const { fresh, write } = settle(keys, seen);
+    if (fresh.length === 0 || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (ready && write) writeSeen(userId, write);
       return;
     }
 
     const marked = fresh.flatMap((key) => list.querySelector<HTMLElement>(`[data-key="${key}"]`) ?? []);
-    marked.forEach((item) => (item.dataset.fresh = ""));
     const beeItem = beeFlown.current ? undefined : marked[0];
+    const unmark = (item: HTMLElement) => {
+      delete item.dataset.fresh;
+      delete item.dataset.freshBee;
+      delete item.dataset.play;
+    };
+    marked.forEach((item) => (item.dataset.fresh = ""));
     if (beeItem) beeItem.dataset.freshBee = "";
+    if (!ready) return () => marked.forEach(unmark); // held empty until the counts settle
 
+    let played = false;
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (!entry.isIntersecting) return;
+        // The first callback always arrives, whatever the threshold: check the ratio too.
+        if (!entry.isIntersecting || entry.intersectionRatio < 0.4) return;
         observer.disconnect();
-        list.dataset.play = "";
-        writeSeen(userId, write ?? []);
+        played = true;
+        const now = readSeen(userId);
+        const merged = seen !== null && now === null ? null : settle(keys, now).write;
+        if (merged) writeSeen(userId, merged);
         if (beeItem) beeFlown.current = true;
         for (const item of marked) {
-          item.querySelector(".ms-fill")?.addEventListener("animationend", () => delete item.dataset.fresh, { once: true });
+          item.dataset.play = "";
+          const done = () => unmark(item);
+          // The honey ends last for every item but the bee's, whose loop ends later.
+          const last = item.querySelector(item === beeItem ? ".ms-bee" : ".ms-fill");
+          last?.addEventListener("animationend", done, { once: true });
+          last?.addEventListener("animationcancel", done, { once: true });
         }
-        beeItem?.querySelector(".ms-bee")?.addEventListener("animationend", () => delete beeItem.dataset.freshBee, {
-          once: true,
-        });
       },
-      { threshold: 0.4 },
+      { threshold: [0, 0.4] },
     );
     observer.observe(list);
 
     return () => {
       observer.disconnect();
-      delete list.dataset.play;
-      for (const item of marked) {
-        delete item.dataset.fresh;
-        delete item.dataset.freshBee;
-      }
+      if (!played) marked.forEach(unmark);
     };
   }, [doneSig, ready, userId]);
 
   return (
     <Card>
       <CardHead label="milestones">{reached === 0 ? "none reached yet" : `${reached} reached`}</CardHead>
-      <ul
-        ref={listRef}
-        data-waiting={waiting ? "" : undefined}
-        className="mt-4 grid grid-cols-2 gap-x-3.5 gap-y-4"
-      >
+      <ul ref={listRef} className="mt-4 grid grid-cols-2 gap-x-3.5 gap-y-4">
         {items.map((m) => (
           <li key={m.key} data-key={m.key} className="flex min-w-0 items-center gap-3">
             {m.done ? (

@@ -294,27 +294,21 @@
   .reveal:not([data-shown]) .comb-fill {
     background-color: var(--heat-0);
   }
-  /* An animation, not a transition: it runs once, so a later theme or accent change doesn't ripple. */
+  /* A transition, not an animation: an animation would restart when a route kept by cacheComponents is shown again. */
   .reveal[data-shown] .comb-fill {
-    animation: comb-fill 0.45s ease-out var(--d) backwards;
-  }
-}
-@keyframes comb-fill {
-  from {
-    background-color: var(--heat-0);
+    transition: background-color 0.45s ease-out var(--d);
   }
 }
 
 /* Milestones (components/profile/Milestones.tsx): a newly reached badge fills, and a bee loops round it.
-   Held empty while counts load ([data-waiting]) and while fresh but not yet on screen; plays on [data-play]. */
+   A fresh badge is held empty until it plays ([data-play], once counts are in and it's on screen). */
 .ms-fill {
   transform-origin: 50% 100%;
 }
-[data-waiting] .ms-fill,
 [data-fresh] .ms-fill {
   transform: scaleY(0);
 }
-[data-play] [data-fresh] .ms-fill {
+[data-fresh][data-play] .ms-fill {
   animation: honey-rise 0.9s cubic-bezier(0.3, 0.7, 0.3, 1) 0.2s both;
 }
 @keyframes honey-rise {
@@ -328,7 +322,7 @@
 .ms-bee {
   display: none;
 }
-[data-play] [data-fresh-bee] .ms-bee {
+[data-fresh-bee][data-play] .ms-bee {
   display: block;
   offset-path: path("M0 -30 A30 30 0 1 1 -0.01 -30");
   offset-rotate: auto;
@@ -425,11 +419,11 @@
     offset-distance: 0%;
   }
   .bee-arrival[data-fly],
-  [data-play] [data-fresh-bee] .ms-bee {
+  [data-fresh-bee][data-play] .ms-bee {
     display: none;
   }
   [data-fresh] .ms-fill,
-  [data-play] [data-fresh] .ms-fill {
+  [data-fresh][data-play] .ms-fill {
     animation: none;
     transform: none;
   }

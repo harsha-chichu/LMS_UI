@@ -59,9 +59,9 @@ export function ProgressTab({ sessions }: { sessions: CompletedSession[] }) {
           solved={solved.easy + solved.medium + solved.hard}
           streak={longestStreak(activityFromSessions(sessions))}
           best={best}
-          userId={profile?.id}
+          // If attempts failed to load, solved is unknown: celebrate nothing rather than guess.
+          userId={attemptsError && !attempts ? undefined : profile?.id}
           ready={attempts !== undefined}
-          waiting={attempts === undefined && attemptsError === undefined}
         />
       </div>
     </div>
