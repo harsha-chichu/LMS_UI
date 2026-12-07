@@ -2,6 +2,7 @@
 
 import { Mic, Play, RotateCcw, Square } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Bee } from "@/components/brand/Bee";
 import { matchesPhrase, useMicTest, type MicStatus } from "@/hooks/useMicTest";
 import { useSpeechRecognition } from "@/hooks/useSpeechRecognition";
 import { cn } from "@/lib/utils";
@@ -30,6 +31,8 @@ export function MicCheck() {
   const [result, setResult] = useState<Result | null>(null);
   const [heardText, setHeardText] = useState("");
   const [playing, setPlaying] = useState(false);
+  // Counts tests, so each success gets its own lift-off.
+  const [tries, setTries] = useState(0);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const finishingRef = useRef(false);
 
@@ -61,6 +64,7 @@ export function MicCheck() {
     setResult(null);
     setHeardText("");
     finishingRef.current = false;
+    setTries((n) => n + 1);
     setPhase("testing");
     // Start both from the tap itself: live transcription needs the click to start its audio.
     const speechStarted = speech.start();
@@ -142,7 +146,7 @@ export function MicCheck() {
           <p className="text-[14px] text-subtle">say out loud:</p>
           <p className="mt-1 text-[17px] font-medium">&ldquo;{PHRASE}&rdquo;</p>
 
-          <div aria-hidden className="mt-4 flex h-7 items-end gap-1">
+          <div aria-hidden className="relative mt-4 flex h-7 w-fit items-end gap-1">
             {Array.from({ length: BARS }, (_, i) => (
               <span
                 key={i}
@@ -150,6 +154,14 @@ export function MicCheck() {
                 style={{ height: `${30 + (i / (BARS - 1)) * 70}%` }}
               />
             ))}
+            {/* Heard clearly: a bee lifts off the top of the meter and away (.mic-bee in globals.css). */}
+            {phase === "done" && result === "ok" && (
+              <span key={tries} className="pointer-events-none absolute top-0 left-full size-0">
+                <span className="mic-bee absolute top-0 left-0">
+                  <Bee className="w-5" />
+                </span>
+              </span>
+            )}
           </div>
 
           {live && (

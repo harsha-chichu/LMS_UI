@@ -3,13 +3,18 @@
 import { useEffect, useRef } from "react";
 import { Bee } from "@/components/brand/Bee";
 
-/** One flight takes about 2.4s; this leaves a calm pause before the next. */
-const LOOP_MS = 12_000;
+/** A flight after the first waits for this long with no one moving the pointer, scrolling or typing. */
+const IDLE_MS = 20_000;
+/** At most this many flights per page: the first on arrival, then the idle ones. */
+const MAX_FLIGHTS = 3;
 
 /**
  * Wraps a logo. A bee flies in from the page and settles into the logo's
  * hexagon (its `data-hex` mark), which gives one small pulse (.bee-arrival in
- * globals.css); then again every LOOP_MS. It only flies while the tab is
+ * globals.css). It flies once when the page opens, then at most twice more,
+ * each only after IDLE_MS of nobody moving the pointer, scrolling or typing.
+ * Once someone clicks, taps or presses a key, it stops for good: it shouldn't
+ * pull eyes away from a page being used. It only flies while the tab is
  * visible and the logo is on screen, and never under reduced motion. Nothing
  * shows until the effect starts it, so the page can stay static.
  */
@@ -28,11 +33,12 @@ export function BeeArrival({ children }: { children: React.ReactNode }) {
     pulse.addEventListener("animationend", land);
     pulse.addEventListener("animationcancel", land);
 
+    /** Returns whether the bee flew. */
     const fly = () => {
       const hex = wrap.querySelector("[data-hex]");
-      if (!hex || document.hidden) return;
+      if (!hex || document.hidden) return false;
       const mark = hex.getBoundingClientRect();
-      if (mark.bottom < 0 || mark.top > innerHeight) return; // logo scrolled away: skip this one
+      if (mark.bottom < 0 || mark.top > innerHeight) return false; // logo scrolled away: skip this one
       // Measured every flight, so a resize or a late font can't leave it landing beside the hexagon.
       const box = wrap.getBoundingClientRect();
       bee.style.left = `${mark.left - box.left + mark.width / 2}px`;
@@ -40,20 +46,53 @@ export function BeeArrival({ children }: { children: React.ReactNode }) {
       land();
       void bee.offsetWidth; // restart the animations from the top
       bee.dataset.fly = "";
+      return true;
     };
 
-    let timer: ReturnType<typeof setInterval> | undefined;
+    let flights = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     let cancelled = false;
+    let lastActive = performance.now();
+    const markActive = () => {
+      lastActive = performance.now();
+    };
+    // Checks back when the idle wait would be up; a skipped flight (tab hidden, logo away) doesn't count.
+    const waitForIdle = () => {
+      if (cancelled || flights >= MAX_FLIGHTS) return;
+      const idle = performance.now() - lastActive;
+      if (idle >= IDLE_MS) {
+        if (fly()) flights++;
+        markActive();
+      }
+      timer = setTimeout(waitForIdle, Math.max(1000, IDLE_MS - (performance.now() - lastActive)));
+    };
+    // Someone is using the page: no more flights.
+    const passive = { passive: true, capture: true } as const;
+    function stop() {
+      cancelled = true;
+      clearTimeout(timer);
+      removeEventListener("pointermove", markActive, passive);
+      removeEventListener("scroll", markActive, passive);
+      removeEventListener("pointerdown", stop, passive);
+      removeEventListener("touchstart", stop, passive);
+      removeEventListener("keydown", stop, passive);
+    }
+    addEventListener("pointermove", markActive, passive);
+    addEventListener("scroll", markActive, passive);
+    addEventListener("pointerdown", stop, passive);
+    addEventListener("touchstart", stop, passive);
+    addEventListener("keydown", stop, passive);
+
     // The first flight waits for the web font, so the wordmark has its final width.
     document.fonts.ready.then(() => {
       if (cancelled) return;
-      fly();
-      timer = setInterval(fly, LOOP_MS);
+      if (fly()) flights++;
+      markActive();
+      waitForIdle();
     });
 
     return () => {
-      cancelled = true;
-      clearInterval(timer);
+      stop();
       pulse.removeEventListener("animationend", land);
       pulse.removeEventListener("animationcancel", land);
       land();

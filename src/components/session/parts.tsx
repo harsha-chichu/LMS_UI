@@ -2,26 +2,39 @@ import { Keyboard, Mic, X } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
+/**
+ * Where the session is, as a row of comb cells: answered ones full of honey
+ * (it rises in as each is answered, .comb-step-fill in globals.css), the
+ * current one outlined, the rest empty. The outline's hole takes `--step-hole`
+ * (the background by default), so set it when the row sits on a card.
+ */
 export function ProgressBars({ total, current, className }: { total: number; current: number; className?: string }) {
   return (
     <div
-      className={cn("flex items-center gap-1.5 md:gap-2", className)}
+      className={cn("flex items-center gap-1 md:gap-1.5", className)}
       role="progressbar"
       aria-valuemin={1}
       aria-valuemax={total}
       aria-valuenow={current + 1}
       aria-label={`question ${current + 1} of ${total}`}
     >
-      {Array.from({ length: total }, (_, i) => (
-        <span
-          key={i}
-          className={cn(
-            "h-[3px] rounded-full transition-colors",
-            total > 6 ? "w-4 md:w-6" : "w-6 md:w-8",
-            i < current ? "bg-foreground/55" : i === current ? "bg-brand" : "bg-foreground/15",
-          )}
-        />
-      ))}
+      {Array.from({ length: total }, (_, i) => {
+        const state = i < current ? "done" : i === current ? "now" : "next";
+        return (
+          <span
+            key={i}
+            data-state={state}
+            className={cn(
+              "hex relative block overflow-hidden",
+              total > 6 ? "h-2.5 w-3 md:h-3 md:w-3.5" : "h-3 w-3.5 md:h-3.5 md:w-4",
+              state === "now" ? "bg-brand" : "bg-foreground/15",
+            )}
+          >
+            {state === "now" && <span className="hex absolute inset-[1.5px] bg-[var(--step-hole,var(--background))]" />}
+            <span className="comb-step-fill absolute inset-0 bg-brand" />
+          </span>
+        );
+      })}
     </div>
   );
 }

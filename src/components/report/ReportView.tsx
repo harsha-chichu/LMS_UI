@@ -3,11 +3,14 @@
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Check, Lightbulb, TrendingUp } from "lucide-react";
 import { useParams, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { LostBee } from "@/components/brand/Bee";
+import { Confetti } from "@/components/common/Confetti";
 import { AppColumn, BackHeader, Card, CardHead, ProfileColumn, SectionLabel } from "@/components/common/Layout";
 import { PillButton, PillLink } from "@/components/common/PillButton";
 import { SaveButton } from "@/components/common/SaveButton";
 import { FeedbackForm } from "@/components/feedback/FeedbackForm";
+import { HoneyBadge } from "@/components/profile/Milestones";
 import { Arc, Bar, Tag } from "@/components/profile/parts";
 import { GapsAfterSession } from "@/components/report/GapsAfterSession";
 import { QuestionDetail } from "@/components/report/QuestionDetail";
@@ -17,8 +20,11 @@ import { SkillRadar } from "@/components/report/SkillRadar";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { ANSWER_WEIGHT, COMMUNICATION_WEIGHT, domainShort } from "@/lib/constants";
 import { useStartSession } from "@/hooks/useStartSession";
-import { useSessionRow } from "@/lib/data";
+import { clearFreshReport, isFreshReport, reportCelebration } from "@/lib/celebrate";
+import { useAttempts, useCompletedSessions, useProfile, useSessionRow } from "@/lib/data";
+import { buzz } from "@/lib/haptics";
 import { SOLVED_SCORE } from "@/lib/mastery";
+import { readSeen } from "@/lib/milestone-seen";
 import { cn } from "@/lib/utils";
 import type { MetricReading, Report } from "@/types";
 
@@ -28,11 +34,17 @@ export function ReportView() {
   // Opened from a profile tab: go back to that tab rather than the dashboard.
   const from = useSearchParams().get("from");
   const backHref = from === "sessions" || from === "saved" ? `/profile?tab=${from}` : "/profile";
-  if (isLoading) return null;
+  // Just finished in this tab (SessionScreen marks it): celebrate once. The mark is used up, so reopening never does.
+  const [fresh] = useState(() => isFreshReport(id));
+  useEffect(() => {
+    if (fresh) clearFreshReport(id);
+  }, [fresh, id]);
+  if (isLoading) return <ReportSkeleton title="session report" href={backHref} />;
 
   if (error || !row?.report) {
     return (
       <AppColumn className="flex min-h-dvh flex-col items-center justify-center gap-6 text-center">
+        {row?.status !== "in_progress" && <LostBee />}
         <p className="text-[17px]">
           {row?.status === "in_progress" ? "this session isn't finished yet." : "we couldn't find that report."}
         </p>
@@ -44,7 +56,28 @@ export function ReportView() {
       </AppColumn>
     );
   }
-  return <ReportBody report={row.report} sessionId={row.id} backHref={backHref} />;
+  return <ReportBody report={row.report} sessionId={row.id} backHref={backHref} fresh={fresh} />;
+}
+
+/** Placeholder cards in the report's layout, shown while it loads. */
+export function ReportSkeleton({ title, href }: { title: string; href: string }) {
+  const block = "comb-skeleton rounded-[18px]";
+  return (
+    <ProfileColumn className="pb-12">
+      <BackHeader title={title} href={href} />
+      <div aria-busy="true" aria-label="loading" className="grid gap-3.5 pt-2 lg:grid-cols-2 lg:items-start">
+        <div className="grid gap-3.5">
+          <div className={cn(block, "h-[232px]")} />
+          <div className={cn(block, "h-[260px]")} />
+        </div>
+        <div className="grid gap-3.5">
+          <div className={cn(block, "h-[150px]")} />
+          <div className={cn(block, "h-[170px]")} />
+          <div className={cn(block, "h-[170px]")} />
+        </div>
+      </div>
+    </ProfileColumn>
+  );
 }
 
 /** A finished report. Friends get a read-only view without save or practice actions. */
@@ -53,11 +86,14 @@ export function ReportBody({
   sessionId,
   friend,
   backHref = "/profile",
+  fresh,
 }: {
   report: Report;
   sessionId: string;
   friend?: { id: string; name: string };
   backHref?: string;
+  /** Just finished: celebrate a personal best or a new milestone, if there is one. */
+  fresh?: boolean;
 }) {
   const { config, communication: comm } = report;
   const [open, setOpen] = useOpenQuestion(report.questions.length);
@@ -96,6 +132,7 @@ export function ReportBody({
             {report.previous && (
               <PreviousTotal previous={report.previous} total={report.total} friend={Boolean(friend)} />
             )}
+            {fresh && !friend && <JustFinished sessionId={sessionId} />}
           </Card>
 
           {report.communicationScore !== null && <SkillBalance report={report} />}
@@ -228,6 +265,71 @@ export function ReportBody({
     </ProfileColumn>
   );
 }
+
+/**
+ * On a report just finished: a new personal best and any milestone this
+ * browser hasn't shown yet, with honeycomb confetti once the score has poured
+ * in and a short buzz on phones that can. Nothing shows until sessions and
+ * attempts have loaded. The confetti unmounts when done, and the buzz is
+ * remembered, so showing the cached route again doesn't replay either.
+ */
+function JustFinished({ sessionId }: { sessionId: string }) {
+  const { data: sessions } = useCompletedSessions();
+  const { data: attempts, error: attemptsError } = useAttempts();
+  const { data: profile } = useProfile();
+  const settled = attempts !== undefined || attemptsError !== undefined;
+  const userId = profile?.id;
+  const celebration = useMemo(
+    () =>
+      sessions && settled && userId
+        ? reportCelebration({ sessionId, sessions, attempts: attempts ?? [], seen: readSeen(userId) })
+        : null,
+    [sessionId, sessions, attempts, settled, userId],
+  );
+  const [confettiDone, setConfettiDone] = useState(false);
+  const buzzed = useRef(false);
+  const any = Boolean(celebration && (celebration.personalBest || celebration.milestones.length > 0));
+
+  useEffect(() => {
+    if (!any || buzzed.current) return;
+    const t = setTimeout(() => {
+      buzzed.current = true;
+      buzz();
+    }, CONFETTI_DELAY_MS);
+    return () => clearTimeout(t);
+  }, [any]);
+
+  if (!celebration || !any) return null;
+  const { personalBest, milestones } = celebration;
+  return (
+    <>
+      {!confettiDone && <Confetti delay={CONFETTI_DELAY_MS} onDone={() => setConfettiDone(true)} />}
+      <ul className="mt-4 space-y-2.5 rounded-[14px] bg-bubble px-3.5 py-3">
+        {personalBest && (
+          <li className="flex items-center gap-3 text-[14px]">
+            <HoneyBadge size={28} />
+            <span>
+              <span className="font-medium">new personal best</span>
+              <span className="text-subtle tabular-nums"> · up from {personalBest.previous}</span>
+            </span>
+          </li>
+        )}
+        {milestones.map((m) => (
+          <li key={m.key} className="flex items-center gap-3 text-[14px]">
+            <HoneyBadge size={28} />
+            <span>
+              milestone reached · <span className="font-medium">{m.label}</span>
+              <span className="text-subtle tabular-nums"> · {m.detail}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+/** The confetti waits for the score ring to pour in (.score-fill: 0.15s delay + 1.1s). */
+const CONFETTI_DELAY_MS = 1200;
 
 /** One of the two scores behind the total, as a labelled bar out of 100. */
 /**

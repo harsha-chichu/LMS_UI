@@ -2,10 +2,27 @@
 
 import { Check, Keyboard, Mic, X } from "lucide-react";
 import { useEffect, useRef } from "react";
+import { Bee } from "@/components/brand/Bee";
 import { useElapsed } from "@/hooks/useElapsed";
+import type { LevelListener } from "@/hooks/useRecorder";
 import { formatClock } from "@/lib/dates";
 
-/** Full-screen voice capture: live transcript, cancel (✕) and done (✓), which opens the transcript for review. */
+// Hysteresis for the bee: lift off above BUZZ_ON (about where speech starts), settle below BUZZ_OFF after a short quiet.
+const BUZZ_ON = 0.12;
+const BUZZ_OFF = 0.06;
+const SETTLE_MS = 300;
+
+/**
+ * Full-screen voice capture: live transcript, cancel (✕) and done (✓), which opens the transcript for review.
+ *
+ * With `subscribeLevel`, the mic reacts to the voice: a glow that grows with
+ * the input level, rings that pulse only while someone is speaking, and a bee
+ * on the mic that takes off and buzzes while they talk and settles when they
+ * stop (.voice in globals.css). The level is written straight onto the element
+ * as `--level`, so nothing re-renders per frame. Until a level arrives (or if
+ * it never does) the rings just pulse. Under reduced motion only the glow's
+ * brightness follows the voice.
+ */
 export function ListeningView({
   prompt,
   transcript,
@@ -15,6 +32,7 @@ export function ListeningView({
   onCancel,
   onSubmit,
   onTypeInstead,
+  subscribeLevel,
 }: {
   prompt: string;
   transcript: string;
@@ -24,9 +42,42 @@ export function ListeningView({
   onCancel: () => void;
   onSubmit: () => void;
   onTypeInstead: () => void;
+  subscribeLevel?: (listener: LevelListener) => () => void;
 }) {
   const elapsed = useElapsed(startedAt);
   const transcriptRef = useRef<HTMLDivElement>(null);
+  const voiceRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = voiceRef.current;
+    if (!el || !subscribeLevel) return;
+    let buzzing = false;
+    let quietSince: number | null = null;
+    const unsubscribe = subscribeLevel((level, now) => {
+      el.dataset.metered = "";
+      el.style.setProperty("--level", level.toFixed(3));
+      if (level > BUZZ_ON) {
+        quietSince = null;
+        if (!buzzing) {
+          buzzing = true;
+          el.dataset.buzz = "";
+        }
+      } else if (buzzing && level < BUZZ_OFF) {
+        quietSince ??= now;
+        if (now - quietSince > SETTLE_MS) {
+          buzzing = false;
+          delete el.dataset.buzz;
+        }
+      } else {
+        quietSince = null;
+      }
+    });
+    return () => {
+      unsubscribe();
+      delete el.dataset.metered;
+      delete el.dataset.buzz;
+    };
+  }, [subscribeLevel]);
 
   // Keep the newest words in view as the transcript grows.
   useEffect(() => {
@@ -58,20 +109,32 @@ export function ListeningView({
         </p>
 
         <div className="flex flex-1 shrink-0 items-center justify-center py-[min(2.5rem,4dvh)]">
-          <div className="relative flex size-[min(190px,24dvh)] items-center justify-center">
+          <div ref={voiceRef} className="voice relative flex size-[min(190px,24dvh)] items-center justify-center">
             {!error && (
-              <>
-                <span aria-hidden className="absolute inset-0 rounded-full border border-brand/25 animate-ring-pulse" />
-                <span
-                  aria-hidden
-                  className="absolute inset-0 rounded-full border border-brand/25 animate-ring-pulse [animation-delay:1.2s]"
-                />
-              </>
+              <span aria-hidden className="voice-rings absolute inset-0">
+                <span className="absolute inset-0 rounded-full border border-brand/25 animate-ring-pulse" />
+                <span className="absolute inset-0 rounded-full border border-brand/25 animate-ring-pulse [animation-delay:1.2s]" />
+              </span>
             )}
             <span aria-hidden className="absolute inset-[8%] rounded-full border border-brand/20" />
-            <span className="flex size-[min(128px,16dvh)] items-center justify-center rounded-full bg-bubble ring-1 ring-brand/80 ring-offset-4 ring-offset-background">
+            {!error && <span aria-hidden className="voice-glow absolute inset-[16%] rounded-full bg-brand blur-xl" />}
+            <span className="relative flex size-[min(128px,16dvh)] items-center justify-center rounded-full bg-bubble ring-1 ring-brand/80 ring-offset-4 ring-offset-background">
               <Mic className="size-8 text-brand" strokeWidth={1.75} />
             </span>
+            {!error && (
+              // Perched on the mic's rim, up and to the right (45°: radius × 0.707).
+              <span
+                aria-hidden
+                className="pointer-events-none absolute size-0"
+                style={{ left: "calc(50% + min(64px, 8dvh) * 0.707)", top: "calc(50% - min(64px, 8dvh) * 0.707)" }}
+              >
+                <span className="voice-bee absolute -top-[17px] -left-[11px]">
+                  <span className="voice-hover block">
+                    <Bee className="w-[26px]" />
+                  </span>
+                </span>
+              </span>
+            )}
           </div>
         </div>
 

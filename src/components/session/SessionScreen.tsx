@@ -2,7 +2,7 @@
 
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { WaggleBee } from "@/components/brand/Bee";
+import { BuzzLoader, LostBee, WaggleBee } from "@/components/brand/Bee";
 import { PillLink } from "@/components/common/PillButton";
 import { SaveButton } from "@/components/common/SaveButton";
 import { ListeningView } from "@/components/session/ListeningView";
@@ -20,6 +20,8 @@ import { useRecorder } from "@/hooks/useRecorder";
 import { useSessionMachine } from "@/hooks/useSessionMachine";
 import { keytermsFor } from "@/hooks/deepgram";
 import { useSpeechRecognition, useSpeechSupported } from "@/hooks/useSpeechRecognition";
+import { BRAND_NAME } from "@/lib/brand";
+import { markFreshReport } from "@/lib/celebrate";
 import { domainShort } from "@/lib/constants";
 import {
   abandonSession,
@@ -28,6 +30,7 @@ import {
   sendSkip,
   useSessionRow,
 } from "@/lib/data";
+import { announceWhileHidden, holdTitle } from "@/lib/tab-title";
 import type { AnswerMode, SessionRow } from "@/types";
 
 export function SessionScreen() {
@@ -43,6 +46,7 @@ export function SessionScreen() {
   if (error || row === null || row?.status === "abandoned") {
     return (
       <Centered>
+        {row?.status !== "abandoned" && <LostBee />}
         <p className="text-[17px]">{row?.status === "abandoned" ? "this session was ended." : "we couldn't find that session."}</p>
         <PillLink href="/setup" arrow>
           start a new one
@@ -201,18 +205,31 @@ function SessionRunner({ row, defaultInput }: { row: SessionRow; defaultInput: A
     if (!finishing || started.current) return;
     started.current = true;
     completeSession(row.id)
-      .then(() => router.replace(`/report/${row.id}`))
+      .then(() => {
+        // The report celebrates a personal best or a new milestone once, on this first open.
+        markFreshReport(row.id);
+        // Scoring takes a while: if they went to another tab, its title says the report is ready.
+        announceWhileHidden(`your report is ready 🍯 · ${BRAND_NAME}`, `session report · ${BRAND_NAME}`);
+        router.replace(`/report/${row.id}`);
+      })
       .catch((err) => {
         started.current = false;
         setFinishError(errorText(err));
       });
   }, [finishing, router, row.id, attempt]);
 
+  // While scoring, the tab title says so, so it can be watched from another tab.
+  const scoring = finishing && !finishError;
+  useEffect(() => {
+    if (scoring) return holdTitle(`scoring… 🐝 · ${BRAND_NAME}`);
+  }, [scoring]);
+
   if (finishing) {
     return (
       <Centered>
         {finishError ? (
           <>
+            <LostBee />
             <p className="text-[17px]">couldn&apos;t build your report.</p>
             <p className="text-[14px] text-subtle">{finishError}</p>
             <button
@@ -270,15 +287,7 @@ function SessionRunner({ row, defaultInput }: { row: SessionRow; defaultInput: A
 
         {submitting && (
           <p className="mt-6 flex items-center gap-2 text-[14px] text-subtle">
-            <span className="flex gap-1" aria-hidden>
-              {[0, 1, 2].map((i) => (
-                <span
-                  key={i}
-                  className="size-1.5 animate-pulse rounded-full bg-brand"
-                  style={{ animationDelay: `${i * 150}ms` }}
-                />
-              ))}
-            </span>
+            <BuzzLoader />
             {state.pending === null ? "moving on…" : "listening back to your answer…"}
           </p>
         )}
@@ -350,6 +359,7 @@ function SessionRunner({ row, defaultInput }: { row: SessionRow; defaultInput: A
           onCancel={cancelListening}
           onSubmit={submitVoice}
           onTypeInstead={typeInstead}
+          subscribeLevel={recorder.subscribeLevel}
         />
       )}
     </main>

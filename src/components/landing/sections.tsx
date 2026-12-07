@@ -5,6 +5,7 @@ import { PillLink } from "@/components/common/PillButton";
 import { BeeArrival } from "@/components/brand/BeeArrival";
 import { Faq } from "@/components/landing/Faq";
 import { FeedbackPreview } from "@/components/landing/FeedbackPreview";
+import { HeroBee } from "@/components/landing/HeroBee";
 import { LiveDemo } from "@/components/landing/LiveDemo";
 import { NavActions } from "@/components/landing/NavActions";
 import { Reveal } from "@/components/landing/Reveal";
@@ -33,19 +34,21 @@ export function LandingNav() {
 
 export function Hero() {
   return (
-    <section className="grid items-center gap-10 pt-4 pb-14 md:pt-8 md:pb-20 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
+    <section className="relative grid items-center gap-10 pt-4 pb-14 md:pt-8 md:pb-20 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
       <div className="min-w-0">
         <p className={EYEBROW}>interview practice</p>
         <h1 className="mt-5 text-[36px] leading-[1.02] font-semibold tracking-[-0.04em] text-balance sm:text-[48px] lg:text-[60px]">
           say it out loud. <span className="whitespace-nowrap">get the follow-up.</span>{" "}
-          <span className="text-brand-gradient">{TAGLINE}</span>
+          <span className="text-brand-gradient" data-hero-perch>
+            {TAGLINE}
+          </span>
         </h1>
         <p className="mt-5 max-w-[520px] text-[15px] leading-relaxed text-foreground/70 md:text-[17px]">
           {BRAND_NAME} is interview practice that talks back. answer real questions by voice, get the follow-up a real interviewer
           would ask, then a score out of 100 and the answer you should have given.
         </p>
         <div className="mt-7 flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:gap-6">
-          <PillLink href="/signup" arrow className="h-[52px] px-7 md:h-[56px] md:px-8">
+          <PillLink href="/signup" arrow className="h-[52px] px-7 md:h-[56px] md:px-8" data-hero-cta>
             start practising
           </PillLink>
           <Link href="/login" className="text-[14px] text-subtle hover:text-foreground">
@@ -64,6 +67,7 @@ export function Hero() {
       <div className="mx-auto w-full max-w-[440px] min-w-0 lg:ml-auto">
         <LiveDemo />
       </div>
+      <HeroBee />
     </section>
   );
 }

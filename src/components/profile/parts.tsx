@@ -115,7 +115,7 @@ export function SessionRow({
 }
 
 function Block({ className }: { className?: string }) {
-  return <div className={cn("rounded-[18px] bg-surface", className)} />;
+  return <div className={cn("comb-skeleton rounded-[18px]", className)} />;
 }
 
 /** Placeholder cards in the profile's layout, shown while its data loads. */
@@ -123,12 +123,12 @@ export function ProfileSkeleton({ title, href }: { title: string; href: string }
   return (
     <ProfileColumn className="pb-12">
       <BackHeader title={title} href={href} />
-      <div aria-busy="true" aria-label="loading" className="motion-safe:animate-pulse">
+      <div aria-busy="true" aria-label="loading">
         <div className="flex items-center gap-4 pt-3 pb-7">
-          <div className="size-[72px] shrink-0 rounded-full bg-surface" />
+          <div className="comb-skeleton size-[72px] shrink-0 rounded-full" />
           <div className="space-y-2.5">
-            <div className="h-6 w-36 rounded-md bg-surface" />
-            <div className="h-4 w-48 rounded-md bg-surface" />
+            <div className="comb-skeleton h-6 w-36 rounded-md" />
+            <div className="comb-skeleton h-4 w-48 rounded-md" />
           </div>
         </div>
         <div className="grid gap-3.5 lg:grid-cols-2 lg:items-start">

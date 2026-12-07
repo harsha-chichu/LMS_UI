@@ -301,7 +301,8 @@ export const useFriendProfile = (id: string) =>
 
 export const searchUsers = (q: string) => rpc<UserSearchResult[]>("lms_search_users", { q });
 
-const refreshFriends = () => Promise.all([mutate(KEYS.friends), mutate(KEYS.friendRequests)]);
+/** Re-reads the hive and the requests. */
+export const refreshFriends = () => Promise.all([mutate(KEYS.friends), mutate(KEYS.friendRequests)]);
 
 export async function sendFriendRequest(id: string) {
   const relation = await rpc<FriendRelation>("lms_send_friend_request", { target: id });
@@ -309,9 +310,10 @@ export async function sendFriendRequest(id: string) {
   return relation;
 }
 
-export async function respondFriendRequest(id: string, accept: boolean) {
+/** With `refresh: false` the lists aren't re-read: the caller does it (refreshFriends) once it has shown the result. */
+export async function respondFriendRequest(id: string, accept: boolean, { refresh = true } = {}) {
   await rpc("lms_respond_friend_request", { from_user: id, accept });
-  await refreshFriends();
+  if (refresh) await refreshFriends();
 }
 
 export async function removeFriend(id: string) {

@@ -8,10 +8,11 @@ import { DomainScores } from "@/components/profile/DomainScores";
 import { Milestones } from "@/components/profile/Milestones";
 import { ScoreTrend } from "@/components/profile/ScoreTrend";
 import { SolvedCard, type StatTile } from "@/components/profile/SolvedCard";
+import { milestoneInput } from "@/lib/celebrate";
 import { type CompletedSession, useAttempts, useBankCounts, useProfile } from "@/lib/data";
 import { relativeDay } from "@/lib/dates";
 import { solvedByDifficulty, totalsByDifficulty } from "@/lib/mastery";
-import { activityFromSessions, longestStreak, personStats, recentDelta } from "@/lib/stats";
+import { personStats, recentDelta } from "@/lib/stats";
 
 /** The three headline numbers, each with a line of context. Sessions are newest first. */
 export function statTiles(sessions: { total: number; completed_at: string }[]): StatTile[] {
@@ -36,7 +37,6 @@ export function ProgressTab({ sessions }: { sessions: CompletedSession[] }) {
   const { data: profile } = useProfile();
 
   const solved = solvedByDifficulty(attempts ?? []);
-  const best = sessions.reduce((max, s) => Math.max(max, s.total), 0);
 
   return (
     <div className="grid gap-3.5 lg:grid-cols-2 lg:items-start">
@@ -53,14 +53,11 @@ export function ProgressTab({ sessions }: { sessions: CompletedSession[] }) {
         )}
       </div>
       <div className="grid min-w-0 gap-3.5">
-        <ActivityHeatmap sessions={sessions} reportHref={(id) => `/report/${id}`} />
+        <ActivityHeatmap sessions={sessions} reportHref={(id) => `/report/${id}`} userId={profile?.id} />
         <ScoreTrend reports={sessions.map((s) => s.report)} />
         <DomainScores sessions={sessions} />
         <Milestones
-          sessions={sessions.length}
-          solved={solved.easy + solved.medium + solved.hard}
-          streak={longestStreak(activityFromSessions(sessions))}
-          best={best}
+          {...milestoneInput(sessions, attempts ?? [])}
           // If attempts failed to load, solved is unknown: celebrate nothing rather than guess.
           userId={attemptsError && !attempts ? undefined : profile?.id}
           ready={attempts !== undefined}

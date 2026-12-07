@@ -23,15 +23,25 @@ function hexagon(ctx: CanvasRenderingContext2D, size: number) {
 /**
  * A short burst of honeycomb confetti (hexagons, with a few round pollen
  * dots) from both bottom corners, drawn on a canvas that ignores clicks. Skipped for people who prefer reduced motion.
+ *
+ * `delay` (ms) holds the burst back, e.g. until a score has finished filling in.
+ * `onDone` runs once it has finished, or straight away when it's skipped, so a
+ * caller can unmount it rather than have it replay when a cached route is shown again.
  */
-export function Confetti() {
+export function Confetti({ delay = 0, onDone }: { delay?: number; onDone?: () => void }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const doneRef = useRef(onDone);
+  useEffect(() => {
+    doneRef.current = onDone;
+  });
 
   useEffect(() => {
     const canvas = ref.current;
     const ctx = canvas?.getContext("2d");
-    if (!canvas || !ctx) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!canvas || !ctx || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      doneRef.current?.();
+      return;
+    }
 
     const dpr = window.devicePixelRatio || 1;
     const resize = () => {
@@ -62,9 +72,13 @@ export function Confetti() {
       };
     });
 
-    const start = performance.now();
+    const start = performance.now() + delay;
     let frame = 0;
     const tick = (now: number) => {
+      if (now < start) {
+        frame = requestAnimationFrame(tick);
+        return;
+      }
       const t = now - start;
       ctx.clearRect(0, 0, w, h);
       ctx.globalAlpha = t > DURATION_MS - 800 ? Math.max(0, (DURATION_MS - t) / 800) : 1;
@@ -89,7 +103,10 @@ export function Confetti() {
         ctx.restore();
       }
       if (t < DURATION_MS) frame = requestAnimationFrame(tick);
-      else ctx.clearRect(0, 0, w, h);
+      else {
+        ctx.clearRect(0, 0, w, h);
+        doneRef.current?.();
+      }
     };
     frame = requestAnimationFrame(tick);
 
@@ -97,7 +114,7 @@ export function Confetti() {
       cancelAnimationFrame(frame);
       window.removeEventListener("resize", resize);
     };
-  }, []);
+  }, [delay]);
 
   return <canvas ref={ref} aria-hidden className="pointer-events-none fixed inset-0 z-[60] h-full w-full" />;
 }
