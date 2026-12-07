@@ -9,6 +9,8 @@
  * drops back (an admin reset, a capped history) never re-celebrates a rung.
  */
 
+import { TODAY_PREFIX } from "@/lib/comb-seen";
+
 const PREFIX = "beprep-milestones:";
 const storageKey = (userId: string) => `${PREFIX}${userId}`;
 
@@ -63,11 +65,14 @@ export function writeSeen(userId: string, keys: string[]): void {
   }
 }
 
-/** Forget every account's record on this browser (on sign-out, so a shared device keeps no trace). Never throws. */
+/**
+ * Forget every account's records on this browser, milestones and today's comb
+ * cell (on sign-out, so a shared device keeps no trace). Never throws.
+ */
 export function clearSeen(): void {
   try {
     const keys = Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i));
-    for (const key of keys) if (key?.startsWith(PREFIX)) localStorage.removeItem(key);
+    for (const key of keys) if (key?.startsWith(PREFIX) || key?.startsWith(TODAY_PREFIX)) localStorage.removeItem(key);
   } catch {
     // Storage off: nothing was kept.
   }

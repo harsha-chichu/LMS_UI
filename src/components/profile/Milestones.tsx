@@ -5,6 +5,7 @@ import { useLayoutEffect, useRef } from "react";
 import { Bee } from "@/components/brand/Bee";
 import { Card, CardHead } from "@/components/common/Layout";
 import { Arc } from "@/components/profile/parts";
+import { buzz } from "@/lib/haptics";
 import { readSeen, settle, writeSeen } from "@/lib/milestone-seen";
 import { milestones } from "@/lib/stats";
 import { cn } from "@/lib/utils";
@@ -26,6 +27,7 @@ import { cn } from "@/lib/utils";
  *   cacheComponents keeps it mounted), so returning never replays it. A data
  *   refresh mid-play leaves a playing badge alone.
  * - Under reduced motion nothing is marked; reached ones are just recorded.
+ * - Phones that can give a short buzz as it plays (haptics.ts).
  */
 export function Milestones(props: {
   sessions: number;
@@ -77,6 +79,7 @@ export function Milestones(props: {
         const merged = seen !== null && now === null ? null : settle(keys, now).write;
         if (merged) writeSeen(userId, merged);
         if (beeItem) beeFlown.current = true;
+        buzz();
         for (const item of marked) {
           item.dataset.play = "";
           const done = () => unmark(item);
@@ -121,15 +124,21 @@ export function Milestones(props: {
 }
 
 /** A comb cell full of honey with a check in it. The honey rises when its item is marked fresh. */
-function HoneyBadge() {
-  const cell = "hex absolute inset-x-0 top-1/2 h-[37px] -translate-y-1/2";
+export function HoneyBadge({ size = 42 }: { size?: number }) {
+  const cell = "hex absolute inset-x-0 top-1/2 -translate-y-1/2";
+  const height = { height: Math.round(size * 0.88) };
   return (
-    <span className="relative inline-flex size-[42px] shrink-0 items-center justify-center">
-      <span aria-hidden className={cn(cell, "bg-brand/15")} />
-      <span aria-hidden className={cell}>
+    <span className="relative inline-flex shrink-0 items-center justify-center" style={{ width: size, height: size }}>
+      <span aria-hidden className={cn(cell, "bg-brand/15")} style={height} />
+      <span aria-hidden className={cell} style={height}>
         <span className="ms-fill absolute inset-0 bg-brand" />
       </span>
-      <Check className="relative size-4 text-primary-foreground" strokeWidth={2.5} aria-hidden />
+      <Check
+        className="relative text-primary-foreground"
+        style={{ width: size * 0.38, height: size * 0.38 }}
+        strokeWidth={2.5}
+        aria-hidden
+      />
       <span aria-hidden className="pointer-events-none absolute top-1/2 left-1/2 size-0">
         <span className="ms-bee absolute top-0 left-0">
           <Bee className="w-4" />

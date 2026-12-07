@@ -31,8 +31,24 @@ export function combCellClass(column: number) {
  *
  * With `fillDelay` (ms), the cell starts empty and fills with its colour that
  * long after the nearest `Reveal` scrolls into view (.comb-fill in globals.css).
+ *
+ * With `today`, the cell also gets the layers today's cell plays with: a honey
+ * glow (breathing while the cell's element carries `data-today-empty`, or one
+ * pulse for another session) and honey that rises in for the day's first
+ * session. The cell's element drives them with data attributes; see
+ * ActivityHeatmap and .comb-today-* in globals.css.
  */
-export function CombHex({ level, interactive, fillDelay }: { level: number; interactive?: boolean; fillDelay?: number }) {
+export function CombHex({
+  level,
+  interactive,
+  fillDelay,
+  today,
+}: {
+  level: number;
+  interactive?: boolean;
+  fillDelay?: number;
+  today?: boolean;
+}) {
   const box = "hex pointer-events-none absolute inset-y-0 left-1/2 w-[133.4%] -translate-x-1/2";
   const shown = "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-aria-pressed:opacity-100";
   const shrink = "group-hover:scale-[0.6] group-focus-visible:scale-[0.6] group-aria-pressed:scale-[0.6]";
@@ -53,9 +69,24 @@ export function CombHex({ level, interactive, fillDelay }: { level: number; inte
       )}
       <span
         aria-hidden
-        className={cn(box, "scale-[0.84]", COMB_LEVELS[level], interactive && shrink, fillDelay !== undefined && "comb-fill")}
+        className={cn(
+          box,
+          "scale-[0.84]",
+          COMB_LEVELS[level],
+          interactive && shrink,
+          fillDelay !== undefined && "comb-fill",
+          today && "comb-today-fill",
+        )}
         style={fillDelay !== undefined ? ({ "--d": `${fillDelay}ms` } as React.CSSProperties) : undefined}
       />
+      {today && (
+        <>
+          <span aria-hidden className={cn(box, "comb-today-overlay scale-[0.84]", interactive && shrink)}>
+            <span className={cn("comb-today-rise absolute inset-0", COMB_LEVELS[level])} />
+          </span>
+          <span aria-hidden className={cn(box, "comb-today-glow scale-[0.84] bg-brand", interactive && shrink)} />
+        </>
+      )}
     </>
   );
 }

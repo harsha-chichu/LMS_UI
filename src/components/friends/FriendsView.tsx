@@ -2,18 +2,21 @@
 
 import { Check, Search } from "lucide-react";
 import { useEffect, useState } from "react";
-import { RestingBee } from "@/components/brand/Bee";
+import { Bee, LostBee, QueenCrown, RestingBee } from "@/components/brand/Bee";
 import { QueenBee } from "@/components/brand/QueenBee";
 import { AppColumn, BackHeader, Section, SectionLabel } from "@/components/common/Layout";
 import { Avatar, StreakCount } from "@/components/common/UserBits";
 import { Chip, PersonRow } from "@/components/friends/parts";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 import {
+  refreshFriends,
   removeFriend,
   respondFriendRequest,
   searchUsers,
   sendFriendRequest,
   useFriendRequests,
   useFriendsOverview,
+  useProfile,
 } from "@/lib/data";
 import { personStats } from "@/lib/stats";
 import { cn } from "@/lib/utils";
@@ -156,6 +159,8 @@ function RelationAction({ person, onChange }: { person: UserSearchResult; onChan
 
 function Requests() {
   const { data } = useFriendRequests();
+  // Requests just accepted: their row shows the two of you joining up before the lists refresh.
+  const [joined, setJoined] = useState<string[]>([]);
   const incoming = data?.filter((r) => r.direction === "incoming") ?? [];
   if (incoming.length === 0) return null;
 
@@ -163,21 +168,67 @@ function Requests() {
     <Section>
       <SectionLabel>requests</SectionLabel>
       <ul className="mt-1">
-        {incoming.map((r) => (
-          <PersonRow key={r.id} name={r.name} avatarUrl={r.avatar_url} detail="wants to be friends">
-            <IncomingActions id={r.id} />
-          </PersonRow>
-        ))}
+        {incoming.map((r) =>
+          joined.includes(r.id) ? (
+            <JoinedRow key={r.id} name={r.name} avatarUrl={r.avatar_url} />
+          ) : (
+            <PersonRow key={r.id} name={r.name} avatarUrl={r.avatar_url} detail="wants to be friends">
+              <IncomingActions id={r.id} onAccepted={() => setJoined((ids) => [...ids, r.id])} />
+            </PersonRow>
+          ),
+        )}
       </ul>
     </Section>
   );
 }
 
-function IncomingActions({ id }: { id: string }) {
+/** How long a just-accepted row stays to show the bee's flight (shorter when it doesn't fly). */
+const JOIN_MS = 1900;
+const JOIN_STILL_MS = 1300;
+
+/**
+ * A request just accepted: their avatar, a bee flying across to yours, and
+ * "you're in each other's hive" (.hive-join in globals.css). The lists refresh
+ * once it has played, which takes the row away. Under reduced motion the bee
+ * waits in the middle and the row goes sooner.
+ */
+function JoinedRow({ name, avatarUrl }: { name: string; avatarUrl?: string | null }) {
+  const { data: me } = useProfile();
+  const still = useReducedMotion();
+  useEffect(() => {
+    const t = setTimeout(() => void refreshFriends().catch(() => {}), still ? JOIN_STILL_MS : JOIN_MS);
+    return () => clearTimeout(t);
+  }, [still]);
+
+  return (
+    <li role="status" className="flex items-center gap-3 border-b border-line py-3.5 last:border-b-0">
+      <span aria-hidden className="flex shrink-0 items-center">
+        <Avatar name={name || "?"} src={avatarUrl} size={36} />
+        <span className="relative h-9 w-11">
+          <span className="hive-join absolute top-0 left-0">
+            <Bee className="w-4" />
+          </span>
+        </span>
+        <Avatar name={me?.name ?? "you"} src={me?.avatarUrl} size={36} />
+      </span>
+      <span className="min-w-0 text-[14px] leading-snug text-foreground/85">
+        you and {name || "them"} are in each other&apos;s hive
+      </span>
+    </li>
+  );
+}
+
+function IncomingActions({ id, onAccepted }: { id: string; onAccepted: () => void }) {
   const [busy, setBusy] = useState(false);
   const respond = async (accept: boolean) => {
     setBusy(true);
-    await respondFriendRequest(id, accept).catch(() => setBusy(false));
+    try {
+      // An accept refreshes the lists itself, after its row has shown the two of you joining.
+      await respondFriendRequest(id, accept, { refresh: !accept });
+      if (accept) onAccepted();
+    } catch {
+      setBusy(false);
+    }
   };
   return (
     <div className="flex items-center gap-3">
@@ -225,7 +276,10 @@ function Leaderboard() {
     return (
       <Section>
         <SectionLabel>your hive</SectionLabel>
-        <p className="mt-3 text-[15px] text-foreground/70">friends aren&apos;t available right now.</p>
+        <div className="mt-4 flex items-center gap-4">
+          <LostBee />
+          <p className="text-[15px] text-foreground/70">friends aren&apos;t available right now.</p>
+        </div>
       </Section>
     );
   }
@@ -270,7 +324,12 @@ function Leaderboard() {
                 >
                   <span className={cn("text-[13px] tabular-nums", i === 0 ? "text-brand" : "text-subtle")}>{i + 1}</span>
                   <span className="flex min-w-0 items-center gap-3">
-                    <Avatar name={r.name || "?"} src={r.avatar_url} size={32} />
+                    <span className="relative shrink-0">
+                      <Avatar name={r.name || "?"} src={r.avatar_url} size={32} />
+                      {i === 0 && r.stats.thisWeek > 0 && (
+                        <QueenCrown className="absolute -top-[9px] -left-[7px] w-[17px] -rotate-[24deg]" />
+                      )}
+                    </span>
                     <span className={cn("truncate text-[16px]", r.is_me && "text-brand")}>{r.is_me ? "you" : r.name}</span>
                     {i === 0 && r.stats.thisWeek > 0 && <QueenBee />}
                   </span>

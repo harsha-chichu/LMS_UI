@@ -2,7 +2,7 @@
 
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
-import { RestingBee } from "@/components/brand/Bee";
+import { LostBee, RestingBee } from "@/components/brand/Bee";
 import { AppColumn, BackHeader, Card, CardHead, ProfileColumn, SectionLabel } from "@/components/common/Layout";
 import { PillLink } from "@/components/common/PillButton";
 import { Avatar } from "@/components/common/UserBits";
@@ -11,7 +11,7 @@ import { Bar, ProfileSkeleton, SessionRow, StreakBadge } from "@/components/prof
 import { statTiles } from "@/components/profile/ProgressTab";
 import { ScoreTrend } from "@/components/profile/ScoreTrend";
 import { SolvedCard } from "@/components/profile/SolvedCard";
-import { ReportBody } from "@/components/report/ReportView";
+import { ReportBody, ReportSkeleton } from "@/components/report/ReportView";
 import { removeFriend, useBankCounts, useCompletedSessions, useFriendProfile } from "@/lib/data";
 import { totalsByDifficulty } from "@/lib/mastery";
 import { personStats } from "@/lib/stats";
@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils";
 function NotAvailable() {
   return (
     <AppColumn className="flex min-h-dvh flex-col items-center justify-center gap-6 text-center">
+      <LostBee />
       <p className="text-[17px]">you can only see your friends&apos; progress.</p>
       <PillLink href="/friends">back to friends</PillLink>
     </AppColumn>
@@ -182,7 +183,7 @@ export function FriendReportView() {
   const { id, sessionId } = useParams<{ id: string; sessionId: string }>();
   const { data: friend, error } = useFriendProfile(id);
   if (error) return <NotAvailable />;
-  if (!friend) return null;
+  if (!friend) return <ReportSkeleton title="friend’s report" href={`/friends/${id}`} />;
 
   const session = friend.sessions.find((s) => s.id === sessionId);
   if (!session) return <NotAvailable />;

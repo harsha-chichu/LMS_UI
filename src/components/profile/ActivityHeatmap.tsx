@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { COMB_GRID, COMB_LEVELS, CombHex, combCellClass, combStyle } from "@/components/brand/Comb";
 import { Card, CardHead } from "@/components/common/Layout";
 import { domainShort } from "@/lib/constants";
+import { readToday, todayFresh, writeToday } from "@/lib/comb-seen";
 import { dayKey } from "@/lib/dates";
 import { activityFromSessions, heatmap, longestStreak } from "@/lib/stats";
 import { cn } from "@/lib/utils";
@@ -22,16 +23,75 @@ const plural = (n: number) => `${n} session${n === 1 ? "" : "s"}`;
 const dayLabel = (key: string) =>
   new Date(`${key}T00:00:00`).toLocaleDateString("en", { weekday: "short", month: "short", day: "numeric" }).toLowerCase();
 
-/** Six months of sessions per day, drawn as honeycomb. Tap a day to list its sessions; today is open to start with. */
-export function ActivityHeatmap({ sessions, reportHref }: { sessions: DaySession[]; reportHref: (id: string) => string }) {
+/**
+ * Six months of sessions per day, drawn as honeycomb. Tap a day to list its sessions; today is open to start with.
+ *
+ * With `userId` (your own heatmap, not a friend's), today's cell is alive:
+ * while it's empty a faint honey glow breathes in it, and once it has filled
+ * since this browser last showed it, it plays once: honey rises in for the
+ * day's first session, a pulse for another (.comb-today-* in globals.css).
+ * Same rules as Milestones: marked before paint and held empty, played when
+ * the card is 40% on screen, recorded at play time (comb-seen.ts), marks off
+ * when the animation ends or is cancelled. Under reduced motion it's only recorded.
+ */
+export function ActivityHeatmap({
+  sessions,
+  reportHref,
+  userId,
+}: {
+  sessions: DaySession[];
+  reportHref: (id: string) => string;
+  userId?: string;
+}) {
   const activity = useMemo(() => activityFromSessions(sessions), [sessions]);
   const { columns, months, total } = heatmap(activity);
   const longest = longestStreak(activity);
 
   const today = dayKey(new Date());
+  const todayCount = activity[today] ?? 0;
   const [picked, setPicked] = useState<string | null>(null);
   const selected = picked ?? today;
   const onDay = sessions.filter((s) => dayKey(new Date(s.completed_at)) === selected);
+  const gridRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const grid = gridRef.current;
+    if (!grid || !userId) return;
+    const record = { day: today, count: todayCount };
+    const stored = readToday(userId);
+    const fresh = todayFresh(stored, today, todayCount);
+    const cell = grid.querySelector<HTMLElement>("[data-today]");
+    if (!fresh || !cell || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (stored?.day !== today || stored.count !== todayCount) writeToday(userId, record);
+      return;
+    }
+
+    cell.dataset.fresh = fresh;
+    const unmark = () => {
+      delete cell.dataset.fresh;
+      delete cell.dataset.play;
+    };
+    let played = false;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        // The first callback always arrives, whatever the threshold: check the ratio too.
+        if (!entry.isIntersecting || entry.intersectionRatio < 0.4) return;
+        observer.disconnect();
+        played = true;
+        writeToday(userId, record);
+        cell.dataset.play = "";
+        const last = cell.querySelector(fresh === "first" ? ".comb-today-rise" : ".comb-today-glow");
+        last?.addEventListener("animationend", unmark, { once: true });
+        last?.addEventListener("animationcancel", unmark, { once: true });
+      },
+      { threshold: [0, 0.4] },
+    );
+    observer.observe(grid);
+    return () => {
+      observer.disconnect();
+      if (!played) unmark();
+    };
+  }, [userId, today, todayCount]);
 
   return (
     <Card>
@@ -46,6 +106,7 @@ export function ActivityHeatmap({ sessions, reportHref }: { sessions: DaySession
           ))}
         </div>
         <div
+          ref={gridRef}
           className={cn("mt-2", COMB_GRID)}
           style={combStyle(columns.length)}
           role="group"
@@ -57,13 +118,15 @@ export function ActivityHeatmap({ sessions, reportHref }: { sessions: DaySession
                 <button
                   key={cell.key}
                   type="button"
+                  data-today={userId && cell.key === today ? "" : undefined}
+                  data-today-empty={userId && cell.key === today && cell.count === 0 ? "" : undefined}
                   aria-pressed={cell.key === selected}
                   aria-label={`${dayLabel(cell.key)}, ${plural(cell.count)}`}
                   title={`${dayLabel(cell.key)}: ${plural(cell.count)}`}
                   onClick={() => setPicked(cell.key)}
                   className={cn("group outline-hidden", combCellClass(w))}
                 >
-                  <CombHex level={cell.level} interactive />
+                  <CombHex level={cell.level} interactive today={Boolean(userId) && cell.key === today} />
                 </button>
               ) : (
                 <span key={`empty-${w}-${d}`} className={combCellClass(w)} />

@@ -61,7 +61,7 @@ export function LiveDemo() {
         <div className={cn("transition-opacity duration-500", report && "opacity-0")}>
           <div className="flex items-center justify-between gap-4">
             <QuestionMeta>question 3 · ai/ml · medium</QuestionMeta>
-            <ProgressBars total={5} current={2} className="[&>span]:w-5" />
+            <ProgressBars total={5} current={2} className="[--step-hole:var(--surface)]" />
           </div>
           <p className="mt-3 text-[15px] leading-snug font-medium md:text-[16px]">
             a retrieval-augmented chatbot keeps citing the wrong document. how do you debug it?

@@ -256,6 +256,25 @@
 .score-bee .bee-wings {
   animation-iteration-count: 18;
 }
+/* From 70 to 79 a bee flies up to wait by the 80 mark: it hovers a few seconds, then holds still. */
+.score-near {
+  animation: score-near-arrive 0.9s cubic-bezier(0.2, 0.8, 0.3, 1) 1.2s both;
+}
+@keyframes score-near-arrive {
+  from {
+    transform: translate(-22px, 16px) rotate(-20deg) scale(0.7);
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+.score-near-hover {
+  animation: bee-bob 1.4s ease-in-out 2.1s 5;
+}
+.score-near .bee-wings {
+  animation-iteration-count: 76;
+}
 
 /* Waggle dance in a 96x56 box: straight run up the middle, loop right, run again, loop left. */
 .waggle-path {
@@ -282,7 +301,7 @@
   4%, 8%, 54%, 58% { transform: rotate(-16deg); }
 }
 
-/* A bee flies in from the page and settles into the logo's hexagon, every 12s (components/brand/BeeArrival.tsx). */
+/* A bee flies in from the page and settles into the logo's hexagon: on arrival, then up to twice when idle (components/brand/BeeArrival.tsx). */
 .bee-arrival {
   display: none;
 }
@@ -396,7 +415,252 @@
   }
 }
 
+/* Inline "working on it" (BuzzLoader): a tiny bee flying a figure-eight in a 28x14 box. */
+.buzz-path {
+  offset-path: path("M14 7 C18 1 26 1 26 7 C26 13 18 13 14 7 C10 1 2 1 2 7 C2 13 10 13 14 7");
+  offset-rotate: auto;
+  offset-anchor: center;
+  animation: buzz-travel 1.6s linear infinite;
+}
+@keyframes buzz-travel {
+  from {
+    offset-distance: 0%;
+  }
+  to {
+    offset-distance: 100%;
+  }
+}
+
+/* Errors (LostBee): wander part of an uneven loop, stop and look both ways, wander on, look again. */
+.lost-path {
+  offset-path: path("M40 40 C24 42 14 30 20 20 C26 9 46 8 54 16 C62 24 58 38 40 40");
+  offset-rotate: auto;
+  offset-anchor: center;
+  animation: lost-wander 5.2s ease-in-out infinite;
+}
+@keyframes lost-wander {
+  0% {
+    offset-distance: 0%;
+  }
+  34%,
+  52% {
+    offset-distance: 42%;
+  }
+  86%,
+  100% {
+    offset-distance: 100%;
+  }
+}
+.lost-look {
+  animation: lost-look 5.2s ease-in-out infinite;
+}
+@keyframes lost-look {
+  0%, 35%, 51%, 87%, 100% { transform: rotate(0deg); }
+  40% { transform: rotate(-32deg); }
+  46% { transform: rotate(28deg); }
+  91% { transform: rotate(-26deg); }
+  96% { transform: rotate(22deg); }
+}
+.lost-mark {
+  animation: lost-mark 5.2s ease-in-out infinite;
+}
+@keyframes lost-mark {
+  0%, 30%, 58%, 82%, 100% { opacity: 0.25; }
+  40%, 48%, 90%, 96% { opacity: 1; }
+}
+
+/* Listening screen (components/session/ListeningView.tsx): the mic answers the voice. --level (0-1),
+   [data-metered] and [data-buzz] are written from the live input level; without them the rings just pulse. */
+.voice-glow {
+  opacity: 0;
+  transform: scale(0.85);
+  transition:
+    opacity 0.12s linear,
+    transform 0.12s linear;
+}
+.voice[data-metered] .voice-glow {
+  opacity: calc(0.06 + var(--level, 0) * 0.5);
+  transform: scale(calc(0.85 + var(--level, 0) * 0.55));
+}
+.voice-rings {
+  transition: opacity 0.45s ease-out;
+}
+.voice[data-metered]:not([data-buzz]) .voice-rings {
+  opacity: 0;
+}
+/* The bee rests on the rim (slow bob, a flutter now and then) and lifts off to buzz while someone talks. */
+.voice-bee {
+  transition: transform 0.35s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+.voice[data-buzz] .voice-bee {
+  transform: translate(4px, -10px) rotate(-10deg);
+}
+.voice-hover {
+  animation: bee-bob 3.2s ease-in-out infinite;
+}
+.voice[data-buzz] .voice-hover {
+  animation: voice-hover 0.45s ease-in-out infinite;
+}
+@keyframes voice-hover {
+  25% { transform: translate(1px, -1.5px); }
+  75% { transform: translate(-1px, 1px); }
+}
+.voice:not([data-buzz]) .voice-bee .bee-wings {
+  animation: bee-wing-burst 4.8s linear infinite;
+}
+
+/* Session progress (components/session/parts.tsx): one comb cell per question. Honey rises into a cell
+   when its question is answered: a transition, so a reload or a cached route never replays it. */
+.comb-step-fill {
+  transform: scaleY(0);
+  transform-origin: 50% 100%;
+  transition: transform 0.6s cubic-bezier(0.3, 0.7, 0.3, 1) 0.1s;
+}
+[data-state="done"] > .comb-step-fill {
+  transform: scaleY(1);
+}
+
+/* Your activity heatmap's today cell (components/profile/ActivityHeatmap.tsx). Empty: a faint honey glow
+   breathes in it until you practise. Filled since you last looked ([data-fresh], played on [data-play]):
+   the day's first session's honey rises in (held empty until then); another session gives one pulse. */
+.comb-today-glow {
+  opacity: 0;
+}
+[data-today-empty] .comb-today-glow {
+  animation: today-breathe 2.8s ease-in-out infinite;
+}
+@keyframes today-breathe {
+  0%,
+  100% {
+    opacity: 0.06;
+  }
+  50% {
+    opacity: 0.32;
+  }
+}
+.comb-today-overlay {
+  display: none;
+}
+.comb-today-rise {
+  transform: scaleY(0);
+  transform-origin: 50% 100%;
+}
+[data-fresh="first"] .comb-today-fill {
+  background-color: var(--heat-0);
+}
+[data-fresh="first"] .comb-today-overlay {
+  display: block;
+}
+[data-fresh="first"][data-play] .comb-today-rise {
+  animation: honey-rise 0.9s cubic-bezier(0.3, 0.7, 0.3, 1) 0.2s both;
+}
+[data-fresh="more"][data-play] .comb-today-glow {
+  animation: today-pulse 1.1s ease-out 0.2s both;
+}
+@keyframes today-pulse {
+  0% {
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Mic check passed (components/setup/MicCheck.tsx): a bee lifts off the end of the level meter and flies away. */
+.mic-bee {
+  offset-path: path("M0 0 C8 -12 2 -26 22 -34 C40 -41 54 -32 72 -50");
+  offset-rotate: auto;
+  offset-anchor: center;
+  animation: mic-bee-away 1.6s cubic-bezier(0.4, 0, 0.6, 1) 0.15s both;
+}
+@keyframes mic-bee-away {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  12% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+
+/* Friend request accepted (components/friends/FriendsView.tsx): a bee flies from their avatar to yours. */
+.hive-join {
+  offset-path: path("M-6 18 C6 -6 38 -6 50 16");
+  offset-rotate: auto;
+  offset-anchor: center;
+  animation: hive-join 1.2s cubic-bezier(0.45, 0, 0.3, 1) 0.15s both;
+}
+@keyframes hive-join {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  88% {
+    offset-distance: 100%;
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+
+/* Loading placeholders (ProfileSkeleton, ReportSkeleton): faint comb with a slow honey sheen passing over. */
+.comb-skeleton {
+  background-color: var(--surface);
+  background-image:
+    linear-gradient(100deg, transparent 35%, color-mix(in srgb, var(--brand) 8%, transparent) 50%, transparent 65%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='34.64'%3E%3Cpath d='M0 17.32 10 0h20l10 17.32L30 34.64H10ZM40 17.32h20' fill='none' stroke='%23fff' stroke-opacity='.045' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-size:
+    250% 100%,
+    30px 17.32px;
+  background-position:
+    100% 0,
+    0 0;
+  animation: comb-sheen 1.9s ease-in-out infinite;
+}
+@keyframes comb-sheen {
+  to {
+    background-position:
+      0% 0,
+      0 0;
+  }
+}
+
 /* ---- landing page (components/landing) ---- */
+
+/* The hero's bee (HeroBee.tsx): placed by script, shown once it has found its perch. Resting: slow bob, a flutter now and then. */
+.hero-bee {
+  opacity: 0;
+  transition: opacity 0.5s ease-out;
+  will-change: transform;
+}
+.hero-bee[data-ready] {
+  opacity: 1;
+}
+.hero-bee[data-resting] .hero-bee-bob {
+  animation: bee-bob 3.2s ease-in-out infinite;
+}
+.hero-bee[data-resting] .bee-wings {
+  animation: bee-wing-burst 4.8s linear infinite;
+}
 
 /* Soft accent light behind the hero and the final call to action. */
 .landing-glow {
@@ -457,14 +721,48 @@
   .bee-wings,
   .bee-rest,
   .bee-rest .bee-wings,
+  .comb-skeleton,
+  [data-today-empty] .comb-today-glow,
   .score-fill,
   .score-bee,
+  .score-near,
+  .score-near-hover,
   .waggle-path,
   .waggle-wiggle,
   .flame,
   .flame path,
-  .flame circle {
+  .flame circle,
+  .buzz-path,
+  .lost-path,
+  .lost-look,
+  .lost-mark,
+  .voice-hover,
+  .voice[data-buzz] .voice-hover,
+  .voice:not([data-buzz]) .voice-bee .bee-wings {
     animation: none;
+  }
+  .buzz-path {
+    offset-distance: 0%;
+  }
+  .hive-join {
+    animation: none;
+    offset-distance: 50%;
+    offset-rotate: 0deg;
+  }
+  .lost-path {
+    offset-distance: 30%;
+  }
+  .lost-look {
+    transform: rotate(-24deg);
+  }
+  /* The glow still brightens with the voice: a change of light, not movement. */
+  .voice[data-metered] .voice-glow,
+  .voice[data-buzz] .voice-bee {
+    transform: none;
+  }
+  .voice-bee,
+  .comb-step-fill {
+    transition: none;
   }
   .flame {
     filter: drop-shadow(0 0 6px color-mix(in srgb, var(--brand) 60%, transparent));
@@ -473,12 +771,17 @@
     offset-distance: 0%;
   }
   .bee-arrival[data-fly],
-  [data-fresh-bee][data-play] .ms-bee {
+  [data-fresh-bee][data-play] .ms-bee,
+  .mic-bee {
     display: none;
   }
   [data-fresh] .ms-fill,
   [data-fresh][data-play] .ms-fill {
     animation: none;
     transform: none;
+  }
+  /* Still: a steady faint glow in an empty today. */
+  [data-today-empty] .comb-today-glow {
+    opacity: 0.2;
   }
 }

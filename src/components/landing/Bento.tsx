@@ -1,4 +1,5 @@
 import { COMB_GRID, CombHex, combCellClass, combStyle } from "@/components/brand/Comb";
+import { QueenCrown } from "@/components/brand/Bee";
 import { QueenBee } from "@/components/brand/QueenBee";
 import { StreakFlame } from "@/components/common/StreakFlame";
 import { Reveal } from "@/components/landing/Reveal";
@@ -115,8 +116,9 @@ export function Bento() {
                 )}
               >
                 <span className="w-4 text-subtle tabular-nums">{i + 1}</span>
-                <span className="inline-flex size-7 items-center justify-center rounded-full bg-brand text-[12px] font-medium text-primary-foreground">
+                <span className="relative inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-brand text-[12px] font-medium text-primary-foreground">
                   {name[0]}
+                  {i === 0 && <QueenCrown className="absolute -top-[9px] -left-[7px] w-[16px] -rotate-[24deg]" />}
                 </span>
                 <span className="flex min-w-0 flex-1 items-center gap-2">
                   <span className="truncate">{name}</span>

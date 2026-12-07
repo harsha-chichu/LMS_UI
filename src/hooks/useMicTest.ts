@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { pickMimeType } from "@/hooks/useRecorder";
+import { meterStream } from "@/lib/audio-level";
 
 export type MicStatus = "idle" | "requesting" | "live" | "blocked" | "no-device" | "error";
 
@@ -41,8 +42,7 @@ export function useMicTest() {
   const [recordingUrl, setRecordingUrl] = useState<string | null>(null);
 
   const streamRef = useRef<MediaStream | null>(null);
-  const ctxRef = useRef<AudioContext | null>(null);
-  const rafRef = useRef<number | null>(null);
+  const stopMeterRef = useRef<(() => void) | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const urlRef = useRef<string | null>(null);
@@ -56,12 +56,10 @@ export function useMicTest() {
   }, []);
 
   const release = useCallback(() => {
-    if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
-    rafRef.current = null;
+    stopMeterRef.current?.();
+    stopMeterRef.current = null;
     streamRef.current?.getTracks().forEach((t) => t.stop());
     streamRef.current = null;
-    ctxRef.current?.close().catch(() => {});
-    ctxRef.current = null;
     setLevel(0);
   }, []);
 
@@ -99,30 +97,12 @@ export function useMicTest() {
     streamRef.current = stream;
 
     // Live level meter.
-    const ctx = new AudioContext();
-    ctxRef.current = ctx;
-    ctx.resume().catch(() => {});
-    const analyser = ctx.createAnalyser();
-    analyser.fftSize = 1024;
-    ctx.createMediaStreamSource(stream).connect(analyser);
-    const data = new Uint8Array(analyser.fftSize);
     const startedAt = performance.now();
     let lastSoundAt = startedAt;
     let lastUpdate = 0;
-    let smoothed = 0;
     let wasSilent = false;
     let anySound = false;
-
-    const tick = (now: number) => {
-      analyser.getByteTimeDomainData(data);
-      let sum = 0;
-      for (const v of data) {
-        const x = (v - 128) / 128;
-        sum += x * x;
-      }
-      const rms = Math.sqrt(sum / data.length);
-      smoothed = Math.max(rms, smoothed * 0.85);
-
+    stopMeterRef.current = meterStream(stream, ({ rms, level, now }) => {
       if (rms > SOUND_THRESHOLD) {
         lastSoundAt = now;
         if (!anySound) {
@@ -137,12 +117,9 @@ export function useMicTest() {
       }
       if (now - lastUpdate > LEVEL_UPDATE_MS) {
         lastUpdate = now;
-        // Speech sits around 0.02–0.2 RMS; scale so normal talking fills most of the meter.
-        setLevel(Math.min(1, smoothed * 6));
+        setLevel(level);
       }
-      rafRef.current = requestAnimationFrame(tick);
-    };
-    rafRef.current = requestAnimationFrame(tick);
+    });
 
     // Record the attempt so the user can hear themselves back.
     const mimeType = pickMimeType();
