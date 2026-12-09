@@ -22,6 +22,7 @@ import { ANSWER_WEIGHT, COMMUNICATION_WEIGHT, domainShort } from "@/lib/constant
 import { useStartSession } from "@/hooks/useStartSession";
 import { clearFreshReport, isFreshReport, reportCelebration } from "@/lib/celebrate";
 import { useAttempts, useCompletedSessions, useProfile, useSessionRow } from "@/lib/data";
+import { celebrateInHive } from "@/lib/hive-moment";
 import { buzz } from "@/lib/haptics";
 import { SOLVED_SCORE } from "@/lib/mastery";
 import { readSeen } from "@/lib/milestone-seen";
@@ -37,7 +38,11 @@ export function ReportView() {
   // Just finished in this tab (SessionScreen marks it): celebrate once. The mark is used up, so reopening never does.
   const [fresh] = useState(() => isFreshReport(id));
   useEffect(() => {
-    if (fresh) clearFreshReport(id);
+    if (!fresh) return;
+    clearFreshReport(id);
+    // The session's cell in the hive fills, and seals at HONEY_SCORE or more (YourHive). Set before the report
+    // loads, so the hive never shows the cell full first.
+    celebrateInHive(id);
   }, [fresh, id]);
   if (isLoading) return <ReportSkeleton title="session report" href={backHref} />;
 

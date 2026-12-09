@@ -3,6 +3,8 @@
 import useSWR, { mutate } from "swr";
 import { applyAccent, DEFAULT_ACCENT } from "@/lib/accent";
 import { DEFAULT_PREFERENCES } from "@/lib/constants";
+import { addDays } from "@/lib/dates";
+import { type HiveSession, weekStart } from "@/lib/hive-week";
 import { type Attempt, type ByDifficulty, type TopicMastery, topicMastery } from "@/lib/mastery";
 import { clearSeen } from "@/lib/milestone-seen";
 import { getSupabase } from "@/lib/supabase/client";
@@ -34,6 +36,7 @@ import type {
 const KEYS = {
   profile: "profile",
   completed: "sessions:completed",
+  hive: "sessions:hive",
   session: (id: string) => `session:${id}`,
   saved: "saved",
   friends: "friends:overview",
@@ -81,6 +84,22 @@ async function fetchCompleted(): Promise<CompletedSession[]> {
     .limit(500);
   if (error) throw error;
   return (data ?? []) as CompletedSession[];
+}
+
+/**
+ * Sessions completed since last week began: just enough for the hive's honey
+ * (src/lib/hive-week.ts), without the reports useCompletedSessions() carries.
+ */
+async function fetchHiveSessions(): Promise<HiveSession[]> {
+  const { data, error } = await getSupabase()
+    .from("lms_sessions")
+    .select("id, total, completed_at")
+    .eq("status", "completed")
+    .gte("completed_at", addDays(weekStart(new Date()), -7).toISOString())
+    .order("completed_at", { ascending: false })
+    .limit(100);
+  if (error) throw error;
+  return (data ?? []) as HiveSession[];
 }
 
 async function fetchSession(id: string): Promise<SessionRow | null> {
@@ -133,6 +152,7 @@ const swrOptions = { revalidateOnFocus: false };
 
 export const useProfile = () => useSWR(KEYS.profile, fetchProfile, swrOptions);
 export const useCompletedSessions = () => useSWR(KEYS.completed, fetchCompleted, swrOptions);
+export const useHiveSessions = () => useSWR(KEYS.hive, fetchHiveSessions, swrOptions);
 export const useSessionRow = (id: string) => useSWR(KEYS.session(id), () => fetchSession(id), swrOptions);
 export const useSavedQuestions = () => useSWR(KEYS.saved, fetchSaved, swrOptions);
 export const useAttempts = () => useSWR(KEYS.attempts, fetchAttempts, swrOptions);
@@ -427,7 +447,12 @@ export async function sendSkip(sessionId: string, index: number, target: "main" 
 
 export async function completeSession(sessionId: string) {
   await api(`/api/sessions/${sessionId}/complete`, { method: "POST" });
-  await Promise.all([mutate(KEYS.completed), mutate(KEYS.session(sessionId)), mutate(KEYS.attempts)]);
+  await Promise.all([
+    mutate(KEYS.completed),
+    mutate(KEYS.hive),
+    mutate(KEYS.session(sessionId)),
+    mutate(KEYS.attempts),
+  ]);
 }
 
 export async function abandonSession(sessionId: string) {

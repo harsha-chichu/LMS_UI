@@ -79,6 +79,12 @@ export const ADAPTIVE = {
 export const ANSWER_WEIGHT = 0.7;
 export const COMMUNICATION_WEIGHT = 0.3;
 
+/**
+ * "Pure honey": the score that earns a bee on the report's ring and a wax cap
+ * on the session's cell in the hive (the "pure honey" milestone's bar).
+ */
+export const HONEY_SCORE = 80;
+
 export function domainShort(domain: Domain) {
   return DOMAINS.find((d) => d.value === domain)?.short ?? domain;
 }

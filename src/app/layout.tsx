@@ -14,11 +14,17 @@ const TITLE = `${BRAND_NAME} — ${TAGLINE}`;
 const DESCRIPTION =
   "interview practice that talks back. answer out loud, get the follow-up a real interviewer would ask, and a score out of 100. bee prepared.";
 
+/** Where the site lives, for absolute links to the preview card. Unset, Next uses Vercel's production or preview URL. */
+const APP_URL = process.env.NEXT_PUBLIC_APP_URL;
+
 export const metadata: Metadata = {
+  metadataBase: APP_URL && URL.canParse(APP_URL) ? new URL(APP_URL) : undefined,
   title: { default: TITLE, template: `%s · ${BRAND_NAME}` },
   description: DESCRIPTION,
   applicationName: BRAND_NAME,
+  // The image itself is app/opengraph-image.tsx.
   openGraph: { type: "website", siteName: BRAND_NAME, title: TITLE, description: DESCRIPTION },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
 };
 
 export const viewport: Viewport = {

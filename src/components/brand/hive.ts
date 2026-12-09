@@ -125,10 +125,13 @@ export function cubicLength(p0: Point, p1: Point, p2: Point, p3: Point, steps = 
 }
 
 /**
- * A bee's visit, as offsets from the point where it hovers over a cell: it
- * flies in from `from` (curving by `in1`, `in2`) and leaves for `to` (by
- * `out1`, `out2`). Keep `in2` and `out1` level with the hover point, so the
- * bee arrives and waits facing right.
+ * A bee's visit to a cell. It always comes from `from` and leaves for `to`,
+ * fixed points off the screen, so it never pops up mid-page whichever cell it
+ * visits. Only the curves bend to the cell: `in1` is the heading it sets off
+ * on (an offset from `from`), `in2` and `out1` are offsets from the point where
+ * it hovers, and `out2` is how it heads into `to` (an offset from `to`). Keep
+ * `in2` and `out1` level with the hover point, so the bee arrives and waits
+ * facing right.
  */
 export type Flight = { from: Point; in1: Point; in2: Point; out1: Point; out2: Point; to: Point };
 
@@ -137,8 +140,12 @@ export type Flight = { from: Point; in1: Point; in2: Point; out1: Point; out2: P
  * hover point is (percent of its length), which is where the bee waits.
  */
 export function beeFlight(hover: Point, flight: Flight) {
-  const at = ([dx, dy]: Point): Point => [hover[0] + dx, hover[1] + dy];
-  const [from, in1, in2, out1, out2, to] = [flight.from, flight.in1, flight.in2, flight.out1, flight.out2, flight.to].map(at);
+  const plus = (base: Point, [dx, dy]: Point): Point => [base[0] + dx, base[1] + dy];
+  const { from, to } = flight;
+  const in1 = plus(from, flight.in1);
+  const in2 = plus(hover, flight.in2);
+  const out1 = plus(hover, flight.out1);
+  const out2 = plus(to, flight.out2);
   const inbound = cubicLength(from, in1, in2, hover);
   const outbound = cubicLength(hover, out1, out2, to);
   const p = (pt: Point) => `${fmt(pt[0])} ${fmt(pt[1])}`;

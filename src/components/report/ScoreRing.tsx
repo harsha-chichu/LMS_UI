@@ -1,7 +1,7 @@
 import { Bee } from "@/components/brand/Bee";
+import { HONEY_SCORE } from "@/lib/constants";
 
-/** The score that earns a bee on the ring (the "pure honey" milestone's bar). */
-export const HONEY_SCORE = 80;
+export { HONEY_SCORE };
 /** From here a bee comes to wait by the HONEY_SCORE mark: nearly there. */
 const NEAR_SCORE = 70;
 
