@@ -644,6 +644,154 @@
   }
 }
 
+/* ---- hive backdrop (components/brand/HiveBackdrop.tsx) ---- */
+/* A carbon lattice that is also comb, faint in two corners. Its honey follows the accent; the bee stays honey. */
+
+.hive-backdrop {
+  contain: strict;
+}
+.hive-cluster {
+  position: absolute;
+}
+/* Each corner fades out towards the page. The corners take turns: a bee every 16s, never two at once. */
+.hive-a {
+  top: 0;
+  right: 0;
+  mask-image: radial-gradient(circle at 100% 0, #000 30%, transparent 78%);
+  --hive-delay: 6s;
+}
+.hive-b {
+  bottom: 0;
+  left: 0;
+  mask-image: radial-gradient(circle at 0 100%, #000 30%, transparent 78%);
+  --hive-delay: 22s;
+}
+.hive-bond {
+  stroke: #fff;
+  stroke-opacity: 0.07;
+}
+.hive-stub {
+  stroke: #fff;
+  stroke-opacity: 0.045;
+  stroke-linecap: round;
+}
+.hive-double {
+  stroke: #fff;
+  stroke-opacity: 0.055;
+  stroke-linecap: round;
+}
+.hive-atom {
+  fill: #fff;
+  fill-opacity: 0.12;
+}
+.hive-honey-fill {
+  fill: var(--brand);
+  fill-opacity: 0.16;
+}
+.hive-meniscus {
+  stroke: var(--brand);
+  stroke-opacity: 0.4;
+}
+.hive-cap {
+  fill: none;
+  stroke: var(--brand);
+  stroke-opacity: 0.3;
+}
+/* Phones: only the top corner, smaller, with bonds thick enough to survive the scale. */
+@media (max-width: 639px) {
+  .hive-a {
+    scale: 0.62;
+    transform-origin: 100% 0;
+  }
+  .hive-b {
+    display: none;
+  }
+  .hive-bond,
+  .hive-stub,
+  .hive-double {
+    stroke-width: 1.5;
+  }
+}
+
+/* One 32s cycle per corner: the bee flies in (0-7.5%), hovers over its cell while the honey rises (to 18.75%),
+   flies off (to 26.25%), and is gone the rest of the time while the honey settles back, too slowly to notice.
+   --arrive (set by the component from the path's lengths) is where along its path the cell is. */
+.hive-bee {
+  offset-rotate: auto;
+  offset-anchor: center;
+  animation:
+    hive-fly 32s var(--hive-delay) infinite both,
+    hive-show 32s linear var(--hive-delay) infinite both;
+}
+@keyframes hive-fly {
+  0% {
+    offset-distance: 0%;
+    animation-timing-function: cubic-bezier(0.3, 0.55, 0.35, 1);
+  }
+  7.5%,
+  18.75% {
+    offset-distance: var(--arrive);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.7, 0.5);
+  }
+  26.25%,
+  100% {
+    offset-distance: 100%;
+  }
+}
+@keyframes hive-show {
+  0% {
+    opacity: 0;
+  }
+  2%,
+  24.5% {
+    opacity: 1;
+  }
+  26.25%,
+  100% {
+    opacity: 0;
+  }
+}
+.hive-bee-hover {
+  animation: hive-bob 32s ease-in-out var(--hive-delay) infinite both;
+}
+@keyframes hive-bob {
+  0%, 8%, 18.5%, 100% { transform: translateY(0); }
+  10.5%, 15.5% { transform: translateY(-1.5px); }
+  13% { transform: translateY(0.5px); }
+}
+.hive-honey {
+  animation: hive-honey 32s ease-in-out var(--hive-delay) infinite both;
+}
+@keyframes hive-honey {
+  0%,
+  9% {
+    transform: translateY(0);
+  }
+  17%,
+  26% {
+    transform: translateY(var(--rise));
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+.hive-glint {
+  animation: hive-glint 32s ease-in-out var(--hive-delay) infinite both;
+}
+@keyframes hive-glint {
+  0%,
+  9% {
+    stroke-opacity: 0.4;
+  }
+  14% {
+    stroke-opacity: 0.8;
+  }
+  26%,
+  100% {
+    stroke-opacity: 0.4;
+  }
+}
+
 /* ---- landing page (components/landing) ---- */
 
 /* The hero's bee (HeroBee.tsx): placed by script, shown once it has found its perch. Resting: slow bob, a flutter now and then. */
@@ -670,12 +818,6 @@
 }
 .landing-glow-center {
   background: radial-gradient(50% 70% at 50% 100%, color-mix(in srgb, var(--brand) 18%, transparent), transparent 70%);
-}
-/* Faint honeycomb that fades out away from the top. */
-.landing-comb {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='34.64'%3E%3Cpath d='M0 17.32 10 0h20l10 17.32L30 34.64H10ZM40 17.32h20' fill='none' stroke='%23fff' stroke-opacity='.06'/%3E%3C/svg%3E");
-  background-size: 60px 34.64px;
-  mask-image: radial-gradient(ellipse 75% 65% at 50% 0%, black, transparent 78%);
 }
 .text-brand-gradient {
   background: linear-gradient(100deg, var(--brand), var(--brand-grad));
@@ -783,5 +925,15 @@
   /* Still: a steady faint glow in an empty today. */
   [data-today-empty] .comb-today-glow {
     opacity: 0.2;
+  }
+  /* The hive's bees wait on their cells; the honey stays put. */
+  .hive-bee,
+  .hive-bee-hover,
+  .hive-honey,
+  .hive-glint {
+    animation: none;
+  }
+  .hive-bee {
+    offset-distance: var(--arrive);
   }
 }
