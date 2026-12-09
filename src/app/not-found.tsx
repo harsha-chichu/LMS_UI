@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { RestingBee } from "@/components/brand/Bee";
+import { HiveBackdrop } from "@/components/brand/HiveBackdrop";
 import { Logo } from "@/components/brand/Logo";
 import { PillLink } from "@/components/common/PillButton";
 
@@ -8,6 +9,7 @@ export const metadata: Metadata = { title: "not found" };
 export default function NotFound() {
   return (
     <div className="mx-auto flex w-full max-w-[520px] flex-1 flex-col px-5 md:px-0">
+      <HiveBackdrop />
       <header className="flex h-20 items-center md:h-24">
         <Logo />
       </header>

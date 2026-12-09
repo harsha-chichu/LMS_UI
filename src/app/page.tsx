@@ -1,3 +1,4 @@
+import { HiveBackdrop } from "@/components/brand/HiveBackdrop";
 import { Bento } from "@/components/landing/Bento";
 import {
   BeeWay,
@@ -19,8 +20,8 @@ export default function LandingPage() {
       <noscript>
         <style>{".reveal{opacity:1!important;transform:none!important}"}</style>
       </noscript>
+      <HiveBackdrop />
       <div className="landing-glow pointer-events-none absolute inset-x-0 top-0 h-[720px]" aria-hidden />
-      <div className="landing-comb pointer-events-none absolute inset-x-0 top-0 h-[720px]" aria-hidden />
 
       <div className="relative mx-auto w-full max-w-[1040px] px-5 md:px-8 lg:px-0">
         <LandingNav />
