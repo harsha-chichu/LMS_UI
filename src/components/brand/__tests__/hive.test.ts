@@ -121,16 +121,23 @@ describe("cubicLength", () => {
 });
 
 describe("beeFlight", () => {
+  const flight = {
+    from: [60, 10],
+    in1: [0, 40],
+    in2: [-20, 0],
+    out1: [20, 0],
+    out2: [0, 40],
+    to: [140, 10],
+  } as const;
+
   it("waits halfway along a symmetric visit", () => {
-    const { path, arrive } = beeFlight([100, 50], {
-      from: [-40, -40],
-      in1: [-40, 0],
-      in2: [-20, 0],
-      out1: [20, 0],
-      out2: [40, 0],
-      to: [40, -40],
-    });
+    const { path, arrive } = beeFlight([100, 50], flight);
     expect(arrive).toBeCloseTo(50, 6);
     expect(path).toBe("M60 10C60 50 80 50 100 50C120 50 140 50 140 10");
+  });
+
+  it("starts and ends at the same points whichever cell it visits", () => {
+    const { path } = beeFlight([120, 90], flight);
+    expect(path.startsWith("M60 10C60 50 100 90 120 90C140 90 140 50 140 10")).toBe(true);
   });
 });

@@ -792,6 +792,82 @@
   }
 }
 
+/* Signed-in pages (YourHive): honey arrives with the week's sessions, so it fades in. */
+.hive-honey-in {
+  animation: hive-honey-in 0.6s ease-out both;
+}
+@keyframes hive-honey-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* A session just finished ([data-moment], from a report opened fresh). About 2.2s in, once the score ring has poured
+   and its bee landed, this corner's bee flies straight to the session's cell (arriving at 4.6s), hovers while the honey
+   rises from empty (4.8-6.6s), seals it with wax at HONEY_SCORE or more (6.7-7.6s) and leaves (gone by 10.6s).
+   Then the usual visits carry on. The other corner's bee keeps out of the way meanwhile. */
+.hive-bee-moment {
+  animation:
+    hive-fly-once 8.4s 2.2s both,
+    hive-show-once 8.4s linear 2.2s both;
+}
+.hive-bee-moment .hive-bee-hover {
+  animation: bee-bob 1.2s ease-in-out 4.6s 3;
+}
+@keyframes hive-fly-once {
+  0% {
+    offset-distance: 0%;
+    animation-timing-function: cubic-bezier(0.3, 0.55, 0.35, 1);
+  }
+  28.5%,
+  71.5% {
+    offset-distance: var(--arrive);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.7, 0.5);
+  }
+  100% {
+    offset-distance: 100%;
+  }
+}
+@keyframes hive-show-once {
+  0% {
+    opacity: 0;
+  }
+  5%,
+  94% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.hive-moment-rise {
+  animation: hive-moment-rise 1.8s cubic-bezier(0.3, 0.7, 0.3, 1) 4.8s both;
+}
+@keyframes hive-moment-rise {
+  from {
+    transform: translateY(var(--depth));
+  }
+}
+/* The cap is drawn with pathLength 1, so a dash of 1 is the whole outline. */
+.hive-moment-seal {
+  stroke-dasharray: 1;
+  animation: hive-seal 0.9s ease-in-out 6.7s both;
+}
+@keyframes hive-seal {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.hive-bee-layer {
+  transition: opacity 0.4s ease-out;
+}
+.hive-backdrop[data-moment] .hive-b .hive-bee-layer {
+  opacity: 0;
+}
+
 /* ---- landing page (components/landing) ---- */
 
 /* The hero's bee (HeroBee.tsx): placed by script, shown once it has found its perch. Resting: slow bob, a flutter now and then. */
@@ -926,11 +1002,16 @@
   [data-today-empty] .comb-today-glow {
     opacity: 0.2;
   }
-  /* The hive's bees wait on their cells; the honey stays put. */
+  /* The hive's bees wait on their cells; the honey stays put. (YourHive never plays a moment under reduced motion.) */
   .hive-bee,
   .hive-bee-hover,
   .hive-honey,
-  .hive-glint {
+  .hive-glint,
+  .hive-honey-in,
+  .hive-bee-moment,
+  .hive-bee-moment .hive-bee-hover,
+  .hive-moment-rise,
+  .hive-moment-seal {
     animation: none;
   }
   .hive-bee {
