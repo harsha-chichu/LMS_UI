@@ -58,6 +58,7 @@ export function reportCelebration({
   return { personalBest, milestones: reached.filter((m) => fresh.has(m.key)) };
 }
 
+// Named before the rename to BeePrep; kept so stored state still applies.
 const FRESH_KEY = "beprep-fresh-report";
 
 /** Marks a session's report as just finished, so it celebrates once when it opens. This tab only (sessionStorage). Never throws. */

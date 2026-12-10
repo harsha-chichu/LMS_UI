@@ -1,6 +1,6 @@
-# BePrep — bee prepared.
+# BeePrep — bee prepared.
 
-BePrep is interview practice that talks back. Pick a domain, answer out loud (or type), get follow-ups when an answer is thin, and finish with a report scored out of 100 (70% answer content, 30% communication). Each question shows what worked, what to improve, your answer and a suggested answer.
+BeePrep is interview practice that talks back. Pick a domain, answer out loud (or type), get follow-ups when an answer is thin, and finish with a report scored out of 100 (70% answer content, 30% communication). Each question shows what worked, what to improve, your answer and a suggested answer.
 
 **Built with:** Next.js 16 (App Router), Supabase (auth + Postgres), Tailwind CSS v4 and shadcn/ui (Base UI).
 
@@ -11,7 +11,7 @@ BePrep is interview practice that talks back. Pick a domain, answer out loud (or
 
 ## Brand
 
-**BePrep**, tagline **bee prepared.** Bees get the hive full through small, steady work, and that's the idea here: short daily practice beats cramming. The bee shows up where it fits the product:
+**BeePrep**, tagline **bee prepared.** Bees get the hive full through small, steady work, and that's the idea here: short daily practice beats cramming. The bee shows up where it fits the product:
 - **practice flights:** young bees fly practice loops round the hive before they forage; a session is your practice flight.
 - **one cell at a time:** honeycomb visuals (logo, activity heatmap, landing background) and the streak.
 - **nectar into honey:** feedback and suggested answers turn raw answers into strong ones.

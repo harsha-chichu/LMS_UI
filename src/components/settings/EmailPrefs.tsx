@@ -35,7 +35,7 @@ export function EmailPrefs({ userId }: { userId: string }) {
       <div className="mt-2 flex items-center justify-between gap-4 py-2">
         <div>
           <div className="text-[16px]">product emails</div>
-          <div className="text-[13px] text-subtle">occasional news and tips from BePrep</div>
+          <div className="text-[13px] text-subtle">occasional news and tips from BeePrep</div>
         </div>
         <button
           type="button"

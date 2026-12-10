@@ -148,8 +148,8 @@ export function FeedbackForm({
       </label>
 
       <fieldset className="mt-5">
-        <legend className="text-[13px] text-subtle">how useful was BePrep?</legend>
-        <div className="mt-2 grid grid-cols-5 gap-2" role="radiogroup" aria-label="How useful was BePrep?">
+        <legend className="text-[13px] text-subtle">how useful was BeePrep?</legend>
+        <div className="mt-2 grid grid-cols-5 gap-2" role="radiogroup" aria-label="How useful was BeePrep?">
           {RATING_LABELS.map((label, index) => {
             const value = index + 1;
             return (

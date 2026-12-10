@@ -11,7 +11,7 @@ export function HexMark({ className }: { className?: string }) {
   );
 }
 
-/** "BePrep" followed by the hexagon. */
+/** "BeePrep" followed by the hexagon. */
 export function Wordmark({ className }: { className?: string }) {
   return (
     <span className={cn("inline-flex items-baseline", className)}>
