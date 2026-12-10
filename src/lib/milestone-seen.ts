@@ -11,6 +11,7 @@
 
 import { TODAY_PREFIX } from "@/lib/comb-seen";
 
+// Named before the rename to BeePrep; kept so milestones people already saw stay seen.
 const PREFIX = "beprep-milestones:";
 const storageKey = (userId: string) => `${PREFIX}${userId}`;
 

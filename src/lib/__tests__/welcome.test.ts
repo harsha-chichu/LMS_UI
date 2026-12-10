@@ -40,7 +40,7 @@ describe("personalize / welcomeTitle", () => {
     expect(personalize("Hi {name}!", null)).toBe("Hi there!");
   });
   it("defaults an empty title", () => {
-    expect(welcomeTitle({ ...on, title: "  " })).toBe("Welcome to BePrep!");
+    expect(welcomeTitle({ ...on, title: "  " })).toBe("Welcome to BeePrep!");
   });
 });
 

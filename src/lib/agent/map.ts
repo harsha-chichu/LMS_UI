@@ -4,7 +4,7 @@ import { alignFollowUpAnswers } from "@/lib/sessions/followUps";
 import { cleanCriteria, tagWeaknesses } from "@/lib/weaknesses";
 import type { Difficulty, Domain, Evaluation, FollowUp, QuestionResult, SpeechMetrics } from "@/types";
 
-/** The agent has a rubric for each BePrep domain, under the same key (see its src/rubrics.py). */
+/** The agent has a rubric for each BeePrep domain, under the same key (see its src/rubrics.py). */
 const AGENT_DOMAIN: Record<Domain, string> = {
   "ai-ml": "ai-ml",
   "data-science": "data-science",

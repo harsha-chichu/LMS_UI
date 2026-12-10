@@ -5,6 +5,7 @@
  * cleared with it on sign-out.
  */
 
+// Named before the rename to BeePrep; kept so stored state still applies.
 export const TODAY_PREFIX = "beprep-today:";
 const storageKey = (userId: string) => `${TODAY_PREFIX}${userId}`;
 

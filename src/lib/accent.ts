@@ -16,7 +16,7 @@ export const ACCENT_PRESETS: { value: string; name: string }[] = [
   { value: "#f87171", name: "red" },
 ];
 
-// Named before the rename to BePrep; kept so colours people already saved still apply.
+// Named before the rename to BeePrep; kept so colours people already saved still apply.
 const STORAGE_KEY = "lms-accent";
 const HEX = /^#[0-9a-f]{6}$/i;
 
