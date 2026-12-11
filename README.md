@@ -71,9 +71,9 @@ Set them in `.env.local` locally and in Vercel → Settings → Environment Vari
    - Existing tables are untouched.
 2. **Service key:** copy the service_role key into `SUPABASE_SERVICE_ROLE_KEY`.
 3. **Authentication → URL configuration:**
-   - site URL: `http://localhost:3000`
-   - redirect URL: `http://localhost:3000/auth/callback`
-4. **Authentication → Providers → Google:** enable it, then paste the client id and secret from Google Cloud. The authorised redirect URI is `https://<project>.supabase.co/auth/v1/callback`.
+   - site URL: `https://beeprep.dev` (`http://localhost:3000` for a local-only project)
+   - redirect URLs: `https://beeprep.dev/**` and `http://localhost:3000/**`
+4. **Authentication → Providers → Google:** enable it, then paste the client id and secret from Google Cloud. The authorised redirect URI is `https://<project>.supabase.co/auth/v1/callback`. On the Google consent screen (Google Auth Platform → Branding), set the home page to `https://beeprep.dev`, the privacy policy to `https://beeprep.dev/privacy`, the terms to `https://beeprep.dev/terms`, and add `beeprep.dev` under authorised domains. Then publish the app (Audience → Publish app); while it's in Testing, only listed test users can sign in.
 5. **For `/admin`:** follow "Admin dashboard → Setup" below (2FA and the health-check schedule).
 
 ## How it works

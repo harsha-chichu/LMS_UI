@@ -20,7 +20,7 @@
 --     'lms-admin-tick',
 --     '*/10 * * * *',
 --     $$ select net.http_post(
---          url := 'https://YOUR-APP.vercel.app/api/cron/tick',
+--          url := 'https://beeprep.dev/api/cron/tick',
 --          headers := jsonb_build_object('authorization', 'Bearer YOUR_CRON_SECRET')
 --        ) $$
 --   );

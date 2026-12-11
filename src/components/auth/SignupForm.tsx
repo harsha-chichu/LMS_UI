@@ -58,7 +58,17 @@ export function SignupForm() {
               log in
             </Link>
           </p>
-          <p className="mt-4 text-[13px] text-subtle">by signing up you agree to the terms and privacy policy.</p>
+          <p className="mt-4 text-[13px] text-subtle">
+            by signing up you agree to the{" "}
+            <Link href="/terms" className="underline underline-offset-2 hover:text-foreground">
+              terms
+            </Link>{" "}
+            and{" "}
+            <Link href="/privacy" className="underline underline-offset-2 hover:text-foreground">
+              privacy policy
+            </Link>
+            .
+          </p>
         </>
       }
     >
