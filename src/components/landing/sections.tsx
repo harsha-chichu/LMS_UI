@@ -389,7 +389,11 @@ export function Footer() {
   return (
     <footer className="flex items-center justify-between border-t border-line py-8 md:py-10">
       <Logo className="text-[17px]" />
-      <span className="text-[13px] text-subtle">{TAGLINE}</span>
+      <div className="flex items-center gap-5 text-[13px] text-subtle">
+        <Link href="/privacy" className="hover:text-foreground">privacy</Link>
+        <Link href="/terms" className="hover:text-foreground">terms</Link>
+        <span className="hidden sm:inline">{TAGLINE}</span>
+      </div>
     </footer>
   );
 }
