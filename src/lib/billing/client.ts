@@ -119,6 +119,9 @@ export async function buyPass(planId: PlanId): Promise<{ passEndsAt: string | nu
   const Razorpay = window.Razorpay;
 
   const result = await new Promise<{ passEndsAt: string | null }>((resolve, reject) => {
+    // A failed attempt stays in Checkout, which shows the reason and lets them try
+    // again; remember it in case they give up and close the window.
+    let failure: string | null = null;
     const checkout = new Razorpay({
       key: order.keyId,
       order_id: order.orderId,
@@ -131,9 +134,21 @@ export async function buyPass(planId: PlanId): Promise<{ passEndsAt: string | nu
       handler: (response: CheckoutResponse) => {
         call<{ passEndsAt: string | null }>("/api/billing/verify", post(response)).then(resolve, reject);
       },
-      modal: { ondismiss: () => reject(new CheckoutClosed()), confirm_close: true },
+      modal: {
+        // Closed without paying: quietly, unless an attempt failed first, then say why.
+        ondismiss: () =>
+          reject(
+            failure
+              ? new Error(`the payment didn't go through: ${failure.replace(/\.$/, "").toLowerCase()}. you weren't charged.`)
+              : new CheckoutClosed(),
+          ),
+        confirm_close: true,
+      },
     });
-    // A failed attempt stays in Checkout, which shows the reason and lets them try again.
+    checkout.on("payment.failed", (r) => {
+      const description = (r as { error?: { description?: string } } | null)?.error?.description;
+      failure = description?.trim() || "the bank or card declined it";
+    });
     checkout.open();
   });
   await refreshBilling();

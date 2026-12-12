@@ -18,14 +18,35 @@ export function razorpayKeys() {
 
 export type RazorpayOrder = { id: string; amount: number; currency: string; status: string };
 
-/** Creates an order for `amountPaise`. Throws with Razorpay's message on failure. */
+/** Razorpay's smallest order: ₹1. */
+export const MIN_AMOUNT_PAISE = 100;
+
+/**
+ * Creating an order failed. `status` is Razorpay's HTTP status (401: the keys
+ * were rejected), 0 when Razorpay couldn't be reached, or null when the keys
+ * aren't set at all.
+ */
+export class RazorpayError extends Error {
+  constructor(
+    message: string,
+    public status: number | null,
+  ) {
+    super(message);
+    this.name = "RazorpayError";
+  }
+}
+
+/** Creates an order for `amountPaise`. Throws RazorpayError on failure. */
 export async function createOrder(args: {
   amountPaise: number;
   receipt: string;
   notes: Record<string, string>;
 }): Promise<RazorpayOrder & { keyId: string }> {
+  if (!Number.isInteger(args.amountPaise) || args.amountPaise < MIN_AMOUNT_PAISE) {
+    throw new Error(`order amount must be a whole number of paise, at least ${MIN_AMOUNT_PAISE} (got ${args.amountPaise})`);
+  }
   const keys = razorpayKeys();
-  if (!keys) throw new Error("payments aren't set up yet (RAZORPAY_KEY_ID / RAZORPAY_KEY_SECRET)");
+  if (!keys) throw new RazorpayError("RAZORPAY_KEY_ID / RAZORPAY_KEY_SECRET aren't set", null);
   const res = await fetch(`${API}/orders`, {
     method: "POST",
     headers: {
@@ -34,10 +55,13 @@ export async function createOrder(args: {
     },
     body: JSON.stringify({ amount: args.amountPaise, currency: "INR", receipt: args.receipt, notes: args.notes }),
     signal: AbortSignal.timeout(15_000),
+  }).catch((err: unknown) => {
+    throw new RazorpayError(`couldn't reach razorpay: ${err instanceof Error ? err.message : String(err)}`, 0);
   });
   const body = (await res.json().catch(() => ({}))) as Partial<RazorpayOrder> & { error?: { description?: string } };
+  if (res.status === 401) throw new RazorpayError("razorpay rejected the API keys (401)", 401);
   if (!res.ok || !body.id) {
-    throw new Error(`razorpay order failed (${res.status}): ${body.error?.description ?? "no details"}`);
+    throw new RazorpayError(`razorpay order failed (${res.status}): ${body.error?.description ?? "no details"}`, res.status);
   }
   return { id: body.id, amount: body.amount ?? args.amountPaise, currency: body.currency ?? "INR", status: body.status ?? "created", keyId: keys.keyId };
 }

@@ -144,11 +144,13 @@ CI (`.github/workflows/ci.yml`) runs all of these on every pull request, plus `n
 3. On success, `POST /api/billing/verify` checks the signature (HMAC of `order_id|payment_id`) and calls `lms_activate_pass`.
 4. `POST /api/billing/webhook` does the same for `payment.captured` / `order.paid` (and records `payment.failed`), so a closed tab still gets its pass. Activation is idempotent: whichever arrives first adds the pass.
 
+Errors: a forged or mismatched signature, or missing fields, get 400 and nothing is marked paid. If Razorpay rejects the keys (its 401), the buyer sees "payments aren't set up correctly" (500) and `/admin/errors` logs it; with no keys set, "payments aren't open yet" (503). In the browser, closing Checkout is silent, but closing it after a failed attempt (`payment.failed`) shows the bank's reason under the plans.
+
 **Razorpay setup:**
-1. Dashboard → Account & Settings → API keys: put the key id and secret in `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` (test mode first).
+1. Dashboard → Account & Settings → API keys: put the key id and secret in `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` (test mode first): in `.env.local` locally (gitignored) and in Vercel. The browser gets the key id from the order response; the secret never leaves the server.
 2. Dashboard → Webhooks → add `https://beeprep.dev/api/billing/webhook` with events `payment.captured`, `order.paid` and `payment.failed`, and a secret; put it in `RAZORPAY_WEBHOOK_SECRET`.
 3. Payment capture: automatic (Account & Settings → Payment capture).
-4. Test with Razorpay's test cards or UPI `success@razorpay`, then switch to live keys and a live webhook.
+4. Test with card `4111 1111 1111 1111` (any future expiry and CVV) or UPI `success@razorpay`; UPI `failure@razorpay` tries a failed payment. Then switch to live keys and a live webhook.
 5. Going live, Razorpay reviews the site: it needs the terms, privacy policy, a contact address and a refund and cancellation policy on `beeprep.dev`. `/plans` lists the prices.
 
 ## Admin dashboard (`/admin`)

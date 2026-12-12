@@ -1,5 +1,5 @@
 import { createHmac } from "node:crypto";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // ---- shared mocks ----
 const user = { id: "11111111-1111-1111-1111-111111111111", email: "sam@example.com", is_anonymous: false };
@@ -64,6 +64,7 @@ vi.mock("@/lib/questions/pick", () => ({
 const { POST: startSession } = await import("@/app/api/sessions/route");
 const { POST: webhook } = await import("@/app/api/billing/webhook/route");
 const { POST: verify } = await import("@/app/api/billing/verify/route");
+const { POST: createOrderRoute } = await import("@/app/api/billing/orders/route");
 
 const config = { domain: "frontend", difficulty: "easy", count: 3, mode: "text" };
 const post = (url: string, body: unknown, headers: Record<string, string> = {}) =>
@@ -205,6 +206,54 @@ describe("POST /api/billing/verify", () => {
   it("is for accounts only", async () => {
     auth.current = { ...user, is_anonymous: true };
     const res = await verify(post("http://x/api/billing/verify", body(good)));
+    expect(res.status).toBe(401);
+  });
+});
+
+describe("POST /api/billing/orders", () => {
+  const fetchMock = vi.fn();
+  beforeEach(() => {
+    process.env.RAZORPAY_KEY_ID = "rzp_test_1";
+    process.env.RAZORPAY_KEY_SECRET = "key_secret_test";
+    vi.stubGlobal("fetch", fetchMock);
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    fetchMock.mockReset();
+  });
+
+  it("creates the order at the server's price and records it", async () => {
+    fetchMock.mockResolvedValue(Response.json({ id: "order_9", amount: 29900, currency: "INR", status: "created" }));
+    const res = await createOrderRoute(post("http://x/api/billing/orders", { planId: "month" }));
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ orderId: "order_9", amount: 29900, currency: "INR", keyId: "rzp_test_1" });
+    expect(JSON.parse(String((fetchMock.mock.calls[0][1] as RequestInit).body)).amount).toBe(29900);
+    expect(db.inserted[0]).toMatchObject({ user_id: user.id, plan_id: "month", days: 30, amount_paise: 29900, razorpay_order_id: "order_9" });
+  });
+
+  it("refuses an unknown plan, or a price from the browser", async () => {
+    const res = await createOrderRoute(post("http://x/api/billing/orders", { planId: "lifetime", amount: 100 }));
+    expect(res.status).toBe(400);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("answers 500 with a setup message when Razorpay rejects the keys", async () => {
+    fetchMock.mockResolvedValue(Response.json({ error: { description: "Authentication failed" } }, { status: 401 }));
+    const res = await createOrderRoute(post("http://x/api/billing/orders", { planId: "week" }));
+    expect(res.status).toBe(500);
+    expect((await res.json()).error).toMatch(/aren't set up correctly/);
+    expect(db.inserted).toHaveLength(0);
+  });
+
+  it("answers 503 when the keys aren't set", async () => {
+    delete process.env.RAZORPAY_KEY_SECRET;
+    const res = await createOrderRoute(post("http://x/api/billing/orders", { planId: "week" }));
+    expect(res.status).toBe(503);
+  });
+
+  it("is for accounts only", async () => {
+    auth.current = { ...user, is_anonymous: true };
+    const res = await createOrderRoute(post("http://x/api/billing/orders", { planId: "week" }));
     expect(res.status).toBe(401);
   });
 });

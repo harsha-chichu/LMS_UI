@@ -1,8 +1,9 @@
 import { z } from "zod";
+import { logServerError } from "@/lib/admin/errors";
 import { requireMember } from "@/lib/auth";
 import { billingSettings } from "@/lib/billing/access";
 import { PLAN_IDS } from "@/lib/billing/plans";
-import { createOrder } from "@/lib/billing/razorpay";
+import { RazorpayError, createOrder } from "@/lib/billing/razorpay";
 import { errorResponse } from "@/lib/sessions/store";
 import { limitFor, rateLimited, takeRateLimit } from "@/lib/rate-limit";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
@@ -56,6 +57,23 @@ export async function POST(request: Request) {
       prefill: { name: (profile?.name as string | undefined) ?? "", email: user.email ?? "" },
     });
   } catch (err) {
+    if (err instanceof RazorpayError) return razorpayErrorResponse(err);
     return errorResponse(err, "/api/billing/orders");
   }
+}
+
+/**
+ * Razorpay refused or couldn't be reached. Logged for /admin/errors; the buyer
+ * gets a plain message. Rejected keys are a server problem, so 500 rather than
+ * 401 (which the app reads as "signed out").
+ */
+function razorpayErrorResponse(err: RazorpayError) {
+  if (err.status === null) {
+    return Response.json({ error: "payments aren't open yet — check back soon." }, { status: 503 });
+  }
+  console.error("[billing]", err.message);
+  logServerError("billing-orders", err, { route: "/api/billing/orders" });
+  const error =
+    err.status === 401 ? "payments aren't set up correctly — try again later." : "couldn't start the payment — try again in a minute.";
+  return Response.json({ error }, { status: 500 });
 }
