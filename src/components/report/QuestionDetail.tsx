@@ -13,9 +13,10 @@ type ReportQuestion = Report["questions"][number];
  * worked and what to improve side by side, then the user's answer and the
  * suggested answer (tabs on smaller screens, two columns on desktop). Long
  * answers are broken into short paragraphs. Reports from before the bullets
- * were stored fall back to the feedback paragraph.
+ * were stored fall back to the feedback paragraph. `stacked` keeps the tabs at
+ * every width, for a narrow card on a wide screen (the landing preview).
  */
-export function QuestionDetail({ q, save }: { q: ReportQuestion; save?: ReactNode }) {
+export function QuestionDetail({ q, save, stacked = false }: { q: ReportQuestion; save?: ReactNode; stacked?: boolean }) {
   const strengths = q.strengths ?? [];
   const weaknesses = q.weaknesses ?? [];
   const hasBullets = strengths.length + weaknesses.length > 0;
@@ -53,7 +54,7 @@ export function QuestionDetail({ q, save }: { q: ReportQuestion; save?: ReactNod
         q.feedback && <Prose text={q.feedback} className="text-foreground/90" />
       )}
 
-      <Answers q={q} save={save} />
+      <Answers q={q} save={save} stacked={stacked} />
     </div>
   );
 }
@@ -76,8 +77,8 @@ function Bullets({ label, items, icon }: { label: string; items: string[]; icon:
 
 type Side = "yours" | "suggested";
 
-/** Your answer (with follow-ups) and the suggested answer: tabs below desktop width, two columns on it. */
-function Answers({ q, save }: { q: ReportQuestion; save?: ReactNode }) {
+/** Your answer (with follow-ups) and the suggested answer: tabs below desktop width (always, when stacked), two columns on it. */
+function Answers({ q, save, stacked }: { q: ReportQuestion; save?: ReactNode; stacked: boolean }) {
   const [side, setSide] = useState<Side>("yours");
   const followUps = q.followUps ?? [];
   const hasYours = Boolean(q.answer) || followUps.length > 0;
@@ -110,7 +111,7 @@ function Answers({ q, save }: { q: ReportQuestion; save?: ReactNode }) {
       <div className="flex min-h-9 items-center justify-between gap-3">
         {both ? (
           <>
-            <div role="tablist" aria-label="answers" className="inline-flex rounded-full bg-surface-2 p-0.5 lg:hidden">
+            <div role="tablist" aria-label="answers" className={cn("inline-flex rounded-full bg-surface-2 p-0.5", !stacked && "lg:hidden")}>
               {(["yours", "suggested"] as const).map((s) => (
                 <button
                   key={s}
@@ -127,7 +128,7 @@ function Answers({ q, save }: { q: ReportQuestion; save?: ReactNode }) {
                 </button>
               ))}
             </div>
-            <p className="hidden text-[12px] text-subtle lg:block">your answer, next to a suggested one</p>
+            {!stacked && <p className="hidden text-[12px] text-subtle lg:block">your answer, next to a suggested one</p>}
           </>
         ) : (
           <p className="text-[12px] text-subtle">{hasYours ? "your answer" : "suggested answer"}</p>
@@ -136,16 +137,20 @@ function Answers({ q, save }: { q: ReportQuestion; save?: ReactNode }) {
       </div>
 
       {both ? (
-        <div className="mt-3.5 grid gap-x-8 lg:grid-cols-2">
-          <div className={cn(side !== "yours" && "hidden lg:block")}>
-            <p className="mb-2 hidden text-[12px] text-subtle lg:block">your answer</p>
-            {yours}
+        stacked ? (
+          <div className="mt-3.5">{side === "yours" ? yours : suggested}</div>
+        ) : (
+          <div className="mt-3.5 grid gap-x-8 lg:grid-cols-2">
+            <div className={cn(side !== "yours" && "hidden lg:block")}>
+              <p className="mb-2 hidden text-[12px] text-subtle lg:block">your answer</p>
+              {yours}
+            </div>
+            <div className={cn(side !== "suggested" && "hidden lg:block")}>
+              <p className="mb-2 hidden text-[12px] text-subtle lg:block">suggested answer</p>
+              {suggested}
+            </div>
           </div>
-          <div className={cn(side !== "suggested" && "hidden lg:block")}>
-            <p className="mb-2 hidden text-[12px] text-subtle lg:block">suggested answer</p>
-            {suggested}
-          </div>
-        </div>
+        )
       ) : (
         <div className="mt-2.5">{yours || suggested}</div>
       )}
