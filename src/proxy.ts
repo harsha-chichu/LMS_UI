@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { safeNext } from "@/lib/redirect";
 import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase/env";
 
 // /admin is only checked for sign-in here; the admin check itself runs on the server for every page and API.
@@ -46,9 +47,8 @@ export async function proxy(request: NextRequest) {
   }
 
   if (signedIn && matches(path, AUTH_ONLY_SIGNED_OUT)) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/setup";
-    url.search = "";
+    // Already signed in: go where the link meant to (?next=), else /setup.
+    const url = new URL(safeNext(request.nextUrl.searchParams.get("next")), request.nextUrl.origin);
     return redirectWithCookies(url, response);
   }
 
