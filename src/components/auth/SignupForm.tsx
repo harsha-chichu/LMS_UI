@@ -1,8 +1,9 @@
 "use client";
 
+import type { Session } from "@supabase/supabase-js";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   AuthField,
   AuthShell,
@@ -13,6 +14,7 @@ import {
   friendlyAuthError,
   safeNext,
 } from "@/components/auth/parts";
+import { TryFreeLink } from "@/components/auth/TryFree";
 import { PillButton } from "@/components/common/PillButton";
 import { emailProblem, normalizeEmail, passwordProblem } from "@/lib/credentials";
 import { getSupabase } from "@/lib/supabase/client";
@@ -29,12 +31,24 @@ export function SignupForm() {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sentTo, setSentTo] = useState<string | null>(null);
+  // A free-trial user (anonymous sign-in) is turned into an account rather than
+  // replaced, so their trial session and report come with them.
+  const [trial, setTrial] = useState(false);
+  useEffect(() => {
+    void getSupabase()
+      .auth.getSession()
+      .then(({ data }: { data: { session: Session | null } }) => setTrial(data.session?.user.is_anonymous === true));
+  }, []);
 
   if (sentTo) {
     return (
       <AuthShell
         title="check your inbox"
-        subtitle={`we sent a confirmation link to ${sentTo}. open it on this device to finish creating your account.`}
+        subtitle={
+          trial
+            ? `we sent a confirmation link to ${sentTo}. open it on this device, then choose a password. your free session comes with you.`
+            : `we sent a confirmation link to ${sentTo}. open it on this device to finish creating your account.`
+        }
         footer={
           <p className="text-[15px] text-foreground/80">
             already confirmed?{" "}
@@ -54,7 +68,11 @@ export function SignupForm() {
   return (
     <AuthShell
       title="create your account"
-      subtitle="takes a minute. your sessions and reports are saved to your profile."
+      subtitle={
+        trial
+          ? "takes a minute. your free session and its report move into your account."
+          : "takes a minute. your sessions and reports are saved to your profile."
+      }
       footer={
         <>
           <p className="text-[15px] text-foreground/80">
@@ -63,6 +81,11 @@ export function SignupForm() {
               log in
             </Link>
           </p>
+          {!trial && (
+            <p className="mt-3 text-[15px]">
+              <TryFreeLink />
+            </p>
+          )}
           <p className="mt-4 text-[13px] text-subtle">
             by signing up you agree to the{" "}
             <Link href="/terms" className="underline underline-offset-2 hover:text-foreground">
@@ -85,7 +108,22 @@ export function SignupForm() {
           if (problem) return setError(problem);
           setPending(true);
           setError(null);
-          const { data, error: err } = await getSupabase().auth.signUp({
+          const auth = getSupabase().auth;
+          const { data: current } = await auth.getSession();
+          if (current.session?.user.is_anonymous) {
+            // Supabase sets the password only once the email is confirmed, so
+            // the link leads to /finish-signup to choose one.
+            const finish = `/finish-signup?${new URLSearchParams({ next })}`;
+            const { error: err } = await auth.updateUser(
+              { email: normalizeEmail(email), data: { name: name.trim() } },
+              { emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(finish)}` },
+            );
+            if (err) setError(friendlyAuthError(err));
+            else setSentTo(normalizeEmail(email));
+            setPending(false);
+            return;
+          }
+          const { data, error: err } = await auth.signUp({
             email: normalizeEmail(email),
             password,
             options: {
@@ -145,7 +183,7 @@ export function SignupForm() {
         </PillButton>
       </form>
       <OrDivider />
-      <GoogleButton next={next} />
+      <GoogleButton next={next} link />
     </AuthShell>
   );
 }

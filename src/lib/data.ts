@@ -2,6 +2,8 @@
 
 import useSWR, { mutate } from "swr";
 import { applyAccent, DEFAULT_ACCENT } from "@/lib/accent";
+import { PaywallError, refreshBilling } from "@/lib/billing/client";
+import type { PaywallReason } from "@/lib/billing/plans";
 import { DEFAULT_PREFERENCES } from "@/lib/constants";
 import { addDays } from "@/lib/dates";
 import { type HiveSession, weekStart } from "@/lib/hive-week";
@@ -60,6 +62,7 @@ async function fetchProfile(): Promise<Profile> {
   return {
     id: auth.user.id,
     email: auth.user.email ?? "",
+    anonymous: auth.user.is_anonymous === true,
     name: data?.name || auth.user.email?.split("@")[0] || "there",
     avatarUrl: data?.avatar_url ?? null,
     preferences: { ...DEFAULT_PREFERENCES, ...(data?.preferences ?? {}) },
@@ -353,7 +356,8 @@ export async function signOut() {
 
 async function api<T>(url: string, init: RequestInit): Promise<T> {
   const res = await fetch(url, init);
-  const body = (await res.json().catch(() => ({}))) as T & { error?: string };
+  const body = (await res.json().catch(() => ({}))) as T & { error?: string; paywall?: { reason?: PaywallReason } };
+  if (res.status === 402 && body.paywall?.reason) throw new PaywallError(body.error ?? "you've used your free sessions.", body.paywall.reason);
   if (!res.ok) throw new Error(body.error ?? `request failed (${res.status})`);
   return body;
 }
@@ -412,6 +416,8 @@ async function seedSession(id: string, config: SessionConfig, questions: Questio
     completed_at: null,
   };
   await mutate(KEYS.session(id), row, false);
+  // One fewer free session left.
+  void refreshBilling();
   return id;
 }
 

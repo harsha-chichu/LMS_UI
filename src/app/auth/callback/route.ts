@@ -12,6 +12,12 @@ export async function GET(request: NextRequest) {
   const next = safeNext(searchParams.get("next"));
   const supabase = await createSupabaseServer();
 
+  // Linking Google to a free-trial user fails when that Google account already
+  // has an account: send them to log in with it instead.
+  if (searchParams.get("error_code") === "identity_already_exists") {
+    return NextResponse.redirect(`${origin}/login?error=google_exists&next=${encodeURIComponent(next)}`);
+  }
+
   const code = searchParams.get("code");
   const tokenHash = searchParams.get("token_hash");
   const type = searchParams.get("type") as EmailOtpType | null;

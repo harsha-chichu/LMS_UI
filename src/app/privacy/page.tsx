@@ -8,7 +8,7 @@ const mail = <a href={`mailto:${CONTACT_EMAIL}`} className="text-brand hover:bri
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="privacy policy" updated="11 december 2026">
+    <LegalPage title="privacy policy" updated="12 december 2026">
       <Section title="the short version">
         <p>
           {BRAND_NAME} (beeprep.dev) keeps what it needs to run your practice sessions and show your progress. your answers are
@@ -19,6 +19,8 @@ export default function PrivacyPage() {
       <Section title="what we collect">
         <List>
           <li><strong className="text-foreground">account:</strong> your email and name. with google sign-in, the name, email and photo google shares. passwords are handled by our sign-in provider and stored only as a secure hash.</li>
+          <li><strong className="text-foreground">free trial:</strong> your first session needs no account. we create an anonymous sign-in for it, with no name or email; signing up turns it into your account, keeping that session.</li>
+          <li><strong className="text-foreground">payments:</strong> which pass you bought, the amount, when, and razorpay&apos;s order and payment ids. razorpay handles your card, upi or bank details; we never see them.</li>
           <li><strong className="text-foreground">profile:</strong> a photo if you upload one, and your settings.</li>
           <li><strong className="text-foreground">practice:</strong> the questions you get, your typed answers, transcripts of spoken answers, scores, feedback, suggested answers and reports.</li>
           <li><strong className="text-foreground">voice:</strong> when you answer out loud, the recording is sent for transcription and to score how you said it. recordings are deleted once scoring is done; only the transcript and scores are kept.</li>
@@ -53,6 +55,7 @@ export default function PrivacyPage() {
           <li><strong className="text-foreground">anthropic (claude):</strong> backup scoring and writing new practice questions.</li>
           <li><strong className="text-foreground">deepgram:</strong> live transcription of spoken answers.</li>
           <li><strong className="text-foreground">resend:</strong> sends our emails.</li>
+          <li><strong className="text-foreground">razorpay:</strong> takes payments for passes.</li>
           <li><strong className="text-foreground">google:</strong> google sign-in, if you use it.</li>
         </List>
         <p>these providers may process data outside your country.</p>

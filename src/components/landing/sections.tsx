@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, AudioLines, Droplet, Hexagon, Mic, Route, X } from "lucide-react";
 import { HexMark, Logo } from "@/components/brand/Logo";
-import { PillLink } from "@/components/common/PillButton";
 import { BeeArrival } from "@/components/brand/BeeArrival";
 import { Faq } from "@/components/landing/Faq";
 import { FeedbackPreview } from "@/components/landing/FeedbackPreview";
@@ -9,6 +8,7 @@ import { HeroBee } from "@/components/landing/HeroBee";
 import { LiveDemo } from "@/components/landing/LiveDemo";
 import { NavActions } from "@/components/landing/NavActions";
 import { Reveal } from "@/components/landing/Reveal";
+import { TryFreeCta } from "@/components/landing/TryFreeCta";
 import { TAGLINE } from "@/lib/brand";
 import { DOMAINS, TOPICS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
@@ -48,12 +48,15 @@ export function Hero() {
           it.
         </p>
         <div className="mt-7 flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:gap-6">
-          <PillLink href="/signup" arrow className="h-[52px] px-7 md:h-[56px] md:px-8" data-hero-cta>
-            start practising
-          </PillLink>
-          <Link href="/login" className="text-[14px] text-subtle hover:text-foreground">
-            i already have an account
-          </Link>
+          <TryFreeCta className="h-[52px] px-7 md:h-[56px] md:px-8" data-hero-cta>
+            try a free session
+          </TryFreeCta>
+          <span className="text-[14px] text-subtle">
+            no sign-up needed ·{" "}
+            <Link href="/login" className="hover:text-foreground">
+              i already have an account
+            </Link>
+          </span>
         </div>
         <ul className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-subtle md:text-[14px]">
           {["answer by voice", "filler words, pace & clarity", "follow-ups on thin answers", "the clear version of every answer"].map((fact) => (
@@ -382,9 +385,13 @@ export function FinalCta() {
         <p className={cn(LEAD, "max-w-[420px]")}>
           three questions, out loud. see what landed and what to say next time.
         </p>
-        <PillLink href="/signup" arrow className="mt-8 h-[52px] px-8 md:h-[56px]">
-          create your account
-        </PillLink>
+        <TryFreeCta className="mt-8 h-[52px] px-8 md:h-[56px]">try a free session</TryFreeCta>
+        <p className="mt-4 text-[14px] text-subtle">
+          first one&apos;s free, no account.{" "}
+          <Link href="/plans" className="text-brand hover:brightness-110">
+            see plans
+          </Link>
+        </p>
       </Reveal>
     </section>
   );
@@ -396,6 +403,7 @@ export function Footer() {
       <Logo className="text-[17px]" />
       <div className="flex items-center gap-5 text-[13px] text-subtle">
         <Link href="/interview-questions" className="hover:text-foreground">interview questions</Link>
+        <Link href="/plans" className="hover:text-foreground">plans</Link>
         <Link href="/privacy" className="hover:text-foreground">privacy</Link>
         <Link href="/terms" className="hover:text-foreground">terms</Link>
         <span className="hidden sm:inline">{TAGLINE}</span>

@@ -10,6 +10,7 @@ import { requireAdminPage } from "@/lib/admin/guard";
 import { UNSCORED_RESULTS_FILTER } from "@/lib/admin/rescore";
 import { nowMs, parseRange } from "@/lib/admin/range";
 import type { Domain } from "@/types";
+import { formatInr } from "@/lib/billing/plans";
 
 export const metadata: Metadata = { title: "overview" };
 
@@ -54,6 +55,15 @@ export default function OverviewPage({ searchParams }: PageProps<"/admin">) {
 
 const shortDay = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 
+type Billing = {
+  trials_started: number;
+  trials_converted: number;
+  payments: number;
+  paying_users: number;
+  revenue_paise: number;
+  active_passes: number;
+};
+
 async function Overview({ searchParams }: { searchParams: PageProps<"/admin">["searchParams"] }) {
   await requireAdminPage();
   const sp = await searchParams;
@@ -61,7 +71,7 @@ async function Overview({ searchParams }: { searchParams: PageProps<"/admin">["s
   const range = { p_from: from.toISOString(), p_to: to.toISOString() };
 
   const supabase = db();
-  const [o, daily, domains, retention, ops, funnel, openAlerts, unscored, newErrors] = await Promise.all([
+  const [o, daily, domains, retention, ops, funnel, openAlerts, unscored, newErrors, billing] = await Promise.all([
     rpc<Overview>("lms_admin_overview", range),
     rpc<Daily[]>("lms_admin_daily", range),
     rpc<DomainRow[]>("lms_admin_domain_breakdown", range),
@@ -79,6 +89,8 @@ async function Overview({ searchParams }: { searchParams: PageProps<"/admin">["s
       .gte("created_at", from.toISOString())
       .filter("results", "cs", UNSCORED_RESULTS_FILTER),
     rpc<number>("lms_admin_new_error_groups", { p_since: new Date(nowMs() - 86_400_000).toISOString() }),
+    // Migration 0020; until it's run the billing tiles just don't show.
+    rpc<Billing>("lms_admin_billing", range).catch(() => null),
   ]);
 
   // These two feed "needs attention"; a failure shouldn't break the page, but it shouldn't hide silently either.
@@ -146,6 +158,19 @@ async function Overview({ searchParams }: { searchParams: PageProps<"/admin">["s
           <KpiTile label="avg score" value={fmtNum(o.avg_total, 1)} sub="completed sessions, /100" />
           <KpiTile label="AI error rate (24h)" value={calls24 ? fmtPct(errors24, calls24) : "—"} sub={`${fmtNum(calls24)} calls`} href="/admin/ai" tone={calls24 ? (errorRate > 0.05 ? "critical" : errorRate > 0.01 ? "warning" : "good") : undefined} />
         </KpiGrid>
+
+        {billing && (
+          <KpiGrid>
+            <KpiTile label="free trials" value={fmtNum(billing.trials_started)} sub="people who practised before signing up" />
+            <KpiTile
+              label="trial → sign-up"
+              value={billing.trials_started ? fmtPct(billing.trials_converted, billing.trials_started) : "—"}
+              sub={`${fmtNum(billing.trials_converted)} signed up`}
+            />
+            <KpiTile label="revenue" value={formatInr(Number(billing.revenue_paise))} sub={`${fmtNum(billing.payments)} passes · ${fmtNum(billing.paying_users)} people`} />
+            <KpiTile label="active passes" value={fmtNum(billing.active_passes)} sub="right now" />
+          </KpiGrid>
+        )}
 
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
           <Panel title="sessions started per day">

@@ -18,8 +18,10 @@ export function NavActions() {
 
   useEffect(() => {
     const auth = getSupabase().auth;
-    void auth.getSession().then((result: { data: { session: Session | null } }) => setSignedIn(Boolean(result.data.session)));
-    const { data } = auth.onAuthStateChange((_event: AuthChangeEvent, session: Session | null) => setSignedIn(Boolean(session)));
+    // A free-trial user (anonymous) has no account yet, so they still see log in / sign up.
+    const hasAccount = (session: Session | null) => Boolean(session && !session.user.is_anonymous);
+    void auth.getSession().then((result: { data: { session: Session | null } }) => setSignedIn(hasAccount(result.data.session)));
+    const { data } = auth.onAuthStateChange((_event: AuthChangeEvent, session: Session | null) => setSignedIn(hasAccount(session)));
     return () => data.subscription.unsubscribe();
   }, []);
 

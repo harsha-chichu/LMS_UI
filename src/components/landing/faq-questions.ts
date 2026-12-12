@@ -1,6 +1,10 @@
 /** The landing page's FAQ. The accordion shows it; the page's structured data repeats it for search engines. */
 export const QUESTIONS = [
   {
+    q: "is it free?",
+    a: "your first session is free, with no account. signing up gives you 5 more. after that, a 1-week or 1-month pass gives you unlimited sessions. passes are a one-time payment and never renew on their own.",
+  },
+  {
     q: "is this only for people who already know the material?",
     a: "no. if you're just starting, the key points and suggested answers show you what to say. if you already know it, the feedback shows how it came across.",
   },

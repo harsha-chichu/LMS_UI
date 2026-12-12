@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { PaywallHost } from "@/components/billing/PaywallDialog";
 import { YourHive } from "@/components/brand/YourHive";
 import { AccentSync } from "@/components/common/AccentSync";
 import { AnnouncementBanner } from "@/components/common/AnnouncementBanner";
@@ -13,6 +14,9 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
         <AnnouncementBanner />
       </Suspense>
       <WelcomeDialog />
+      <Suspense fallback={null}>
+        <PaywallHost />
+      </Suspense>
       {children}
     </div>
   );

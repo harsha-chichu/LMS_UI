@@ -55,3 +55,5 @@ jobs:
       - uses: actions/checkout@v4
       - run: psql -v ON_ERROR_STOP=1 -q -f supabase/ci/supabase-stubs.sql
       - run: for f in supabase/migrations/*.sql; do echo "$f"; psql -v ON_ERROR_STOP=1 -q -f "$f" > /dev/null || exit 1; done
+      # The paywall's rules: free sessions, give-backs, passes, one activation per order.
+      - run: psql -v ON_ERROR_STOP=1 -q -f supabase/ci/billing-test.sql
