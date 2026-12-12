@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { LegalPage, List, Section } from "@/components/legal/LegalPage";
 import { BRAND_NAME, CONTACT_EMAIL } from "@/lib/brand";
 
-export const metadata: Metadata = { title: "privacy policy" };
+export const metadata: Metadata = { title: "privacy policy", alternates: { canonical: "/privacy" } };
 
 const mail = <a href={`mailto:${CONTACT_EMAIL}`} className="text-brand hover:brightness-110">{CONTACT_EMAIL}</a>;
 
