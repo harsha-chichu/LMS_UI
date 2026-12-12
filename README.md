@@ -151,7 +151,12 @@ Errors: a forged or mismatched signature, or missing fields, get 400 and nothing
 2. Dashboard → Webhooks → add `https://beeprep.dev/api/billing/webhook` with events `payment.captured`, `order.paid` and `payment.failed`, and a secret; put it in `RAZORPAY_WEBHOOK_SECRET`.
 3. Payment capture: automatic (Account & Settings → Payment capture).
 4. Test with card `4111 1111 1111 1111` (any future expiry and CVV) or UPI `success@razorpay`; UPI `failure@razorpay` tries a failed payment. Then switch to live keys and a live webhook.
-5. Going live, Razorpay reviews the site: it needs the terms, privacy policy, a contact address and a refund and cancellation policy on `beeprep.dev`. `/plans` lists the prices.
+5. Going live, Razorpay reviews the site. Give it: `/terms`, `/privacy`, `/refunds` (cancellation and refund policy), `/delivery` (shipping and delivery), `/contact` and `/plans` (prices). The policy pages share `src/components/legal/LegalPage.tsx`; `/contact` shows only the email, so add an address or phone there if Razorpay asks.
+
+**Handling a refund request** (policy at `/refunds`: full refund within 7 days of paying if no session was started on that pass; payment errors always):
+1. Open the user's page in `/admin/users`: check the payment date and whether any session started after that pass began.
+2. Refund it in the Razorpay dashboard: Transactions → Payments → the payment → Refund.
+3. Click "end pass" on the user's page. It ends all of their passes, so if they're refunding a queued second pass while the first is still running, grant the rest of the first back with "grant pass". The payment stays marked as paid in `lms_payments`; Razorpay's dashboard is the record of the refund.
 
 ## Admin dashboard (`/admin`)
 

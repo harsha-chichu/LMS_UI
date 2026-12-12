@@ -9,7 +9,7 @@ const mail = <a href={`mailto:${CONTACT_EMAIL}`} className="text-brand hover:bri
 
 export default function TermsPage() {
   return (
-    <LegalPage title="terms of use" updated="12 december 2026">
+    <LegalPage title="terms of use" updated="13 december 2026">
       <Section title="using beeprep">
         <p>
           by creating an account or using {BRAND_NAME} (beeprep.dev) you agree to these terms and to our{" "}
@@ -39,6 +39,8 @@ export default function TermsPage() {
         <List>
           <li>your first session is free without an account, and signing up gives you more free sessions. a session counts once it starts, unless you close it before answering anything.</li>
           <li>after that, a pass gives you unlimited sessions for the period you pick (still within our fair-use limits). a pass is a one-time payment and doesn&apos;t renew. buying another while one is running adds it on after the first ends.</li>
+          <li>a pass can be cancelled for a full refund within 7 days of paying if you haven&apos;t started a session on it. the details are in our{" "}
+            <Link href="/refunds" className="text-brand hover:brightness-110">cancellation and refund policy</Link>.</li>
           <li>payments are handled by Razorpay; we never see your card or bank details. for any problem with a payment, write to {mail}.</li>
         </List>
       </Section>

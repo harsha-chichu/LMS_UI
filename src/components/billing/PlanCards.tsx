@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { CheckoutClosed, buyPass, formatPassEnd } from "@/lib/billing/client";
 import { type Plan, type PlanId, formatInr } from "@/lib/billing/plans";
@@ -96,7 +97,11 @@ export function PlanCards({
         </p>
       )}
       <p className="text-[13px] text-subtle sm:col-span-2">
-        one-time payment through razorpay (upi, cards, netbanking). nothing renews on its own.
+        one-time payment through razorpay (upi, cards, netbanking). nothing renews on its own. refundable within 7 days
+        if unused —{" "}
+        <Link href="/refunds" className="text-brand hover:brightness-110">
+          refund policy
+        </Link>
       </p>
     </div>
   );
