@@ -87,9 +87,9 @@ export default function LandingPage() {
           <Hero />
           <Why />
           <HowItWorks />
-          <BeeWay />
           <Bento />
           <ReportCovers />
+          <BeeWay />
           <Domains />
           <FaqSection />
           <FinalCta />

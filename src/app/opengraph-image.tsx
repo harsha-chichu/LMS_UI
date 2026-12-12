@@ -21,12 +21,12 @@ import { BRAND_NAME } from "@/lib/brand";
  * Generated once at build.
  */
 
-export const alt = `${BRAND_NAME}: interview practice that talks back. A honeycomb drawn like a carbon lattice, with a bee storing honey.`;
+export const alt = `${BRAND_NAME}: knowing it isn’t enough, saying it is. Practise saying your interview answers out loud. A honeycomb drawn like a carbon lattice, with a bee storing honey.`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-const HEADLINE = ["say it out loud.", "get the follow-up.", "bee prepared."];
-const SUBLINE = "interview practice that talks back.";
+const HEADLINE = ["knowing it isn’t enough.", "saying it is.", "bee prepared."];
+const SUBLINE = "practise saying your interview answers out loud.";
 
 /**
  * Inter Tight (the site's face) at one weight, cut down to the card's letters:

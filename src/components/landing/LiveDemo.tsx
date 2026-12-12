@@ -118,7 +118,7 @@ export function LiveDemo() {
           </dl>
           <p className="mt-6 max-w-[300px] text-[13px] leading-relaxed text-foreground/70">
             <span className="text-brand">next time · </span>
-            name the metric you&apos;d watch before you change anything.
+            lead with the answer, then explain how you&apos;d check it.
           </p>
         </div>
       </div>
