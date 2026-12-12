@@ -18,7 +18,7 @@ BeePrep is interview practice that talks back. Pick a domain, answer out loud (o
 - **the waggle dance:** bees have to communicate what they found; 30% of the score is how you say it.
 - **the hive:** friends and the weekly board, topped by the "queen bee".
 
-Puns stay on brand moments (landing, logo, milestones, celebrations, the hive); functional UI text stays plain, and all copy is lowercase. The name and tagline live in `src/lib/brand.ts`, with the site address (`SITE_URL`) and the title and description search results show; the logo in `src/components/brand/Logo.tsx`; the default honey accent in `src/lib/accent.ts`. `src/app/favicon.ico` and `apple-icon.png` are rendered from `src/app/icon.svg`.
+Puns stay on brand moments (landing, logo, milestones, celebrations, the hive); functional UI text stays plain, and all copy is lowercase. The name and tagline live in `src/lib/brand.ts`, with the site address (`SITE_URL`) and the title and description search results show; the logo in `src/components/brand/Logo.tsx`; the default honey accent in `src/lib/accent.ts`. The site icon is the bee: `src/app/icon.svg` and `favicon.ico` (16, 32 and 48 px) show the bee alone on black so it reads in a browser tab; `apple-icon.png` (180 px, also the logo in search results' structured data) is the bee inside the honeycomb hexagon, the same as the logo on Google sign-in.
 
 For search engines: `src/app/robots.ts` keeps crawlers out of the signed-in app, `src/app/sitemap.ts` lists the public pages (add new ones there), and the landing page carries structured data (site name, logo, the FAQ) and a canonical link to `https://beeprep.dev`.
 
