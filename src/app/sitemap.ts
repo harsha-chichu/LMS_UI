@@ -18,5 +18,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/signup`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${SITE_URL}/privacy`, changeFrequency: "yearly", priority: 0.2 },
     { url: `${SITE_URL}/terms`, changeFrequency: "yearly", priority: 0.2 },
+    { url: `${SITE_URL}/refunds`, changeFrequency: "yearly", priority: 0.2 },
+    { url: `${SITE_URL}/delivery`, changeFrequency: "yearly", priority: 0.2 },
+    { url: `${SITE_URL}/contact`, changeFrequency: "yearly", priority: 0.2 },
   ];
 }

@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { HiveBackdrop } from "@/components/brand/HiveBackdrop";
 import { Logo } from "@/components/brand/Logo";
 
-/** Shell for /privacy and /terms: logo, title, last-updated date, then sections. */
+/** Shell for the policy pages (privacy, terms, refunds, delivery, contact): logo, title, last-updated date, then sections. */
 export function LegalPage({ title, updated, children }: { title: string; updated: string; children: ReactNode }) {
   return (
     <div className="mx-auto flex w-full max-w-[680px] flex-1 flex-col px-5 md:px-0">
@@ -15,10 +15,13 @@ export function LegalPage({ title, updated, children }: { title: string; updated
         <h1 className="text-[30px] leading-tight font-semibold tracking-[-0.03em]">{title}</h1>
         <p className="mt-2 text-[13px] text-subtle">last updated {updated}</p>
         <div className="mt-10 flex flex-col gap-9">{children}</div>
-        <nav className="mt-14 flex gap-5 border-t border-line pt-6 text-[14px] text-subtle">
+        <nav className="mt-14 flex flex-wrap gap-x-5 gap-y-2 border-t border-line pt-6 text-[14px] text-subtle">
           <Link href="/" className="hover:text-foreground">home</Link>
           <Link href="/privacy" className="hover:text-foreground">privacy</Link>
           <Link href="/terms" className="hover:text-foreground">terms</Link>
+          <Link href="/refunds" className="hover:text-foreground">refunds</Link>
+          <Link href="/delivery" className="hover:text-foreground">delivery</Link>
+          <Link href="/contact" className="hover:text-foreground">contact</Link>
         </nav>
       </main>
     </div>
