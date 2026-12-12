@@ -40,7 +40,7 @@ export function ForgotPasswordForm() {
               redirectTo: `${window.location.origin}/auth/callback?next=/reset-password`,
             });
             setPending(false);
-            if (err) setError(friendlyAuthError(err.message));
+            if (err) setError(friendlyAuthError(err));
             else setSent(true);
           }}
         >
@@ -83,7 +83,7 @@ export function ResetPasswordForm() {
           setError(null);
           const { error: err } = await getSupabase().auth.updateUser({ password });
           if (err) {
-            setError(friendlyAuthError(err.message));
+            setError(friendlyAuthError(err));
             setPending(false);
             return;
           }

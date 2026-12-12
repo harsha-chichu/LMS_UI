@@ -94,7 +94,7 @@ export function SignupForm() {
             },
           });
           if (err) {
-            setError(friendlyAuthError(err.message));
+            setError(friendlyAuthError(err));
             setPending(false);
             return;
           }
