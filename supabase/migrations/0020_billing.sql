@@ -8,8 +8,9 @@
 --    report and progress stay theirs; the profile is created at that moment.
 -- 2. lms_payments / lms_passes: Razorpay orders and the passes they buy
 --    (unlimited sessions until ends_at). Written only by the server.
--- 3. lms_billing_usage, lms_create_session_guarded, lms_activate_pass,
---    lms_grant_pass: server-only (service role) functions behind the paywall.
+-- 3. lms_billing_usage, lms_create_session_guarded, lms_add_pass,
+--    lms_activate_pass, lms_payment_failed: server-only (service role)
+--    functions behind the paywall.
 -- 4. lms_admin_billing: trials, conversions and revenue for /admin.
 --
 -- Free-session counts and plan prices live in lms_app_settings
