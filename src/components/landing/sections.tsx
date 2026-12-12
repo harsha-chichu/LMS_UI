@@ -9,7 +9,7 @@ import { HeroBee } from "@/components/landing/HeroBee";
 import { LiveDemo } from "@/components/landing/LiveDemo";
 import { NavActions } from "@/components/landing/NavActions";
 import { Reveal } from "@/components/landing/Reveal";
-import { BRAND_NAME, TAGLINE } from "@/lib/brand";
+import { TAGLINE } from "@/lib/brand";
 import { DOMAINS, TOPICS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
@@ -36,7 +36,7 @@ export function Hero() {
   return (
     <section className="relative grid items-center gap-10 pt-4 pb-14 md:pt-8 md:pb-20 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
       <div className="min-w-0">
-        <p className={EYEBROW}>for people who know the answer</p>
+        <p className={EYEBROW}>practise out loud</p>
         <h1 className="mt-5 text-[36px] leading-[1.02] font-semibold tracking-[-0.04em] text-balance sm:text-[48px] lg:text-[60px]">
           knowing it isn&apos;t enough. <span className="whitespace-nowrap">saying it is.</span>{" "}
           <span className="text-brand-gradient" data-hero-perch>
@@ -44,9 +44,8 @@ export function Hero() {
           </span>
         </h1>
         <p className="mt-5 max-w-[520px] text-[15px] leading-relaxed text-foreground/70 md:text-[17px]">
-          you knew the answer. then you rambled, blanked, or said half of it, and the interviewer only heard what came
-          out. {BRAND_NAME} is where you practise saying it: answer out loud, get pushed with the follow-up, and see
-          exactly where your answer got lost in the telling.
+          answer real interview questions out loud. get the follow-up, then feedback on what you said and how you said
+          it.
         </p>
         <div className="mt-7 flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:gap-6">
           <PillLink href="/signup" arrow className="h-[52px] px-7 md:h-[56px] md:px-8" data-hero-cta>
@@ -378,10 +377,10 @@ export function FinalCta() {
       <div className="landing-glow-center pointer-events-none absolute inset-0" aria-hidden />
       <Reveal className="relative flex flex-col items-center py-16 text-center md:py-24">
         <h2 className="max-w-[640px] text-[30px] leading-[1.05] font-semibold tracking-[-0.035em] text-balance md:text-[48px]">
-          you already know it. now say it. <span className="text-brand-gradient">{TAGLINE}</span>
+          say it out loud. <span className="text-brand-gradient">{TAGLINE}</span>
         </h2>
         <p className={cn(LEAD, "max-w-[420px]")}>
-          pick a domain, answer three questions out loud, and hear where your answers get lost.
+          three questions, out loud. see what landed and what to say next time.
         </p>
         <PillLink href="/signup" arrow className="mt-8 h-[52px] px-8 md:h-[56px]">
           create your account

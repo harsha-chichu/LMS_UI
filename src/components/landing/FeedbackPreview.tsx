@@ -23,6 +23,7 @@ export function FeedbackPreview() {
       </div>
       <div className="mt-5">
         <QuestionDetail
+          stacked
           q={{
             text: "what does an roc curve show?",
             score: 7.5,

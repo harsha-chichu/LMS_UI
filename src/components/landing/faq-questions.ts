@@ -1,8 +1,8 @@
 /** The landing page's FAQ. The accordion shows it; the page's structured data repeats it for search engines. */
 export const QUESTIONS = [
   {
-    q: "i already know the material. is this for me?",
-    a: "yes, that's who it's for. most people who miss interview questions knew the answer and lost it in the telling. you answer out loud, and the feedback covers how you said it as well as what you said.",
+    q: "is this only for people who already know the material?",
+    a: "no. if you're just starting, the key points and suggested answers show you what to say. if you already know it, the feedback shows how it came across.",
   },
   {
     q: "do i need a microphone?",
