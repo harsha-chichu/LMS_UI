@@ -36,16 +36,17 @@ export function Hero() {
   return (
     <section className="relative grid items-center gap-10 pt-4 pb-14 md:pt-8 md:pb-20 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
       <div className="min-w-0">
-        <p className={EYEBROW}>interview practice</p>
+        <p className={EYEBROW}>for people who know the answer</p>
         <h1 className="mt-5 text-[36px] leading-[1.02] font-semibold tracking-[-0.04em] text-balance sm:text-[48px] lg:text-[60px]">
-          say it out loud. <span className="whitespace-nowrap">get the follow-up.</span>{" "}
+          knowing it isn&apos;t enough. <span className="whitespace-nowrap">saying it is.</span>{" "}
           <span className="text-brand-gradient" data-hero-perch>
             {TAGLINE}
           </span>
         </h1>
         <p className="mt-5 max-w-[520px] text-[15px] leading-relaxed text-foreground/70 md:text-[17px]">
-          {BRAND_NAME} is interview practice that talks back. answer real questions by voice, get the follow-up a real interviewer
-          would ask, then a score out of 100 and the answer you should have given.
+          you knew the answer. then you rambled, blanked, or said half of it, and the interviewer only heard what came
+          out. {BRAND_NAME} is where you practise saying it: answer out loud, get pushed with the follow-up, and see
+          exactly where your answer got lost in the telling.
         </p>
         <div className="mt-7 flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:gap-6">
           <PillLink href="/signup" arrow className="h-[52px] px-7 md:h-[56px] md:px-8" data-hero-cta>
@@ -56,7 +57,7 @@ export function Hero() {
           </Link>
         </div>
         <ul className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-subtle md:text-[14px]">
-          {["7 domains", "voice or text", "follow-ups on thin answers", "scored out of 100"].map((fact) => (
+          {["answer by voice", "filler words, pace & clarity", "follow-ups on thin answers", "the clear version of every answer"].map((fact) => (
             <li key={fact} className="flex items-center gap-2">
               <HexMark className="size-2" />
               {fact}
@@ -74,19 +75,19 @@ export function Hero() {
 
 const WHY = [
   {
-    before: "you rehearse in your head",
+    before: "it's clear in your head",
     after: "you say it out loud",
-    body: "talking through an answer is a different skill from knowing it. here you speak, then check the transcript before it's scored.",
+    body: "knowing an answer and explaining it under pressure are different skills. the only way to build the second is to speak.",
   },
   {
-    before: "nobody pushes back",
-    after: "you get the follow-up",
-    body: "a thin or vague answer gets the probing question a real interviewer would ask next, before any score.",
+    before: "you keep talking until it feels complete",
+    after: "you learn to land the point",
+    body: "a vague or wandering answer gets the follow-up a real interviewer would ask, so you learn to get to it the first time.",
   },
   {
-    before: "you never hear what good sounds like",
-    after: "you see the strong answer",
-    body: "every question comes with a suggested answer: the key points first, the full answer one tap away.",
+    before: "you never hear how you came across",
+    after: "you see how you said it",
+    body: "filler words, pace, clarity and fluency from your recording, next to the clear version of the answer you meant to give.",
   },
 ];
 
@@ -94,8 +95,8 @@ export function Why() {
   return (
     <section className={SECTION}>
       <Reveal>
-        <p className={EYEBROW}>why it works</p>
-        <h2 className={cn(H2, "max-w-[620px]")}>reading model answers isn&apos;t practice.</h2>
+        <p className={EYEBROW}>the real problem</p>
+        <h2 className={cn(H2, "max-w-[620px]")}>most missed questions aren&apos;t missed for lack of knowing.</h2>
       </Reveal>
       <ul className={cn(GRID_GAP, "grid gap-4 lg:grid-cols-3 lg:gap-5")}>
         {WHY.map(({ before, after, body }, i) => (
@@ -122,6 +123,11 @@ export function Why() {
 
 const BEE_WAY = [
   {
+    Icon: AudioLines,
+    title: "the waggle dance",
+    body: "a bee that finds flowers has to dance the directions to the hive. knowing the answer is half the job: 30% of your score is how you say it.",
+  },
+  {
     Icon: Route,
     title: "practice flights",
     body: "young bees fly short loops round the hive to learn the way before they ever forage. a mock interview is your practice flight.",
@@ -135,11 +141,6 @@ const BEE_WAY = [
     Icon: Droplet,
     title: "nectar into honey",
     body: "nectar only becomes honey with work, and raw answers are the same. see what landed, what was missing and the answer to aim for, then try again.",
-  },
-  {
-    Icon: AudioLines,
-    title: "the waggle dance",
-    body: "a bee that finds flowers has to dance the directions to the hive. knowing the answer is half the job: 30% of your score is how you say it.",
   },
 ];
 
@@ -179,7 +180,7 @@ export function HowItWorks() {
     <section className={SECTION}>
       <Reveal>
         <p className={EYEBROW}>how it works</p>
-        <h2 className={H2}>three steps, one session.</h2>
+        <h2 className={H2}>pick a topic. say it. fix how it came out.</h2>
       </Reveal>
       <ol className={cn(GRID_GAP, "grid gap-8 lg:grid-cols-3")}>
         <Step
@@ -204,8 +205,8 @@ export function HowItWorks() {
         <Step
           n="02"
           delay={80}
-          title="answer out loud"
-          body="voice by default, typing when you need it. fix anything misheard in the transcript before it's scored."
+          title="say it like it's the real thing"
+          body="out loud by default, typing when you need it. fix anything misheard in the transcript before it's scored."
         >
           <div className="flex items-center gap-4">
             <span className="relative inline-flex size-12 shrink-0 items-center justify-center">
@@ -224,8 +225,8 @@ export function HowItWorks() {
         <Step
           n="03"
           delay={160}
-          title="get your report"
-          body="a score out of 100, with a tip, strengths, gaps and a suggested answer for every question."
+          title="see what got lost"
+          body="a score out of 100, the points you missed, notes on how you said it, and the clear version to say next time."
         >
           <div className="w-full">
             <p className="text-[28px] leading-none font-medium tabular-nums">
@@ -292,10 +293,10 @@ export function ReportCovers() {
     <section className={cn(SECTION, "grid gap-10 lg:grid-cols-2 lg:gap-16")}>
       <Reveal className="min-w-0">
         <p className={EYEBROW}>the report</p>
-        <h2 className={H2}>see exactly why it scored the way it did.</h2>
+        <h2 className={H2}>see what you said, and how it came across.</h2>
         <p className={cn(LEAD, "max-w-[440px]")}>
-          one page after every session. open any question to see what landed, what was missing, and what a strong
-          answer looks like.
+          one page after every session. open any question to see what landed, what got lost, and the clear way to say
+          it.
         </p>
         <SplitBar className="mt-8 max-w-[440px]" />
         <dl className="mt-8 border-b border-line">
@@ -377,9 +378,11 @@ export function FinalCta() {
       <div className="landing-glow-center pointer-events-none absolute inset-0" aria-hidden />
       <Reveal className="relative flex flex-col items-center py-16 text-center md:py-24">
         <h2 className="max-w-[640px] text-[30px] leading-[1.05] font-semibold tracking-[-0.035em] text-balance md:text-[48px]">
-          don&apos;t wing it. <span className="text-brand-gradient">{TAGLINE}</span>
+          you already know it. now say it. <span className="text-brand-gradient">{TAGLINE}</span>
         </h2>
-        <p className={cn(LEAD, "max-w-[420px]")}>pick a domain, answer three questions, and see where you stand.</p>
+        <p className={cn(LEAD, "max-w-[420px]")}>
+          pick a domain, answer three questions out loud, and hear where your answers get lost.
+        </p>
         <PillLink href="/signup" arrow className="mt-8 h-[52px] px-8 md:h-[56px]">
           create your account
         </PillLink>

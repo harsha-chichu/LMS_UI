@@ -13,36 +13,18 @@ export function Bento() {
       <Reveal>
         <p className="text-[13px] text-brand md:text-[14px]">after every session</p>
         <h2 className="mt-3 max-w-[620px] text-[26px] leading-[1.1] font-semibold tracking-[-0.03em] text-balance md:text-[38px]">
-          not just a score. a plan for the next attempt.
+          fix how you say it, not just what you know.
         </h2>
         <p className="mt-4 max-w-[540px] text-[15px] leading-relaxed text-foreground/70 md:text-[16px]">
-          every session tells you what to fix, shows you how, and lets you prove you&apos;ve got it.
+          every session shows whether the answer got lost in the content or the delivery, then lets you say it again until it lands.
         </p>
       </Reveal>
 
       <div className="mt-8 grid gap-4 md:mt-12 md:grid-cols-2 lg:grid-cols-6 lg:gap-5">
         <Cell
           className="lg:col-span-3"
-          title="try again, watch the number move"
-          body="retry the same questions and see before → after, for the session and for every question in it."
-        >
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-            <ScoreRing score={68} size={116} />
-            <div>
-              <p className="text-[15px] text-subtle">
-                52 → <span className="font-medium text-foreground">68</span>
-              </p>
-              <p className="mt-1 text-[22px] leading-none font-medium text-brand">+16</p>
-              <p className="mt-1.5 text-[13px] text-subtle">vs the last try</p>
-            </div>
-          </div>
-        </Cell>
-
-        <Cell
-          className="lg:col-span-3"
-          delay={80}
-          title="how you said it counts too"
-          body="30% of the score is communication: clarity, pace, confidence and filler words."
+          title="how you said it counts"
+          body="30% of every score is delivery: clarity, pace, confidence and filler words, heard from your voice."
         >
           <div className="w-full space-y-3">
             {COMMUNICATION.map(([label, level]) => (
@@ -56,6 +38,24 @@ export function Bento() {
               </div>
             ))}
             <p className="pt-1 text-[13px] text-subtle">said &ldquo;um&rdquo; 4 times — try a short pause instead</p>
+          </div>
+        </Cell>
+
+        <Cell
+          className="lg:col-span-3"
+          delay={80}
+          title="say it again, hear the difference"
+          body="retry the same questions and see before → after, for the session and for every question in it."
+        >
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            <ScoreRing score={68} size={116} />
+            <div>
+              <p className="text-[15px] text-subtle">
+                52 → <span className="font-medium text-foreground">68</span>
+              </p>
+              <p className="mt-1 text-[22px] leading-none font-medium text-brand">+16</p>
+              <p className="mt-1.5 text-[13px] text-subtle">vs the last try</p>
+            </div>
           </div>
         </Cell>
 
