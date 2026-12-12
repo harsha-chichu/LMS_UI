@@ -39,7 +39,7 @@ export function LoginForm() {
           setError(null);
           const { error: err } = await getSupabase().auth.signInWithPassword({ email, password });
           if (err) {
-            setError(friendlyAuthError(err.message));
+            setError(friendlyAuthError(err));
             setPending(false);
             return;
           }

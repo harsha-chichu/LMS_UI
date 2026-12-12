@@ -297,7 +297,7 @@ function ChangePasswordForm({ onDone }: { onDone: () => void }) {
         setPending(true);
         const { error: err } = await getSupabase().auth.updateUser({ password });
         if (err) {
-          setError(friendlyAuthError(err.message));
+          setError(friendlyAuthError(err));
           setPending(false);
         } else {
           onDone();

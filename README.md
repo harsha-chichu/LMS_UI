@@ -78,7 +78,8 @@ Set them in `.env.local` locally and in Vercel → Settings → Environment Vari
    - site URL: `https://beeprep.dev` (`http://localhost:3000` for a local-only project)
    - redirect URLs: `https://beeprep.dev/**` and `http://localhost:3000/**`
 4. **Authentication → Providers → Google:** enable it, then paste the client id and secret from Google Cloud. The authorised redirect URI is `https://<project>.supabase.co/auth/v1/callback`. On the Google consent screen (Google Auth Platform → Branding), set the home page to `https://beeprep.dev`, the privacy policy to `https://beeprep.dev/privacy`, the terms to `https://beeprep.dev/terms`, and add `beeprep.dev` under authorised domains. Then publish the app (Audience → Publish app); while it's in Testing, only listed test users can sign in.
-5. **For `/admin`:** follow "Admin dashboard → Setup" below (2FA and the health-check schedule).
+5. **Authentication → Emails → SMTP settings:** turn on custom SMTP. Supabase's built-in mailer is for testing only: it sends just a few emails an hour, and only to your Supabase team's addresses, so sign-up confirmations and password resets fail for real users. With Resend: host `smtp.resend.com`, port `465`, username `resend`, password = a Resend API key, sender = an address on your Resend-verified domain (same as `EMAIL_FROM`).
+6. **For `/admin`:** follow "Admin dashboard → Setup" below (2FA and the health-check schedule).
 
 ## How it works
 
@@ -186,6 +187,7 @@ Plus `/login`, `/signup`, `/forgot-password`, `/reset-password`. Everything exce
 | Answers "not scored" | The eval agent and Claude both failed at the time (the reason is on the session in `/admin/sessions`) | Fix the cause, then use **re-score** on the session |
 | No "suggested answer" in a report, mostly on questions with follow-ups | The eval agent returned a score without one. Fixed in `preppy_eval_agent`, where the suggested answer is now required | Redeploy the agent. For existing reports, go to `/admin/sessions` → "missing suggested answers" → **add suggested answers** (scores don't change) |
 | No alerts arrive | The scheduled check isn't running | Set `CRON_SECRET`, run the `cron.schedule` block from `0015` once, then check `select status_code, created from net._http_response order by created desc limit 5;` (401 = wrong secret, 503 = not set or not redeployed, 404 = wrong URL) |
+| "send reset link" or sign-up says "we couldn't send the email" or "something went wrong" | Supabase couldn't send the email. The browser console shows the raw error (`[auth] 500 … Error sending recovery email`), and so does Supabase → Logs → Auth | Set up custom SMTP ("One-time Supabase setup", step 5). If it's already set up, check the SMTP password (Resend API key) and that the sender's domain is verified |
 | `/admin-mfa` can't show a QR code | TOTP is off in Supabase | Supabase → Authentication → Multi-factor → enable authenticator app (TOTP). It's free; only SMS is paid |
 | Locked out of `/admin` (lost authenticator) | 2FA is required | Temporarily set `ADMIN_MFA_REQUIRED=false`, redeploy, set up 2FA again, then remove it |
 | A page in `/admin` shows "This page couldn't load" | A server error | `/admin/errors` lists it with the stack trace, and so do the Vercel logs |

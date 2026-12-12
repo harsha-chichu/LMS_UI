@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Check, ChevronLeft } from "lucide-react";
 import { useState, type ComponentProps, type ReactNode } from "react";
 import { Logo } from "@/components/brand/Logo";
+import { friendlyAuthError } from "@/lib/auth-errors";
 import { PASSWORD_RULES } from "@/lib/credentials";
 import { getSupabase } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
@@ -95,7 +96,7 @@ export function GoogleButton({ next }: { next: string }) {
             options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
           });
           if (err) {
-            setError(friendlyAuthError(err.message));
+            setError(friendlyAuthError(err));
             setPending(false);
           }
         }}
@@ -137,23 +138,5 @@ export function PasswordChecklist({ password }: { password: string }) {
   );
 }
 
-/** Supabase messages are sentence-case and sometimes cryptic; keep the product voice. */
-export function friendlyAuthError(message: string) {
-  const m = message.toLowerCase();
-  if (m.includes("invalid login")) return "that email and password don't match.";
-  if (m.includes("email not confirmed")) return "confirm your email first — check your inbox for the link.";
-  if (m.includes("already registered")) return "an account with that email already exists — log in instead.";
-  if (m.includes("provider is not enabled")) return "google sign-in isn't set up yet — use email for now.";
-  if (m.includes("rate limit")) return "too many attempts — wait a minute and try again.";
-  if (m.includes("pwned") || m.includes("known to be weak") || m.includes("easy to guess"))
-    return "that password has shown up in a data breach — pick a different one.";
-  if (m.includes("password should contain") || m.includes("password should be at least"))
-    return "that password is too weak — use upper and lowercase letters, a number and a symbol.";
-  if (m.includes("same as the old") || m.includes("different from the old")) return "pick a password you haven't used here before.";
-  if (m.includes("password")) return m;
-  if (m.includes("email") && (m.includes("invalid") || m.includes("not authorized") || m.includes("validate")))
-    return "enter a valid email address, like you@example.com.";
-  return "something went wrong — try again.";
-}
-
+export { friendlyAuthError };
 export { safeNext } from "@/lib/redirect";
