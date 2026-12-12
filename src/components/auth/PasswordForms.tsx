@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { AuthField, AuthShell, FormError, PasswordChecklist, friendlyAuthError } from "@/components/auth/parts";
+import { AuthField, AuthShell, FormError, PasswordChecklist, friendlyAuthError, safeNext } from "@/components/auth/parts";
 import { passwordProblem } from "@/lib/credentials";
 import { PillButton } from "@/components/common/PillButton";
 import { getSupabase } from "@/lib/supabase/client";
@@ -64,15 +64,29 @@ export function ForgotPasswordForm() {
   );
 }
 
-/** Reached from the reset email via /auth/callback, which signs the user in first. */
-export function ResetPasswordForm() {
+/**
+ * Reached from the reset email via /auth/callback, which signs the user in first.
+ * `finishSignup`: the last step for a free-trial user who signed up with email
+ * (Supabase only lets them set a password once the email is confirmed); then on to ?next=.
+ */
+export function ResetPasswordForm({ finishSignup = false }: { finishSignup?: boolean }) {
   const router = useRouter();
+  const params = useSearchParams();
+  const done = finishSignup ? safeNext(params.get("next")) : "/setup";
   const [password, setPassword] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   return (
-    <AuthShell back="/setup" title="set a new password" subtitle="choose something you haven't used here before.">
+    <AuthShell
+      back="/setup"
+      title={finishSignup ? "choose a password" : "set a new password"}
+      subtitle={
+        finishSignup
+          ? "your email is confirmed. last step: a password, so you can log in from anywhere."
+          : "choose something you haven't used here before."
+      }
+    >
       <form
         className="space-y-5"
         onSubmit={async (e) => {
@@ -87,12 +101,13 @@ export function ResetPasswordForm() {
             setPending(false);
             return;
           }
-          router.replace("/setup");
+          router.replace(done);
+          router.refresh();
         }}
       >
         <AuthField
           id="password"
-          label="new password"
+          label={finishSignup ? "password" : "new password"}
           type="password"
           autoComplete="new-password"
           placeholder="create a strong password"

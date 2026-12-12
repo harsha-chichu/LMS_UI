@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { BudgetForm, RateLimitsForm } from "@/components/admin/ConfigForms";
+import { BudgetForm, FreeSessionsForm, PlansForm, RateLimitsForm } from "@/components/admin/ConfigForms";
 import { SettingToggle } from "@/components/admin/SettingToggle";
 import { KpiGrid, KpiTile, PageHeader, Panel, Skeleton, Status, Table, Td, TextLink, Tr } from "@/components/admin/ui";
 import { pingAgent } from "@/lib/agent/client";
@@ -12,6 +12,7 @@ import { requireAdminPage } from "@/lib/admin/guard";
 import { nowMs } from "@/lib/admin/range";
 import type { BudgetSetting } from "@/lib/admin/session-block";
 import { getSpendToday } from "@/lib/admin/spend";
+import { formatInr, parseFreeSessions, parsePlans } from "@/lib/billing/plans";
 import { LIMIT_LABELS, LIMIT_NAMES, type LimitName, resolveLimit } from "@/lib/limits";
 
 export const metadata: Metadata = { title: "system" };
@@ -34,6 +35,9 @@ const ENV_VARS = [
   ["ALERT_EMAILS", "who gets alert emails (else ADMIN_EMAILS)", false],
   ["ALERT_WEBHOOK_URL", "Slack or Discord channel for alerts", false],
   ["NEXT_PUBLIC_APP_URL", "links in emails and alerts", false],
+  ["RAZORPAY_KEY_ID", "payments: Razorpay key id", false],
+  ["RAZORPAY_KEY_SECRET", "payments: Razorpay key secret", false],
+  ["RAZORPAY_WEBHOOK_SECRET", "payments: webhook signature (passes for closed tabs)", false],
 ] as const;
 
 export default function SystemPage() {
@@ -53,7 +57,7 @@ async function System() {
     pingAgent(),
     getAppSettings(),
     rpc<RateRow[]>("lms_admin_rate_limit_top", { p_limit: 20 }).catch(() => [] as RateRow[]),
-    db().from("lms_app_settings").select("key, value").in("key", ["rate_limits", "budget"]),
+    db().from("lms_app_settings").select("key, value").in("key", ["rate_limits", "budget", "plans", "free_sessions"]),
     getSpendToday().catch(() => null),
     // The newest Claude call says more than "a key is set": it shows whether Claude accepts it.
     db().from("lms_usage_events").select("ok, error, created_at").eq("kind", "claude").order("created_at", { ascending: false }).limit(1).maybeSingle(),
@@ -66,6 +70,8 @@ async function System() {
       : Boolean(process.env[name]);
   const configured = (extra.data?.find((r) => r.key === "rate_limits")?.value ?? {}) as Partial<Record<string, number>>;
   const budget = (extra.data?.find((r) => r.key === "budget")?.value ?? {}) as BudgetSetting;
+  const plans = parsePlans(extra.data?.find((r) => r.key === "plans")?.value);
+  const free = parseFreeSessions(extra.data?.find((r) => r.key === "free_sessions")?.value);
   const limitOf = (bucket: string) =>
     (LIMIT_NAMES as string[]).includes(bucket) ? resolveLimit(bucket as LimitName, "", configured, []) : Infinity;
   const atLimit = rate.filter((r) => r.count >= limitOf(r.bucket));
@@ -200,6 +206,40 @@ async function System() {
               </Table>
             )}
             <p className="mt-3 text-[12px] text-faint">Give one user a temporary exception from their page in users.</p>
+          </Panel>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+          <Panel title="plans" note={isSet("RAZORPAY_KEY_ID") && isSet("RAZORPAY_KEY_SECRET") ? "razorpay keys set" : "razorpay keys missing: payments are off"}>
+            {canWrite ? (
+              <PlansForm plans={plans} />
+            ) : (
+              <Table head={["pass", "price", "days"]}>
+                {plans.map((p) => (
+                  <Tr key={p.id}>
+                    <Td>{p.label}</Td>
+                    <Td className="tabular-nums">{formatInr(p.pricePaise)}</Td>
+                    <Td className="tabular-nums">{p.days}</Td>
+                  </Tr>
+                ))}
+              </Table>
+            )}
+            <p className="mt-3 text-[12px] text-faint">
+              New prices apply to new checkouts within a minute; a pass already bought keeps what was paid for. Admins and support never hit the paywall.
+            </p>
+          </Panel>
+
+          <Panel title="free sessions" note="a session counts when it starts, unless closed with no answers">
+            {canWrite ? (
+              <FreeSessionsForm free={free} />
+            ) : (
+              <p className="text-[13px]">
+                {free.anonymous} without an account, {free.after_signup} more after signing up
+              </p>
+            )}
+            <p className="mt-3 text-[12px] text-faint">
+              Accounts get both numbers in total, whether or not they tried first. Give one user a pass from their page in users.
+            </p>
           </Panel>
         </div>
 

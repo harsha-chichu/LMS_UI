@@ -22,6 +22,7 @@ export default function robots(): MetadataRoute.Robots {
         "/settings",
         "/friends",
         "/reset-password",
+        "/finish-signup",
       ],
     },
     sitemap: `${SITE_URL}/sitemap.xml`,

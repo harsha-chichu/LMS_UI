@@ -1,7 +1,8 @@
 import { after } from "next/server";
 import { SESSION_BLOCK_KEYS, activeBudget, newSessionBlock } from "@/lib/admin/session-block";
 import { getSpendToday } from "@/lib/admin/spend";
-import { requireUser } from "@/lib/auth";
+import { isAnonymous, requireUser } from "@/lib/auth";
+import { type SessionAccess, insertSessionGuarded, paywallResponse, sessionAccess } from "@/lib/billing/access";
 import { practiceRequestSchema, savedTestRequestSchema, sessionConfigSchema } from "@/lib/llm/schemas";
 import { type Attempt, PRACTICE_COUNT, unsolvedQuestionIds } from "@/lib/mastery";
 import { pickQuestions } from "@/lib/questions/pick";
@@ -32,6 +33,17 @@ export async function POST(request: Request) {
   const blocked = newSessionBlock(settings, spent);
   if (blocked) return Response.json({ error: blocked }, { status: 503 });
 
+  // The paywall: one free session without an account, more after signing up,
+  // then a pass (migration 0020). Checked before any questions are picked; the
+  // insert checks again, so a race for the last free session can't be won twice.
+  let access: SessionAccess;
+  try {
+    access = await sessionAccess(user);
+  } catch (err) {
+    return errorResponse(err);
+  }
+  if (!access.allowed) return paywallResponse(access);
+
   const body: unknown = await request.json().catch(() => null);
   // Taken atomically in Postgres, so parallel requests can't all slip under the limit.
   // The retry / practice / saved paths take it only once the request is known to be valid.
@@ -57,13 +69,9 @@ export async function POST(request: Request) {
 
       // Remember which session this repeats, so its report can show before / after.
       const config: SessionConfig = { ...(prev.config as SessionConfig), retryOf };
-      const { data, error } = await getSupabaseAdmin()
-        .from("lms_sessions")
-        .insert({ user_id: user.id, config, questions: prev.questions, results: [] })
-        .select("id")
-        .single();
-      if (error) throw error;
-      return Response.json({ id: data.id, config, questions: prev.questions });
+      const id = await insertSessionGuarded(user, access, config, prev.questions);
+      if (!id) return paywallResponse(access);
+      return Response.json({ id, config, questions: prev.questions });
     } catch (err) {
       return errorResponse(err);
     }
@@ -108,13 +116,9 @@ export async function POST(request: Request) {
         mode,
         practice: true,
       };
-      const { data, error } = await getSupabaseAdmin()
-        .from("lms_sessions")
-        .insert({ user_id: user.id, config, questions, results: [] })
-        .select("id")
-        .single();
-      if (error) throw error;
-      return Response.json({ id: data.id, config, questions });
+      const id = await insertSessionGuarded(user, access, config, questions);
+      if (!id) return paywallResponse(access);
+      return Response.json({ id, config, questions });
     } catch (err) {
       return errorResponse(err);
     }
@@ -167,13 +171,9 @@ export async function POST(request: Request) {
         mode,
         saved: true,
       };
-      const { data, error } = await getSupabaseAdmin()
-        .from("lms_sessions")
-        .insert({ user_id: user.id, config, questions, results: [] })
-        .select("id")
-        .single();
-      if (error) throw error;
-      return Response.json({ id: data.id, config, questions });
+      const id = await insertSessionGuarded(user, access, config, questions);
+      if (!id) return paywallResponse(access);
+      return Response.json({ id, config, questions });
     } catch (err) {
       return errorResponse(err);
     }
@@ -195,19 +195,15 @@ export async function POST(request: Request) {
     if (!allowed) return limitReached();
 
     // Users can't write sessions themselves (migration 0004), so the insert uses the service role.
-    const { data, error } = await getSupabaseAdmin()
-      .from("lms_sessions")
-      .insert({ user_id: user.id, config, questions, results: [] })
-      .select("id")
-      .single();
-    if (error) throw error;
+    const id = await insertSessionGuarded(user, access, config, questions);
+    if (!id) return paywallResponse(access);
     timer.mark("insert");
 
     // Remember the last-used settings as the user's defaults, keeping other
     // preferences (e.g. the accent colour). Topics are remembered per domain.
     // Not needed for the session itself, so it runs after the response.
-    // (The row always exists: created on sign-up, or backfilled by the migration.)
-    after(async () => {
+    // Trial users have no profile row until they sign up (migration 0020), so there's nothing to keep.
+    if (!isAnonymous(user)) after(async () => {
       const db = getSupabaseAdmin();
       const { data: profile } = await db.from("lms_profiles").select("preferences").eq("id", user.id).maybeSingle();
       const prev = (profile?.preferences ?? {}) as Partial<Preferences>;
@@ -221,7 +217,7 @@ export async function POST(request: Request) {
       if (error) console.error("[sessions] saving preferences failed:", error.message);
     });
 
-    return Response.json({ id: data.id, questions }, { headers: { "Server-Timing": timer.header() } });
+    return Response.json({ id, questions }, { headers: { "Server-Timing": timer.header() } });
   } catch (err) {
     return errorResponse(err);
   }

@@ -2,6 +2,7 @@
 
 import { Keyboard, Mic } from "lucide-react";
 import { Suspense, useState } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { BeeArrival } from "@/components/brand/BeeArrival";
 import { Logo } from "@/components/brand/Logo";
@@ -14,6 +15,7 @@ import { UserCluster } from "@/components/common/UserBits";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useSpeechSupported } from "@/hooks/useSpeechRecognition";
 import { useStartSession } from "@/hooks/useStartSession";
+import { formatPassEnd, useBillingStatus } from "@/lib/billing/client";
 import { TopicPicker } from "@/components/setup/TopicPicker";
 import { DIFFICULTIES, DIFFICULTY_HINT, DOMAINS, MAX_TOPICS, QUESTION_COUNTS, TOPICS } from "@/lib/constants";
 import { useCompletedSessions, useProfile } from "@/lib/data";
@@ -33,15 +35,23 @@ export function SetupScreen() {
         <BeeArrival>
           <Logo />
         </BeeArrival>
-        {user && activity && <UserCluster name={user.name} avatarUrl={user.avatarUrl} streak={currentStreak(activity)} />}
+        {user?.anonymous ? (
+          <Link href="/signup" className="text-[14px] text-brand hover:brightness-110">
+            sign up
+          </Link>
+        ) : (
+          user && activity && <UserCluster name={user.name} avatarUrl={user.avatarUrl} streak={currentStreak(activity)} />
+        )}
       </header>
 
       <div className="mt-4 md:mt-6">
         <h1 className="text-[26px] font-semibold tracking-tight md:text-[28px]">
-          let&apos;s practice{user ? `, ${user.name}` : ""}
+          let&apos;s practice{user && !user.anonymous ? `, ${user.name}` : ""}
         </h1>
         <p className="mt-2 text-[15px] leading-relaxed text-foreground/70">
-          answer out loud, get follow-ups when you need them, and a score out of 100 at the end.
+          {user?.anonymous
+            ? "your first session is free, no account needed. answer out loud, get follow-ups, and a score out of 100 at the end."
+            : "answer out loud, get follow-ups when you need them, and a score out of 100 at the end."}
         </p>
       </div>
 
@@ -189,9 +199,32 @@ function SetupForm({ initial }: { initial: Preferences }) {
         <PillButton size="lg" arrow={!pending} onClick={start} disabled={pending}>
           {pending ? "preparing your questions…" : "start session"}
         </PillButton>
+        <SessionsLeft />
       </div>
     </>
   );
+}
+
+/** Under the start button: free sessions left, or until when a pass lasts. */
+function SessionsLeft() {
+  const { data: status } = useBillingStatus();
+  if (!status || status.staff) return null;
+  let text: React.ReactNode;
+  if (status.passEndsAt) text = `unlimited sessions until ${formatPassEnd(status.passEndsAt)}`;
+  else if (status.anonymous) text = status.freeLeft ? "free trial · no account needed" : null;
+  else if (status.freeLeft)
+    text = `${status.freeLeft} of ${status.freeTotal} free ${status.freeTotal === 1 ? "session" : "sessions"} left`;
+  else
+    text = (
+      <>
+        free sessions used ·{" "}
+        <Link href="/plans" className="text-brand hover:brightness-110">
+          see plans
+        </Link>
+      </>
+    );
+  if (!text) return null;
+  return <p className="mt-3 text-center text-[13px] text-subtle">{text}</p>;
 }
 
 function Row({

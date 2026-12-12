@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ActionButton } from "@/components/admin/actions";
+import { GrantPassForm } from "@/components/admin/GrantPassForm";
 import { LimitOverrideForm } from "@/components/admin/LimitOverrideForm";
+import { formatInr, parseFreeSessions } from "@/lib/billing/plans";
 import { LIMIT_LABELS, LIMIT_NAMES, LIMITS } from "@/lib/limits";
 import { Badge, Facts, KpiGrid, KpiTile, PageHeader, Panel, Skeleton, Table, Td, TextLink, Tr } from "@/components/admin/ui";
 import { domainShort } from "@/lib/constants";
@@ -31,7 +33,7 @@ async function UserDetail({ params }: { params: PageProps<"/admin/users/[id]">["
   if (!isUuid(id)) notFound();
 
   const supabase = db();
-  const [profileRes, authRows, sessionsRes, feedbackRes, attemptsRes, savedRes, friendsRes, usageRes, overridesRes] = await Promise.all([
+  const [profileRes, authRows, sessionsRes, feedbackRes, attemptsRes, savedRes, friendsRes, usageRes, overridesRes, passesRes, paymentsRes, billingUsage, freeRes] = await Promise.all([
     supabase.from("lms_profiles").select("id, name, role, suspended_at, suspended_reason, created_at, preferences").eq("id", id).maybeSingle(),
     rpc<{ email: string; last_sign_in_at: string | null; created_at: string }[]>("lms_admin_user_email", { p_id: id }),
     supabase
@@ -55,7 +57,32 @@ async function UserDetail({ params }: { params: PageProps<"/admin/users/[id]">["
       .select("bucket, max_count, expires_at")
       .eq("user_id", id)
       .gt("expires_at", new Date(nowMs()).toISOString()),
+    supabase.from("lms_passes").select("id, plan_id, starts_at, ends_at, note, granted_by").eq("user_id", id).order("starts_at", { ascending: false }).limit(20),
+    supabase
+      .from("lms_payments")
+      .select("id, plan_id, amount_paise, status, razorpay_order_id, razorpay_payment_id, error, created_at, paid_at")
+      .eq("user_id", id)
+      .order("created_at", { ascending: false })
+      .limit(20),
+    rpc<{ used: number; pass_ends_at: string | null }[]>("lms_billing_usage", { p_user: id }).catch(() => []),
+    supabase.from("lms_app_settings").select("value").eq("key", "free_sessions").maybeSingle(),
   ]);
+  const passes = (passesRes.data ?? []) as { id: string; plan_id: string; starts_at: string; ends_at: string; note: string | null; granted_by: string | null }[];
+  const payments = (paymentsRes.data ?? []) as {
+    id: string;
+    plan_id: string;
+    amount_paise: number;
+    status: string;
+    razorpay_order_id: string;
+    razorpay_payment_id: string | null;
+    error: string | null;
+    created_at: string;
+    paid_at: string | null;
+  }[];
+  const freeSessions = parseFreeSessions(freeRes.data?.value);
+  const freeTotal = freeSessions.anonymous + freeSessions.after_signup;
+  const counted = billingUsage[0]?.used ?? null;
+  const passEndsAt = billingUsage[0]?.pass_ends_at ?? null;
   const overrides = (overridesRes.data ?? []) as { bucket: string; max_count: number; expires_at: string }[];
   for (const r of [profileRes, sessionsRes, feedbackRes, attemptsRes, savedRes, friendsRes, usageRes]) {
     if (r.error) throw new Error(r.error.message);
@@ -239,6 +266,54 @@ async function UserDetail({ params }: { params: PageProps<"/admin/users/[id]">["
           {canWrite && (
             <div className="mt-4 border-t border-line pt-4">
               <LimitOverrideForm userId={id} />
+            </div>
+          )}
+        </Panel>
+
+        <Panel
+          title="plan"
+          note={passEndsAt ? `unlimited until ${fmtDateTime(passEndsAt)}` : counted == null ? "migration 0020 not run" : `${Math.min(counted, freeTotal)} of ${freeTotal} free sessions used`}
+        >
+          <Table head={["pass", "from", "to", "how"]} empty={!passes.length}>
+            {passes.map((p) => (
+              <Tr key={p.id}>
+                <Td>{p.plan_id}</Td>
+                <Td className="whitespace-nowrap">{fmtDateTime(p.starts_at)}</Td>
+                <Td className="whitespace-nowrap">{fmtDateTime(p.ends_at)}</Td>
+                <Td>{p.granted_by ? `granted${p.note ? `: ${p.note}` : ""}` : "paid"}</Td>
+              </Tr>
+            ))}
+          </Table>
+          {payments.length > 0 && (
+            <div className="mt-4">
+              <Table head={["payment", "amount", "status", "razorpay", "created"]}>
+                {payments.map((p) => (
+                  <Tr key={p.id}>
+                    <Td>{p.plan_id}</Td>
+                    <Td className="tabular-nums">{formatInr(p.amount_paise)}</Td>
+                    <Td>
+                      <Badge tone={p.status === "paid" ? "brand" : "muted"}>{p.status}</Badge>
+                      {p.error && <span className="ml-2 text-[12px] text-subtle">{p.error}</span>}
+                    </Td>
+                    <Td>
+                      <code className="text-[12px]">{p.razorpay_payment_id ?? p.razorpay_order_id}</code>
+                    </Td>
+                    <Td className="whitespace-nowrap">{fmtDateTime(p.created_at)}</Td>
+                  </Tr>
+                ))}
+              </Table>
+            </div>
+          )}
+          {canWrite && (
+            <div className="mt-4 border-t border-line pt-4">
+              <GrantPassForm userId={id} />
+              {passEndsAt && (
+                <div className="mt-3">
+                  <ActionButton url={`${base}/pass`} method="DELETE" confirm="end this user's pass now? refunds are done in the Razorpay dashboard.">
+                    end pass now
+                  </ActionButton>
+                </div>
+              )}
             </div>
           )}
         </Panel>

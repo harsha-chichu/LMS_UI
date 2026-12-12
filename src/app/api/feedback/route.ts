@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { logServerError } from "@/lib/admin/errors";
-import { requireUser } from "@/lib/auth";
+import { requireMember } from "@/lib/auth";
 import { rateLimited, takeRateLimit } from "@/lib/rate-limit";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 
@@ -14,7 +14,7 @@ const feedbackSchema = z.object({
 
 /** Stores private product feedback. Rows are only reviewable in Supabase. */
 export async function POST(request: Request) {
-  const auth = await requireUser();
+  const auth = await requireMember();
   if (!auth.ok) return auth.response;
 
   const parsed = feedbackSchema.safeParse(await request.json().catch(() => null));

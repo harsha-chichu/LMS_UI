@@ -79,7 +79,8 @@ export function OrDivider() {
   );
 }
 
-export function GoogleButton({ next }: { next: string }) {
+/** `link`: on sign-up, a free-trial user links Google to the same user instead of signing in as someone new. */
+export function GoogleButton({ next, link = false }: { next: string; link?: boolean }) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -91,10 +92,13 @@ export function GoogleButton({ next }: { next: string }) {
         onClick={async () => {
           setPending(true);
           setError(null);
-          const { error: err } = await getSupabase().auth.signInWithOAuth({
-            provider: "google",
-            options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
-          });
+          const auth = getSupabase().auth;
+          const options = { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}` };
+          // If that Google account already has an account, /auth/callback sends them to log in.
+          const trial = link && (await auth.getSession()).data.session?.user.is_anonymous === true;
+          const { error: err } = trial
+            ? await auth.linkIdentity({ provider: "google", options })
+            : await auth.signInWithOAuth({ provider: "google", options });
           if (err) {
             setError(friendlyAuthError(err));
             setPending(false);

@@ -20,6 +20,7 @@ import { SkillRadar } from "@/components/report/SkillRadar";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { ANSWER_WEIGHT, COMMUNICATION_WEIGHT, domainShort } from "@/lib/constants";
 import { useStartSession } from "@/hooks/useStartSession";
+import { useBillingStatus } from "@/lib/billing/client";
 import { clearFreshReport, isFreshReport, reportCelebration } from "@/lib/celebrate";
 import { useAttempts, useCompletedSessions, useProfile, useSessionRow } from "@/lib/data";
 import { celebrateInHive } from "@/lib/hive-moment";
@@ -34,7 +35,9 @@ export function ReportView() {
   const { data: row, error, isLoading } = useSessionRow(id);
   // Opened from a profile tab: go back to that tab rather than the dashboard.
   const from = useSearchParams().get("from");
-  const backHref = from === "sessions" || from === "saved" ? `/profile?tab=${from}` : "/profile";
+  const { data: profile } = useProfile();
+  // A free-trial user has no profile yet; back goes to setup.
+  const backHref = profile?.anonymous ? "/setup" : from === "sessions" || from === "saved" ? `/profile?tab=${from}` : "/profile";
   // Just finished in this tab (SessionScreen marks it): celebrate once. The mark is used up, so reopening never does.
   const [fresh] = useState(() => isFreshReport(id));
   useEffect(() => {
@@ -244,9 +247,12 @@ export function ReportBody({
         ))}
       </Accordion>
 
+      {!friend && <TrialSignUp />}
+
       {!friend && (
         <div className="mx-auto mt-8 max-w-[520px]">
           <NextSteps sessionId={sessionId} />
+          <MembersOnly>
           <Link
             href="/profile?tab=progress"
             className="group mt-3 flex items-center gap-3 rounded-[18px] bg-surface px-5 py-4 transition-colors hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
@@ -265,6 +271,7 @@ export function ReportBody({
             />
           </Link>
           <FeedbackForm sessionId={sessionId} reportContext collapsible className="mt-3" />
+          </MembersOnly>
         </div>
       )}
     </ProfileColumn>
@@ -464,6 +471,31 @@ function MetricRow({ name, reading }: { name: string; reading: MetricReading }) 
           <span key={i} className={cn("h-1.5 rounded-full", i < reading.level ? "bg-brand" : "bg-track")} />
         ))}
       </dd>
+    </div>
+  );
+}
+
+/** Progress and feedback need an account; a free-trial user sees TrialSignUp instead. */
+function MembersOnly({ children }: { children: React.ReactNode }) {
+  const { data: profile } = useProfile();
+  return profile && !profile.anonymous ? children : null;
+}
+
+/** On a free-trial report: sign up to keep it and get more free sessions. */
+function TrialSignUp() {
+  const { data: profile } = useProfile();
+  const { data: status } = useBillingStatus();
+  if (!profile?.anonymous) return null;
+  const more = status?.afterSignup ?? 5;
+  return (
+    <div className="mx-auto mt-8 max-w-[520px] rounded-[18px] border border-brand/40 bg-brand/[0.06] px-5 py-5">
+      <p className="text-[17px] font-medium">keep this report</p>
+      <p className="mt-1.5 text-[14px] leading-relaxed text-foreground/75">
+        this was your free session. sign up to save it to your profile{more > 0 ? ` and get ${more} more sessions, free` : ""}.
+      </p>
+      <PillLink href={`/signup?${new URLSearchParams({ next: "/setup" })}`} arrow className="mt-4 h-11 px-6">
+        sign up free
+      </PillLink>
     </div>
   );
 }

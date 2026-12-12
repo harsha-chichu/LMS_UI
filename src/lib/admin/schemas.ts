@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { DOMAIN_VALUES } from "@/types";
+import { freeSessionsSchema, plansSettingSchema } from "@/lib/billing/plans";
 
 export const domainSchema = z.enum(DOMAIN_VALUES);
 export const difficultySchema = z.enum(["easy", "medium", "hard"]);
@@ -83,8 +84,11 @@ export const configSchema = z.discriminatedUnion("key", [
       speechToken: nonNegInt.optional(),
       answer: nonNegInt.optional(),
       feedback: nonNegInt.optional(),
+      checkout: nonNegInt.optional(),
     }),
   }),
+  z.object({ key: z.literal("plans"), value: plansSettingSchema }),
+  z.object({ key: z.literal("free_sessions"), value: freeSessionsSchema }),
   z.object({
     key: z.literal("welcome"),
     value: z
@@ -98,8 +102,13 @@ export const configSchema = z.discriminatedUnion("key", [
   }),
 ]);
 
+export const grantPassSchema = z.object({
+  days: z.number().int().min(1).max(366),
+  note: z.string().trim().max(200).optional(),
+});
+
 export const limitOverrideSchema = z.object({
-  bucket: z.enum(["session", "speechToken", "answer", "feedback"]),
+  bucket: z.enum(["session", "speechToken", "answer", "feedback", "checkout"]),
   maxCount: nonNegInt,
   hours: z.number().int().min(1).max(24 * 90),
 });

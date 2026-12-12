@@ -1,10 +1,10 @@
 import { logServerError } from "@/lib/admin/errors";
-import { requireUser } from "@/lib/auth";
+import { requireMember } from "@/lib/auth";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 
 /** The user closed the welcome popup: don't show it again. */
 export async function POST() {
-  const auth = await requireUser();
+  const auth = await requireMember();
   if (!auth.ok) return auth.response;
 
   const { error } = await getSupabaseAdmin()

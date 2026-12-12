@@ -12,6 +12,7 @@ import { Avatar } from "@/components/common/UserBits";
 import { AccentPicker } from "@/components/profile/AccentPicker";
 import { FeedbackForm } from "@/components/feedback/FeedbackForm";
 import { EmailPrefs } from "@/components/settings/EmailPrefs";
+import { PlanSection } from "@/components/settings/PlanSection";
 import { useSpeechSupported } from "@/hooks/useSpeechRecognition";
 import { DIFFICULTIES } from "@/lib/constants";
 import { passwordProblem } from "@/lib/credentials";
@@ -61,6 +62,7 @@ export function SettingsView() {
         <AccentPicker profile={profile} />
       </Section>
 
+      <PlanSection />
       <EmailPrefs userId={profile.id} />
       <AdminLink />
       <AccountSection profile={profile} />

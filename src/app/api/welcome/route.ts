@@ -1,6 +1,6 @@
 import { after } from "next/server";
 import { logServerError } from "@/lib/admin/errors";
-import { requireUser } from "@/lib/auth";
+import { requireMember } from "@/lib/auth";
 import { personalize, shouldShowWelcome, welcomeTitle } from "@/lib/welcome";
 import { announceSignup, claimSignup, getWelcomeSetting } from "@/lib/welcome-server";
 
@@ -10,7 +10,7 @@ import { announceSignup, claimSignup, getWelcomeSetting } from "@/lib/welcome-se
  * welcome email (after the response). Returns the note while it's unread.
  */
 export async function POST() {
-  const auth = await requireUser();
+  const auth = await requireMember();
   if (!auth.ok) return auth.response;
 
   try {

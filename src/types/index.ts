@@ -277,6 +277,8 @@ export interface Profile {
   id: string;
   name: string;
   email: string;
+  /** A free-trial user: signed in without an account (no profile row yet). */
+  anonymous: boolean;
   /** Public URL of the uploaded photo; null shows the letter avatar. */
   avatarUrl: string | null;
   preferences: Preferences;

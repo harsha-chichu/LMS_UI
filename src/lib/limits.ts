@@ -14,6 +14,8 @@ export const LIMITS = {
   /** Answers and skips: 10 questions × (1 answer + 2 follow-ups) per session, with room for retries. */
   answer: { limit: 300, windowSec: HOUR },
   feedback: { limit: 20, windowSec: DAY },
+  /** Razorpay orders: far above honest use (a few tries at paying). */
+  checkout: { limit: 20, windowSec: HOUR },
 } as const;
 
 export type LimitName = keyof typeof LIMITS;
@@ -24,6 +26,7 @@ export const LIMIT_LABELS: Record<LimitName, string> = {
   speechToken: "transcription tokens per hour",
   answer: "answers per hour",
   feedback: "feedback messages per day",
+  checkout: "checkouts per hour",
 };
 
 export type Override = { user_id: string; bucket: string; max_count: number; expires_at: string };

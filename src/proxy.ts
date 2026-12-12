@@ -4,8 +4,11 @@ import { safeNext } from "@/lib/redirect";
 import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase/env";
 
 // /admin is only checked for sign-in here; the admin check itself runs on the server for every page and API.
-const PROTECTED = ["/setup", "/session", "/report", "/profile", "/settings", "/friends", "/reset-password", "/admin", "/admin-mfa"];
+const PROTECTED = ["/setup", "/session", "/report", "/profile", "/settings", "/friends", "/reset-password", "/finish-signup", "/admin", "/admin-mfa"];
 const AUTH_ONLY_SIGNED_OUT = ["/login", "/signup"];
+// Free-trial users (anonymous sign-in, no account yet) may only practise: these
+// need an account, so they're sent to sign up. /login and /signup stay open to them.
+const MEMBERS_ONLY = ["/profile", "/settings", "/friends", "/reset-password", "/finish-signup", "/admin", "/admin-mfa"];
 
 const matches = (path: string, prefixes: string[]) =>
   prefixes.some((p) => path === p || path.startsWith(`${p}/`));
@@ -37,6 +40,7 @@ export async function proxy(request: NextRequest) {
   // getClaims() verifies the JWT; don't trust getSession() here.
   const { data } = await supabase.auth.getClaims();
   const signedIn = Boolean(data?.claims?.sub);
+  const anonymous = signedIn && data?.claims?.is_anonymous === true;
   const path = request.nextUrl.pathname;
 
   if (!signedIn && matches(path, PROTECTED)) {
@@ -46,7 +50,14 @@ export async function proxy(request: NextRequest) {
     return redirectWithCookies(url, response);
   }
 
-  if (signedIn && matches(path, AUTH_ONLY_SIGNED_OUT)) {
+  if (anonymous && matches(path, MEMBERS_ONLY)) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/signup";
+    url.search = `?next=${encodeURIComponent(path + request.nextUrl.search)}`;
+    return redirectWithCookies(url, response);
+  }
+
+  if (signedIn && !anonymous && matches(path, AUTH_ONLY_SIGNED_OUT)) {
     // Already signed in: go where the link meant to (?next=), else /setup.
     const url = new URL(safeNext(request.nextUrl.searchParams.get("next")), request.nextUrl.origin);
     return redirectWithCookies(url, response);

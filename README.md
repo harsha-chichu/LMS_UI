@@ -65,13 +65,16 @@ Set them in `.env.local` locally and in Vercel → Settings → Environment Vari
 | `ALERT_EMAILS` | optional | who gets alert emails | alerts go to `ADMIN_EMAILS` |
 | `ALERT_WEBHOOK_URL` | optional | Slack or Discord channel for alerts | no chat alerts |
 | `NEXT_PUBLIC_APP_URL` | optional | links in emails and alerts | relative links |
+| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | for payments | Razorpay orders and checkout (test keys `rzp_test_…` first) | the paywall still shows after the free sessions, but buying is off |
+| `RAZORPAY_WEBHOOK_SECRET` | for payments | checks Razorpay webhooks, which add the pass when a buyer closes the tab before checkout reports back | passes only come from checkout's own callback |
 
 ## One-time Supabase setup
-1. **SQL editor:** run every file in `supabase/migrations/`, in order (`0001` … `0017`).
+1. **SQL editor:** run every file in `supabase/migrations/`, in order (`0001` … `0020`).
    - The early ones create profiles, sessions, the question bank and their policies.
    - `0014` and `0015` add the admin dashboard.
    - `0016` adds new sign-up alerts and the welcome note.
    - `0017` adds alerts for admin sign-ins and new admin authenticators.
+   - `0020` adds the free trial and paid passes (see "Free sessions and plans").
    - Existing tables are untouched.
 2. **Service key:** copy the service_role key into `SUPABASE_SERVICE_ROLE_KEY`.
 3. **Authentication → URL configuration:**
@@ -80,6 +83,7 @@ Set them in `.env.local` locally and in Vercel → Settings → Environment Vari
 4. **Authentication → Providers → Google:** enable it, then paste the client id and secret from Google Cloud. The authorised redirect URI is `https://<project>.supabase.co/auth/v1/callback`. On the Google consent screen (Google Auth Platform → Branding), set the home page to `https://beeprep.dev`, the privacy policy to `https://beeprep.dev/privacy`, the terms to `https://beeprep.dev/terms`, and add `beeprep.dev` under authorised domains. Then publish the app (Audience → Publish app); while it's in Testing, only listed test users can sign in.
 5. **Authentication → Emails → SMTP settings:** turn on custom SMTP. Supabase's built-in mailer is for testing only: it sends just a few emails an hour, and only to your Supabase team's addresses, so sign-up confirmations and password resets fail for real users. With Resend: host `smtp.resend.com`, port `465`, username `resend`, password = a Resend API key, sender = an address on your Resend-verified domain (same as `EMAIL_FROM`).
 6. **For `/admin`:** follow "Admin dashboard → Setup" below (2FA and the health-check schedule).
+7. **For the free trial:** Authentication → Sign In / Providers → turn on **Allow anonymous sign-ins**, and **Allow manual linking** (so a trial user can sign up with Google and keep their session). Under Authentication → Rate limits, keep anonymous sign-ins low (e.g. 10 an hour per IP): each one is a free session.
 
 ## How it works
 
@@ -105,7 +109,7 @@ More details:
 - The session summary also comes from the agent first, then Claude, then a plain fallback text.
 - The report weights answers 70% and communication 30%. With recorded audio, the agent's grammar, pronunciation, fluency and clarity scores are blended into communication.
 - The agent keeps state in memory. Restarting it mid-session drops in-flight evaluations; the fallback covers them.
-- API routes require a signed-in user. Routes that cost money are rate-limited per user (defaults in `src/lib/limits.ts`, editable in `/admin/system`): 30 sessions a day, 120 transcription tokens and 300 answers an hour, 20 feedback messages a day. Counters live in Postgres (`lms_rate_limit`) and are taken atomically.
+- API routes require a signed-in user. Routes that cost money are rate-limited per user (defaults in `src/lib/limits.ts`, editable in `/admin/system`): 30 sessions a day, 120 transcription tokens and 300 answers an hour, 20 feedback messages a day, 20 checkouts an hour. A free-trial (anonymous) sign-in counts as signed in for practising. Counters live in Postgres (`lms_rate_limit`) and are taken atomically.
 - Saving an answer is a compare-and-set on that question (`lms_save_result_guarded`). A double submit or a second tab gets a 409 instead of overwriting the first answer.
 - Users can read their own sessions but not write them. Only the API routes write them, with the service-role key, so scores on the friends leaderboard can't be edited from the browser.
 - New sessions can be blocked by maintenance mode, "pause new sessions" or the daily AI budget (all in `/admin/system`). Everything else keeps working.
@@ -124,6 +128,28 @@ CI (`.github/workflows/ci.yml`) runs all of these on every pull request, plus `n
 **Region:** API routes run in Vercel's Seoul region (`icn1`, set in `vercel.json`), next to the Supabase project (ap-northeast-2). Each answer makes several sequential Supabase calls plus one to the eval agent (Singapore), so a far-away region adds a round trip to each. Move it if the database moves.
 
 **Deploying a new migration:** run it in Supabase *before* deploying the code that uses it. Without `0014` and `0015`, the app keeps working, but `/admin` shows errors, and usage and server errors aren't recorded. Without `0016`, new users get no welcome note and you get no sign-up alerts.
+
+## Free sessions and plans
+
+- **Without an account:** one free session. The landing page's "try a free session" signs the visitor in anonymously (a Supabase anonymous user, `is_anonymous`) and opens setup. They can practise and see the report; profile, friends, settings and feedback ask them to sign up (`src/proxy.ts`, `requireMember` in `src/lib/auth.ts`).
+- **After signing up:** 5 more, so 6 in all. Signing up converts the same user (`updateUser` with the email, then a password at `/finish-signup` once it's confirmed; `linkIdentity` for Google), so the trial session and its report stay theirs. Someone who signs up without trying first also gets 6. A trial user who logs in to an existing account instead leaves the trial session behind.
+- **Then:** starting a session answers `402` and the app shows the plans: a **1 week** and a **1 month** pass, unlimited sessions for that long (the 30-a-day rate limit still applies). A pass is a one-time Razorpay payment and never renews; buying another while one is running adds it on after.
+- **What counts:** a session counts when it starts, except one closed with no answer or skip. Admins and support never hit the paywall.
+- **Settings:** prices, pass lengths and the two free-session numbers are in `/admin/system` (defaults in `src/lib/billing/plans.ts`: ₹99 a week, ₹299 a month, 1 + 5 free). `/admin/users/[id]` shows a user's passes and payments and can grant a pass or end one (refunds themselves happen in the Razorpay dashboard). `/admin` shows trials, trial → sign-up, revenue and active passes.
+- **How it's enforced:** `POST /api/sessions` checks before picking questions, then inserts through `lms_create_session_guarded`, which re-checks under a per-user lock, so two tabs can't both take the last free session. Trial users have no `lms_profiles` row until they sign up, which keeps them out of user counts, the funnel and email audiences.
+
+**Payments (Razorpay Orders + Standard Checkout):**
+1. `POST /api/billing/orders` creates an order at the server's price and a `lms_payments` row.
+2. The browser opens Razorpay Checkout (`src/lib/billing/client.ts`).
+3. On success, `POST /api/billing/verify` checks the signature (HMAC of `order_id|payment_id`) and calls `lms_activate_pass`.
+4. `POST /api/billing/webhook` does the same for `payment.captured` / `order.paid` (and records `payment.failed`), so a closed tab still gets its pass. Activation is idempotent: whichever arrives first adds the pass.
+
+**Razorpay setup:**
+1. Dashboard → Account & Settings → API keys: put the key id and secret in `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` (test mode first).
+2. Dashboard → Webhooks → add `https://beeprep.dev/api/billing/webhook` with events `payment.captured`, `order.paid` and `payment.failed`, and a secret; put it in `RAZORPAY_WEBHOOK_SECRET`.
+3. Payment capture: automatic (Account & Settings → Payment capture).
+4. Test with Razorpay's test cards or UPI `success@razorpay`, then switch to live keys and a live webhook.
+5. Going live, Razorpay reviews the site: it needs the terms, privacy policy, a contact address and a refund and cancellation policy on `beeprep.dev`. `/plans` lists the prices.
 
 ## Admin dashboard (`/admin`)
 
@@ -147,7 +173,7 @@ CI (`.github/workflows/ci.yml`) runs all of these on every pull request, plus `n
 | `/admin/ai` | Claude, eval agent and Deepgram calls, failures and latency per operation; estimated Claude cost (`src/lib/admin/pricing.ts`); agent vs fallback vs not-scored share; score distribution |
 | `/admin/errors` | Server errors grouped by kind (count, users affected, first/last seen, recent stack traces). Recorded from API routes and from `src/instrumentation.ts` for anything uncaught |
 | `/admin/alerts` | Open alerts and history, thresholds, delivery status, "send test alert". The 10-minute check alerts on AI failure rate, eval agent down, stuck sessions, new kinds of error and budget (80% / 100%), and again when each recovers (one message per incident) |
-| `/admin/system` | Live checks, configuration, DB size, busiest rate-limit buckets. Switches: **maintenance mode** (banner + no new sessions), **pause new sessions**. **Daily AI budget**: new sessions pause once today's estimated Claude spend reaches it. **Rate limits** editable without a deploy |
+| `/admin/system` | Live checks, configuration, DB size, busiest rate-limit buckets, **plan prices** and **free sessions**. Switches: **maintenance mode** (banner + no new sessions), **pause new sessions**. **Daily AI budget**: new sessions pause once today's estimated Claude spend reaches it. **Rate limits** editable without a deploy |
 | `/admin/users` | Search, sort, CSV export. Detail page: stats, sessions, feedback, AI usage; suspend, roles (admin / support), temporary rate-limit override, reset progress, delete account, JSON data export |
 | `/admin/sessions` | Filter by status (including stuck, "has unscored answers" and "missing suggested answers"), domain and level. Viewer with every answer, follow-up, evaluation, suggested answer and scoring error. **Add suggested answers** where the scorer left them out (score and feedback stay the same). **Re-score** unscored answers with the eval agent, Claude as backup (rebuilds the report and per-question stats); force-abandon stuck sessions |
 | `/admin/feedback` | Inbox with new / triaged / resolved status, private notes, CSV export |
@@ -170,6 +196,7 @@ CI (`.github/workflows/ci.yml`) runs all of these on every pull request, plus `n
 | Route | What it is |
 |---|---|
 | `/` | Landing |
+| `/plans` | Free sessions and the passes; buy one when signed in |
 | `/setup` | Session setup |
 | `/session/[id]` | Listening · follow-up · text mode (resumes after refresh) |
 | `/report/[id]` | Final report: per question, what worked / to improve, then your answer next to the suggested answer |
@@ -177,7 +204,7 @@ CI (`.github/workflows/ci.yml`) runs all of these on every pull request, plus `n
 | `/admin/*` | Admin dashboard (see above) |
 | `/admin-mfa` | Two-factor sign-in for admins |
 
-Plus `/login`, `/signup`, `/forgot-password`, `/reset-password`. Everything except the landing page and auth screens requires sign-in (`src/proxy.ts`).
+Plus `/login`, `/signup`, `/finish-signup`, `/forgot-password`, `/reset-password`. Everything except the landing page, `/plans`, the question pages and auth screens requires sign-in (`src/proxy.ts`); a free-trial user may open `/setup`, `/session` and `/report` only.
 
 ## Troubleshooting
 
@@ -210,6 +237,7 @@ src/
 ├─ hooks/                  speech recognition, audio recorder, session state machine, timer
 ├─ lib/
 │  ├─ admin/               guard (roles, 2FA), audit log, usage + error logging, alerts, budget, CSV, dashboard queries
+│  ├─ billing/             free sessions + paywall rule, plans, Razorpay orders and signatures, checkout
 │  ├─ agent/               HTTP client + mapping for the eval agent
 │  ├─ sessions/            per-question scoring engine (agent → Claude), re-scoring, persistence
 │  ├─ llm/                 Claude client, prompts, schemas
