@@ -25,7 +25,7 @@ export function LoginForm() {
       footer={
         <p className="text-[15px] text-foreground/80">
           new here?{" "}
-          <Link href="/signup" className="text-brand hover:brightness-110">
+          <Link href={params.has("next") ? `/signup?${new URLSearchParams({ next })}` : "/signup"} className="text-brand hover:brightness-110">
             create an account
           </Link>
         </p>

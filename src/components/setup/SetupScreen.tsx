@@ -1,7 +1,8 @@
 "use client";
 
 import { Keyboard, Mic } from "lucide-react";
-import { useState } from "react";
+import { Suspense, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { BeeArrival } from "@/components/brand/BeeArrival";
 import { Logo } from "@/components/brand/Logo";
 import { MicCheck } from "@/components/setup/MicCheck";
@@ -45,20 +46,40 @@ export function SetupScreen() {
       </div>
 
       {/* Form state is seeded from saved preferences, so wait for them. */}
-      {prefs ? <SetupForm initial={prefs} /> : <div className="flex-1" />}
+      {prefs ? (
+        <Suspense fallback={<div className="flex-1" />}>
+          <SetupForm initial={prefs} />
+        </Suspense>
+      ) : (
+        <div className="flex-1" />
+      )}
     </AppColumn>
   );
 }
 
+/**
+ * A domain and topic picked before arriving, from ?domain=…&topic=… (the
+ * public question pages link here). Anything not in the lists is ignored.
+ */
+function usePreset(): { domain: Domain; topics: string[] } | null {
+  const params = useSearchParams();
+  const domain = DOMAINS.find((d) => d.value === params.get("domain"))?.value;
+  if (!domain) return null;
+  const topic = params.get("topic");
+  const options: readonly string[] = TOPICS[domain];
+  return { domain, topics: topic && options.includes(topic) ? [topic] : [] };
+}
+
 function SetupForm({ initial }: { initial: Preferences }) {
   const speechSupported = useSpeechSupported();
-  const [config, setConfig] = useState<SessionConfig>({
-    domain: initial.domain,
+  const preset = usePreset();
+  const [config, setConfig] = useState<SessionConfig>(() => ({
+    domain: preset?.domain ?? initial.domain,
     difficulty: initial.difficulty,
     count: initial.count,
     mode: initial.mode,
-    topics: initial.topicsByDomain?.[initial.domain] ?? [],
-  });
+    topics: preset ? preset.topics : (initial.topicsByDomain?.[initial.domain] ?? []),
+  }));
   const { start: startSession, pending, error } = useStartSession();
 
   const mode = speechSupported ? config.mode : "text";

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import {
   AuthField,
@@ -11,6 +11,7 @@ import {
   OrDivider,
   PasswordChecklist,
   friendlyAuthError,
+  safeNext,
 } from "@/components/auth/parts";
 import { PillButton } from "@/components/common/PillButton";
 import { emailProblem, normalizeEmail, passwordProblem } from "@/lib/credentials";
@@ -18,6 +19,10 @@ import { getSupabase } from "@/lib/supabase/client";
 
 export function SignupForm() {
   const router = useRouter();
+  // Where to land after signing up: a page that sent them here (a question page's "practise these"), or /setup.
+  const params = useSearchParams();
+  const next = safeNext(params.get("next"));
+  const loginHref = params.has("next") ? `/login?${new URLSearchParams({ next })}` : "/login";
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -33,7 +38,7 @@ export function SignupForm() {
         footer={
           <p className="text-[15px] text-foreground/80">
             already confirmed?{" "}
-            <Link href="/login" className="text-brand hover:brightness-110">
+            <Link href={loginHref} className="text-brand hover:brightness-110">
               log in
             </Link>
           </p>
@@ -54,7 +59,7 @@ export function SignupForm() {
         <>
           <p className="text-[15px] text-foreground/80">
             already have an account?{" "}
-            <Link href="/login" className="text-brand hover:brightness-110">
+            <Link href={loginHref} className="text-brand hover:brightness-110">
               log in
             </Link>
           </p>
@@ -85,7 +90,7 @@ export function SignupForm() {
             password,
             options: {
               data: { name: name.trim() },
-              emailRedirectTo: `${window.location.origin}/auth/callback?next=/setup`,
+              emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`,
             },
           });
           if (err) {
@@ -99,7 +104,7 @@ export function SignupForm() {
             setPending(false);
             return;
           }
-          router.replace("/setup");
+          router.replace(next);
           router.refresh();
         }}
       >
@@ -140,7 +145,7 @@ export function SignupForm() {
         </PillButton>
       </form>
       <OrDivider />
-      <GoogleButton next="/setup" />
+      <GoogleButton next={next} />
     </AuthShell>
   );
 }

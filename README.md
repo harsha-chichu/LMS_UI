@@ -22,6 +22,8 @@ Puns stay on brand moments (landing, logo, milestones, celebrations, the hive); 
 
 For search engines: `src/app/robots.ts` keeps crawlers out of the signed-in app, `src/app/sitemap.ts` lists the public pages (add new ones there), and the landing page carries structured data (site name, logo, the FAQ) and a canonical link to `https://beeprep.dev`.
 
+**Public question pages** (`/interview-questions`, then one per domain and one per topic, about 50 pages) show the question bank to search engines and visitors. They list active questions with source `seed` (the curated ones and those added in `/admin/questions`), never ones Claude generated mid-session, and refresh daily (`src/lib/questions/public.ts`). Each domain's search phrase, intro and the topic phrases live in `src/lib/questions/catalog.ts`. "practise these" goes to sign-up and then setup with that domain and topic picked (`/setup?domain=…&topic=…`). The build needs `SUPABASE_SERVICE_ROLE_KEY` to fill them; without it the topic pages are empty and return not found.
+
 Older internal names stay on purpose: `lms_*` tables and functions, the `lms-accent` storage key (so saved colours survive), the repo names and past migrations.
 
 ## Run it
