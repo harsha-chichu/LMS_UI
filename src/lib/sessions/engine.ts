@@ -12,7 +12,14 @@ import {
 import { agentDomain, toEvaluation, toNarrative, toSummaryRequest } from "@/lib/agent/map";
 import { decideFollowUp, evaluateAnswer, writeNarrative } from "@/lib/llm/service";
 import { emptyResult as blank, pendingFollowUp } from "@/lib/sessions/progress";
-import { buildReport, plainNarrative, type ReportHistory, type ReportNarrative } from "@/lib/scoring";
+import {
+  buildReport,
+  emptyNarrative,
+  hasAnswers,
+  plainNarrative,
+  type ReportHistory,
+  type ReportNarrative,
+} from "@/lib/scoring";
 import { computeSpeechMetrics } from "@/lib/speech-metrics";
 import type { QuestionResult, Report, SessionConfig, SessionRow, Turn } from "@/types";
 
@@ -370,12 +377,15 @@ export async function finalize(
 
   const turns = results.flatMap((r) => [r.answer, ...r.followUps.map((f) => f.answer)]).filter((t): t is Turn => !!t);
   const metrics = computeSpeechMetrics(turns);
-  const narrative = await writeSummary({
-    domain: row.config.domain,
-    difficulty: row.config.difficulty,
-    results,
-    metrics,
-  });
+  // Nothing answered: no summary to write, and nothing to rate delivery on.
+  const narrative = hasAnswers(results)
+    ? await writeSummary({
+        domain: row.config.domain,
+        difficulty: row.config.difficulty,
+        results,
+        metrics,
+      })
+    : emptyNarrative();
   const report = buildReport({ id: row.id, config: row.config, results, metrics, narrative, history });
   return { results, report };
 }

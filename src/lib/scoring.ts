@@ -26,6 +26,22 @@ export interface ReportHistory {
   previousScores: Record<string, number | null>;
 }
 
+/** Used when nothing was answered: there is no answer or speech to rate, so nothing is asked of the LLM. */
+export function emptyNarrative(): ReportNarrative {
+  return {
+    summary: "you didn't answer any questions in this session — even a rough first answer earns points, so try one next time.",
+    strengths: [],
+    improvements: [],
+    clarity: { level: 0, label: "not rated" },
+    confidence: { level: 0, label: "not rated" },
+  };
+}
+
+/** True when the user answered at least one question or follow-up. */
+export function hasAnswers(results: QuestionResult[]): boolean {
+  return results.some((r) => r.answer || r.followUps.some((f) => f.answer));
+}
+
 /** Used when the LLM can't write the narrative. Level 0 readings aren't counted in the score. */
 export function plainNarrative(): ReportNarrative {
   return {
@@ -160,7 +176,9 @@ export function buildReport(input: {
   }
 
   // Nothing to rate communication on: the total is the answers score alone.
-  const measured = levels.length > 0 || comms.length > 0;
+  // With no answers at all, the narrative's clarity / confidence readings are
+  // about speech that never happened, so they don't count either.
+  const measured = hasAnswers(results) && (levels.length > 0 || comms.length > 0);
   const total = measured
     ? Math.round(answersScore * ANSWER_WEIGHT + communicationScore * COMMUNICATION_WEIGHT)
     : answersScore;
