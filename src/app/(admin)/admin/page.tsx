@@ -89,8 +89,11 @@ async function Overview({ searchParams }: { searchParams: PageProps<"/admin">["s
       .gte("created_at", from.toISOString())
       .filter("results", "cs", UNSCORED_RESULTS_FILTER),
     rpc<number>("lms_admin_new_error_groups", { p_since: new Date(nowMs() - 86_400_000).toISOString() }),
-    // Migration 0020; until it's run the billing tiles just don't show.
-    rpc<Billing>("lms_admin_billing", range).catch(() => null),
+    // Migration 0020. The trial and revenue tiles hide when this fails, so log why.
+    rpc<Billing>("lms_admin_billing", range).catch((err) => {
+      logServerError("admin-page", err, { route: "/admin", details: { query: "billing" } });
+      return null;
+    }),
   ]);
 
   // These two feed "needs attention"; a failure shouldn't break the page, but it shouldn't hide silently either.

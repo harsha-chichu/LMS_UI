@@ -38,7 +38,7 @@ async function Sessions({ searchParams }: { searchParams: PageProps<"/admin/sess
   const scanMissing = status === "nosuggest";
   let query = db()
     .from("lms_sessions")
-    .select("id, user_id, config, status, total, results, created_at, completed_at", { count: "exact" })
+    .select("id, user_id, config, status, total, results, created_at, completed_at, trial", { count: "exact" })
     .order("created_at", { ascending: false })
     .range(scanMissing ? 0 : (page - 1) * PAGE_SIZE, scanMissing ? SCAN_LIMIT - 1 : page * PAGE_SIZE - 1);
   if (scanMissing) {
@@ -65,6 +65,7 @@ async function Sessions({ searchParams }: { searchParams: PageProps<"/admin/sess
     results: QuestionResult[];
     created_at: string;
     completed_at: string | null;
+    trial: boolean | null;
   }[];
   const matching = scanMissing ? fetched.filter((r) => missingSuggestionIndexes(r.results ?? []).length > 0) : fetched;
   const rows = scanMissing ? matching.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE) : matching;
@@ -107,8 +108,18 @@ async function Sessions({ searchParams }: { searchParams: PageProps<"/admin/sess
                   <TextLink href={`/admin/sessions/${s.id}`}>{fmtDateTime(s.created_at)}</TextLink>
                 </Td>
                 <Td className="min-w-[12rem]">
-                  <TextLink href={`/admin/users/${s.user_id}`}>{who?.name || who?.email || s.user_id.slice(0, 8)}</TextLink>
+                  {who && !who.email ? (
+                    // A free-trial user who hasn't signed up: no profile, so no user page.
+                    <TextLink href={`/admin/sessions?user=${s.user_id}`}>trial user {s.user_id.slice(0, 8)}</TextLink>
+                  ) : (
+                    <TextLink href={`/admin/users/${s.user_id}`}>{who?.name || who?.email || s.user_id.slice(0, 8)}</TextLink>
+                  )}
                   {who?.email && <div className="text-[12px] text-subtle">{who.email}</div>}
+                  {s.trial && (
+                    <div className="mt-1">
+                      <Badge tone="muted">free trial</Badge>
+                    </div>
+                  )}
                 </Td>
                 <Td>{domainShort(s.config.domain)}</Td>
                 <Td>{s.config.difficulty}</Td>
