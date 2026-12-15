@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { HiveBackdrop } from "@/components/brand/HiveBackdrop";
 import { Bento } from "@/components/landing/Bento";
+import { LandingBee } from "@/components/landing/LandingBee";
 import {
   BeeWay,
   Domains,
@@ -76,7 +77,7 @@ export default function LandingPage() {
       />
       {/* Without scripts nothing would scroll into view, so show the sections outright. */}
       <noscript>
-        <style>{".reveal{opacity:1!important;transform:none!important}"}</style>
+        <style>{".reveal,.how-connector{opacity:1!important;transform:none!important}"}</style>
       </noscript>
       <HiveBackdrop />
       <div className="landing-glow pointer-events-none absolute inset-x-0 top-0 h-[720px]" aria-hidden />
@@ -96,6 +97,7 @@ export default function LandingPage() {
         </main>
         <Footer />
       </div>
+      <LandingBee />
     </div>
   );
 }

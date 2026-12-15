@@ -870,19 +870,19 @@
 
 /* ---- landing page (components/landing) ---- */
 
-/* The hero's bee (HeroBee.tsx): placed by script, shown once it has found its perch. Resting: slow bob, a flutter now and then. */
-.hero-bee {
+/* The landing page's bee (LandingBee.tsx): placed by script, shown once it has found its perch. Resting: slow bob, a flutter now and then. */
+.landing-bee {
   opacity: 0;
   transition: opacity 0.5s ease-out;
   will-change: transform;
 }
-.hero-bee[data-ready] {
+.landing-bee[data-ready] {
   opacity: 1;
 }
-.hero-bee[data-resting] .hero-bee-bob {
+.landing-bee[data-resting] .landing-bee-bob {
   animation: bee-bob 3.2s ease-in-out infinite;
 }
-.hero-bee[data-resting] .bee-wings {
+.landing-bee[data-resting] .bee-wings {
   animation: bee-wing-burst 4.8s linear infinite;
 }
 
@@ -913,6 +913,24 @@
   }
   .reveal[data-shown] {
     opacity: 1;
+    transform: none;
+  }
+}
+
+/* "how it works": the dashed trail between steps draws itself once the step has risen into view (sections.tsx). */
+@media (prefers-reduced-motion: no-preference) {
+  .how-connector {
+    transform: scaleY(0);
+    transform-origin: top;
+    transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.35s;
+  }
+  @media (min-width: 1024px) {
+    .how-connector {
+      transform: scaleX(0);
+      transform-origin: left;
+    }
+  }
+  .reveal[data-shown] .how-connector {
     transform: none;
   }
 }
