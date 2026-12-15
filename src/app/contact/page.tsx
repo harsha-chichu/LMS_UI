@@ -14,12 +14,11 @@ const link = "text-brand hover:brightness-110";
 
 export default function ContactPage() {
   return (
-    <LegalPage title="contact us" updated="13 december 2026">
+    <LegalPage title="contact us" updated="15 december 2026">
       <Section title="email">
         <p>{mail}</p>
         <p>we reply within 2 working days. write to us about:</p>
         <List>
-          <li>a payment, a pass that didn&apos;t appear, or a refund</li>
           <li>a problem with a session or your report</li>
           <li>deleting your account or your data</li>
           <li>anything else about {BRAND_NAME}</li>
@@ -29,11 +28,8 @@ export default function ContactPage() {
 
       <Section title="policies">
         <List>
-          <li><Link href="/refunds" className={link}>cancellation and refund policy</Link></li>
-          <li><Link href="/delivery" className={link}>delivery policy</Link></li>
           <li><Link href="/terms" className={link}>terms of use</Link></li>
           <li><Link href="/privacy" className={link}>privacy policy</Link></li>
-          <li><Link href="/plans" className={link}>plans and prices</Link></li>
         </List>
       </Section>
     </LegalPage>

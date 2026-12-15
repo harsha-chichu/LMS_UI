@@ -10,6 +10,7 @@ import { NavActions } from "@/components/landing/NavActions";
 import { Reveal } from "@/components/landing/Reveal";
 import { TryFreeCta } from "@/components/landing/TryFreeCta";
 import { TAGLINE } from "@/lib/brand";
+import { DEFAULT_TRIAL_SESSIONS } from "@/lib/trial/rules";
 import { DOMAINS, TOPICS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
@@ -387,10 +388,7 @@ export function FinalCta() {
         </p>
         <TryFreeCta className="mt-8 h-[52px] px-8 md:h-[56px]">try a free session</TryFreeCta>
         <p className="mt-4 text-[14px] text-subtle">
-          first one&apos;s free, no account.{" "}
-          <Link href="/plans" className="text-brand hover:brightness-110">
-            see plans
-          </Link>
+          your first {DEFAULT_TRIAL_SESSIONS} are free with no account. sign up free for unlimited.
         </p>
       </Reveal>
     </section>
@@ -403,10 +401,8 @@ export function Footer() {
       <Logo className="text-[17px]" />
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-subtle">
         <Link href="/interview-questions" className="hover:text-foreground">interview questions</Link>
-        <Link href="/plans" className="hover:text-foreground">plans</Link>
         <Link href="/privacy" className="hover:text-foreground">privacy</Link>
         <Link href="/terms" className="hover:text-foreground">terms</Link>
-        <Link href="/refunds" className="hover:text-foreground">refunds</Link>
         <Link href="/contact" className="hover:text-foreground">contact</Link>
         <span className="hidden sm:inline">{TAGLINE}</span>
       </div>

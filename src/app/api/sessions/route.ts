@@ -2,7 +2,7 @@ import { after } from "next/server";
 import { SESSION_BLOCK_KEYS, activeBudget, newSessionBlock } from "@/lib/admin/session-block";
 import { getSpendToday } from "@/lib/admin/spend";
 import { isAnonymous, requireUser } from "@/lib/auth";
-import { type SessionAccess, insertSessionGuarded, paywallResponse, sessionAccess } from "@/lib/billing/access";
+import { type SessionAccess, insertSessionGuarded, sessionAccess, signUpRequiredResponse } from "@/lib/trial/access";
 import { practiceRequestSchema, savedTestRequestSchema, sessionConfigSchema } from "@/lib/llm/schemas";
 import { type Attempt, PRACTICE_COUNT, unsolvedQuestionIds } from "@/lib/mastery";
 import { pickQuestions } from "@/lib/questions/pick";
@@ -33,8 +33,8 @@ export async function POST(request: Request) {
   const blocked = newSessionBlock(settings, spent);
   if (blocked) return Response.json({ error: blocked }, { status: 503 });
 
-  // The paywall: one free session without an account, more after signing up,
-  // then a pass (migration 0020). Checked before any questions are picked; the
+  // The free trial: a few sessions without an account, then a free sign-up for
+  // unlimited ones (src/lib/trial). Checked before any questions are picked; the
   // insert checks again, so a race for the last free session can't be won twice.
   let access: SessionAccess;
   try {
@@ -42,7 +42,7 @@ export async function POST(request: Request) {
   } catch (err) {
     return errorResponse(err);
   }
-  if (!access.allowed) return paywallResponse(access);
+  if (!access.allowed) return signUpRequiredResponse();
 
   const body: unknown = await request.json().catch(() => null);
   // Taken atomically in Postgres, so parallel requests can't all slip under the limit.
@@ -70,7 +70,7 @@ export async function POST(request: Request) {
       // Remember which session this repeats, so its report can show before / after.
       const config: SessionConfig = { ...(prev.config as SessionConfig), retryOf };
       const id = await insertSessionGuarded(user, access, config, prev.questions);
-      if (!id) return paywallResponse(access);
+      if (!id) return signUpRequiredResponse();
       return Response.json({ id, config, questions: prev.questions });
     } catch (err) {
       return errorResponse(err);
@@ -117,7 +117,7 @@ export async function POST(request: Request) {
         practice: true,
       };
       const id = await insertSessionGuarded(user, access, config, questions);
-      if (!id) return paywallResponse(access);
+      if (!id) return signUpRequiredResponse();
       return Response.json({ id, config, questions });
     } catch (err) {
       return errorResponse(err);
@@ -172,7 +172,7 @@ export async function POST(request: Request) {
         saved: true,
       };
       const id = await insertSessionGuarded(user, access, config, questions);
-      if (!id) return paywallResponse(access);
+      if (!id) return signUpRequiredResponse();
       return Response.json({ id, config, questions });
     } catch (err) {
       return errorResponse(err);
@@ -196,7 +196,7 @@ export async function POST(request: Request) {
 
     // Users can't write sessions themselves (migration 0004), so the insert uses the service role.
     const id = await insertSessionGuarded(user, access, config, questions);
-    if (!id) return paywallResponse(access);
+    if (!id) return signUpRequiredResponse();
     timer.mark("insert");
 
     // Remember the last-used settings as the user's defaults, keeping other

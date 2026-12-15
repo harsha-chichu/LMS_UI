@@ -15,7 +15,7 @@ import { UserCluster } from "@/components/common/UserBits";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useSpeechSupported } from "@/hooks/useSpeechRecognition";
 import { useStartSession } from "@/hooks/useStartSession";
-import { formatPassEnd, useBillingStatus } from "@/lib/billing/client";
+import { useAccessStatus } from "@/lib/trial/client";
 import { TopicPicker } from "@/components/setup/TopicPicker";
 import { DIFFICULTIES, DIFFICULTY_HINT, DOMAINS, MAX_TOPICS, QUESTION_COUNTS, TOPICS } from "@/lib/constants";
 import { useCompletedSessions, useProfile } from "@/lib/data";
@@ -205,26 +205,19 @@ function SetupForm({ initial }: { initial: Preferences }) {
   );
 }
 
-/** Under the start button: free sessions left, or until when a pass lasts. */
+/** Under the start button, for a visitor without an account: free sessions left before signing up. */
 function SessionsLeft() {
-  const { data: status } = useBillingStatus();
-  if (!status || status.staff) return null;
-  let text: React.ReactNode;
-  if (status.passEndsAt) text = `unlimited sessions until ${formatPassEnd(status.passEndsAt)}`;
-  else if (status.anonymous) text = status.freeLeft ? "free trial · no account needed" : null;
-  else if (status.freeLeft)
-    text = `${status.freeLeft} of ${status.freeTotal} free ${status.freeTotal === 1 ? "session" : "sessions"} left`;
-  else
-    text = (
-      <>
-        free sessions used ·{" "}
-        <Link href="/plans" className="text-brand hover:brightness-110">
-          see plans
-        </Link>
-      </>
-    );
-  if (!text) return null;
-  return <p className="mt-3 text-center text-[13px] text-subtle">{text}</p>;
+  const { data: status } = useAccessStatus();
+  if (!status?.anonymous || status.trialTotal == null) return null;
+  const left = status.trialLeft ?? 0;
+  return (
+    <p className="mt-3 text-center text-[13px] text-subtle">
+      {left > 0 ? `${left} of ${status.trialTotal} free ${status.trialTotal === 1 ? "session" : "sessions"} left · no account needed · ` : "free sessions used · "}
+      <Link href="/signup?next=/setup" className="text-brand hover:brightness-110">
+        sign up free for unlimited
+      </Link>
+    </p>
+  );
 }
 
 function Row({
