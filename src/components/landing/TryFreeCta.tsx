@@ -5,7 +5,7 @@ import { useStartTrial } from "@/components/auth/TryFree";
 import { PillButton } from "@/components/common/PillButton";
 
 /**
- * The landing page's main button: straight into a free session, no account.
+ * The landing page's main button ("try for free"): straight into a free session, no account.
  * Someone already signed in just goes to setup.
  */
 export function TryFreeCta({ children, className, ...props }: ComponentProps<typeof PillButton>) {
