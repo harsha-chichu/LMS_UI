@@ -20,7 +20,6 @@ import { SkillRadar } from "@/components/report/SkillRadar";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { ANSWER_WEIGHT, COMMUNICATION_WEIGHT, domainShort } from "@/lib/constants";
 import { useStartSession } from "@/hooks/useStartSession";
-import { useBillingStatus } from "@/lib/billing/client";
 import { clearFreshReport, isFreshReport, reportCelebration } from "@/lib/celebrate";
 import { useAttempts, useCompletedSessions, useProfile, useSessionRow } from "@/lib/data";
 import { celebrateInHive } from "@/lib/hive-moment";
@@ -481,17 +480,15 @@ function MembersOnly({ children }: { children: React.ReactNode }) {
   return profile && !profile.anonymous ? children : null;
 }
 
-/** On a free-trial report: sign up to keep it and get more free sessions. */
+/** On a free-trial report: sign up to keep it and get unlimited sessions. */
 function TrialSignUp() {
   const { data: profile } = useProfile();
-  const { data: status } = useBillingStatus();
   if (!profile?.anonymous) return null;
-  const more = status?.afterSignup ?? 5;
   return (
     <div className="mx-auto mt-8 max-w-[520px] rounded-[18px] border border-brand/40 bg-brand/[0.06] px-5 py-5">
       <p className="text-[17px] font-medium">keep this report</p>
       <p className="mt-1.5 text-[14px] leading-relaxed text-foreground/75">
-        this was your free session. sign up to save it to your profile{more > 0 ? ` and get ${more} more sessions, free` : ""}.
+        this was a free trial session. sign up free to save it to your profile and get unlimited sessions.
       </p>
       <PillLink href={`/signup?${new URLSearchParams({ next: "/setup" })}`} arrow className="mt-4 h-11 px-6">
         sign up free

@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { HiveBackdrop } from "@/components/brand/HiveBackdrop";
 import { Logo } from "@/components/brand/Logo";
 
-/** Shell for the policy pages (privacy, terms, refunds, delivery, contact): logo, title, last-updated date, then sections. */
+/** Shell for the policy pages (privacy, terms, contact): logo, title, last-updated date, then sections. */
 export function LegalPage({ title, updated, children }: { title: string; updated: string; children: ReactNode }) {
   return (
     <div className="mx-auto flex w-full max-w-[680px] flex-1 flex-col px-5 md:px-0">
@@ -19,8 +19,6 @@ export function LegalPage({ title, updated, children }: { title: string; updated
           <Link href="/" className="hover:text-foreground">home</Link>
           <Link href="/privacy" className="hover:text-foreground">privacy</Link>
           <Link href="/terms" className="hover:text-foreground">terms</Link>
-          <Link href="/refunds" className="hover:text-foreground">refunds</Link>
-          <Link href="/delivery" className="hover:text-foreground">delivery</Link>
           <Link href="/contact" className="hover:text-foreground">contact</Link>
         </nav>
       </main>

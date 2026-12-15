@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { PaywallError, showPaywall } from "@/lib/billing/client";
+import { SignUpRequiredError, showSignUpPrompt } from "@/lib/trial/client";
 import { createSession, practiceSession, retrySession, savedTestSession } from "@/lib/data";
 import type { AnswerMode, Difficulty, Domain, SessionConfig } from "@/types";
 
@@ -11,8 +11,8 @@ import type { AnswerMode, Difficulty, Domain, SessionConfig } from "@/types";
  * navigation, and clears once the session screen has rendered — so a page kept
  * alive by cacheComponents isn't stuck on "preparing…" when the user comes back.
  *
- * When the free sessions are used up, the paywall opens (PaywallHost, in the app
- * layout); buying a pass there re-runs the start that hit it.
+ * When a visitor's free sessions are used up, the sign-up prompt opens
+ * (SignUpPromptHost, in the app layout).
  */
 export function useStartSession() {
   const router = useRouter();
@@ -41,8 +41,8 @@ export function useStartSession() {
         router.push(`/session/${id}`);
       });
     } catch (err) {
-      if (err instanceof PaywallError) {
-        void showPaywall({ reason: err.reason, again: () => open(create) });
+      if (err instanceof SignUpRequiredError) {
+        void showSignUpPrompt(true);
         setCreating(false);
         return;
       }
