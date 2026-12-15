@@ -917,20 +917,34 @@
   }
 }
 
-/* "how it works": the dashed trail between steps draws itself once the step has risen into view (sections.tsx). */
+/*
+ * "how it works" (HowItWorks.tsx): the pinned scroll story on desktops with
+ * room and motion allowed, the stack of cards everywhere else.
+ */
+.how-story {
+  display: none;
+}
+@media (min-width: 1024px) and (min-height: 680px) and (prefers-reduced-motion: no-preference) {
+  .how-story {
+    display: block;
+  }
+  .how-stack {
+    display: none;
+  }
+}
+/* Domain chips pop in one after another while their step is shown. */
 @media (prefers-reduced-motion: no-preference) {
-  .how-connector {
-    transform: scaleY(0);
-    transform-origin: top;
-    transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.35s;
+  .how-pop {
+    opacity: 0;
+    transform: translateY(6px) scale(0.85);
   }
-  @media (min-width: 1024px) {
-    .how-connector {
-      transform: scaleX(0);
-      transform-origin: left;
-    }
+  [data-active] > .how-pop {
+    animation: how-pop 0.45s cubic-bezier(0.2, 0.8, 0.2, 1.2) forwards;
   }
-  .reveal[data-shown] .how-connector {
+}
+@keyframes how-pop {
+  to {
+    opacity: 1;
     transform: none;
   }
 }
