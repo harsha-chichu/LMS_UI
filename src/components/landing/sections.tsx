@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, AudioLines, Droplet, Hexagon, Mic, Route, X } from "lucide-react";
+import { ArrowRight, AudioLines, Droplet, Hexagon, Route, X } from "lucide-react";
 import { HexMark, Logo } from "@/components/brand/Logo";
 import { BeeArrival } from "@/components/brand/BeeArrival";
 import { Faq } from "@/components/landing/Faq";
@@ -173,118 +173,6 @@ export function BeeWay() {
         ))}
       </ul>
     </section>
-  );
-}
-
-export function HowItWorks() {
-  return (
-    <section className={SECTION}>
-      <Reveal>
-        <p className={EYEBROW}>how it works</p>
-        <h2 className={H2}>pick a topic. say it. fix how it came out.</h2>
-      </Reveal>
-      <ol className={cn(GRID_GAP, "grid gap-6 lg:grid-cols-3 lg:gap-5")}>
-        <Step
-          n={1}
-          title="pick your domain"
-          body="seven domains at three difficulties, with 3 to 10 questions. narrow it to the topics you want, or let it lean towards your weakest."
-        >
-          <div className="flex flex-wrap gap-2">
-            {DOMAINS.map((d, i) => (
-              <span
-                key={d.value}
-                className={cn(
-                  "rounded-full border px-3 py-1 text-[13px]",
-                  i === 0 ? "border-brand bg-bubble text-brand" : "border-line text-foreground/70",
-                )}
-              >
-                {d.short}
-              </span>
-            ))}
-          </div>
-        </Step>
-        <Step
-          n={2}
-          delay={80}
-          title="say it like it's the real thing"
-          body="out loud by default, typing when you need it. fix anything misheard in the transcript before it's scored."
-        >
-          <div className="flex items-center gap-4">
-            <span className="relative inline-flex size-12 shrink-0 items-center justify-center">
-              <span className="absolute inset-0 animate-ring-pulse rounded-full border border-brand" />
-              <span className="relative inline-flex size-full items-center justify-center rounded-full bg-brand text-primary-foreground">
-                <Mic className="size-5" strokeWidth={1.75} />
-              </span>
-            </span>
-            <p className="text-[14px] leading-relaxed text-foreground/80">
-              &ldquo;so first i&apos;d look at the retrieval{" "}
-              <span className="whitespace-nowrap">
-                step
-                <span className="ml-0.5 inline-block h-[1em] w-[2px] translate-y-[2px] animate-caret bg-brand" />
-                &rdquo;
-              </span>
-            </p>
-          </div>
-        </Step>
-        <Step
-          n={3}
-          delay={160}
-          last
-          title="see what got lost"
-          body="a score out of 100, the points you missed, notes on how you said it, and the clear version to say next time."
-        >
-          <div className="w-full">
-            <p className="text-[28px] leading-none font-medium tabular-nums">
-              68<span className="text-[15px] text-subtle"> / 100</span>
-            </p>
-            <SplitBar className="mt-4" />
-          </div>
-        </Step>
-      </ol>
-    </section>
-  );
-}
-
-/**
- * One step: a hexagon number on a dashed honey trail that leads to the next
- * step (across on desktop, down on phones), then a card with the picture on
- * top, so every card's title starts at the same height.
- */
-function Step({
-  n,
-  title,
-  body,
-  children,
-  delay,
-  last,
-}: {
-  n: number;
-  title: string;
-  body: string;
-  children: React.ReactNode;
-  delay?: number;
-  last?: boolean;
-}) {
-  return (
-    <li className="min-w-0">
-      <Reveal delay={delay} className="flex h-full gap-4 lg:flex-col lg:gap-5">
-        <div className="flex shrink-0 flex-col items-center lg:flex-row" aria-hidden>
-          <span className="hex inline-flex h-10 w-[46px] shrink-0 items-center justify-center bg-brand text-[15px] font-semibold text-primary-foreground tabular-nums">
-            {n}
-          </span>
-          {!last && (
-            <span className="how-connector mt-2 -mb-6 w-0 flex-1 border-l-2 border-dashed border-brand/40 lg:mt-0 lg:-mr-5 lg:mb-0 lg:ml-3 lg:h-0 lg:w-auto lg:border-t-2 lg:border-l-0" />
-          )}
-        </div>
-        <div className="flex min-w-0 flex-1 flex-col rounded-3xl border border-line bg-surface/60 p-4 md:p-5">
-          <div className="flex min-h-[132px] items-center rounded-2xl border border-line/70 bg-background/40 px-4 py-4 lg:h-[156px]">
-            {children}
-          </div>
-          <h3 className="mt-5 text-[18px] font-medium md:text-[20px]">{title}</h3>
-          <p className="mt-2.5 text-[14px] leading-relaxed text-foreground/65 md:text-[15px]">{body}</p>
-        </div>
-      </Reveal>
-    </li>
   );
 }
 

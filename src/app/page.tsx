@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { HiveBackdrop } from "@/components/brand/HiveBackdrop";
 import { Bento } from "@/components/landing/Bento";
+import { HowItWorks } from "@/components/landing/HowItWorks";
 import { LandingBee } from "@/components/landing/LandingBee";
 import {
   BeeWay,
@@ -9,7 +10,6 @@ import {
   FinalCta,
   Footer,
   Hero,
-  HowItWorks,
   LandingNav,
   ReportCovers,
   Why,
@@ -69,7 +69,7 @@ const JSON_LD = {
 
 export default function LandingPage() {
   return (
-    <div className="relative overflow-x-hidden">
+    <div className="relative overflow-x-clip">
       {/* "<" escaped so the data can't close the script tag. */}
       <script
         type="application/ld+json"
@@ -77,7 +77,7 @@ export default function LandingPage() {
       />
       {/* Without scripts nothing would scroll into view, so show the sections outright. */}
       <noscript>
-        <style>{".reveal,.how-connector{opacity:1!important;transform:none!important}"}</style>
+        <style>{".reveal,.how-pop{opacity:1!important;transform:none!important}.how-story{display:none!important}.how-stack{display:block!important}"}</style>
       </noscript>
       <HiveBackdrop />
       <div className="landing-glow pointer-events-none absolute inset-x-0 top-0 h-[720px]" aria-hidden />
