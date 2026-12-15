@@ -2,29 +2,31 @@ import { COMB_GRID, CombHex, combCellClass, combStyle } from "@/components/brand
 import { QueenCrown } from "@/components/brand/Bee";
 import { QueenBee } from "@/components/brand/QueenBee";
 import { StreakFlame } from "@/components/common/StreakFlame";
+import { FeedbackPreview } from "@/components/landing/FeedbackPreview";
 import { Reveal } from "@/components/landing/Reveal";
+import { EYEBROW, GRID_GAP, H2, LEAD, SECTION } from "@/components/landing/styles";
 import { ScoreRing } from "@/components/report/ScoreRing";
 import { cn } from "@/lib/utils";
 
 /** What you get after the answer, shown with example data in the app's own visuals. */
 export function Bento() {
   return (
-    <section className="border-t border-line py-12 md:py-20">
+    <section className={SECTION}>
       <Reveal>
-        <p className="text-[13px] text-brand md:text-[14px]">after every session</p>
-        <h2 className="mt-3 max-w-[620px] text-[26px] leading-[1.1] font-semibold tracking-[-0.03em] text-balance md:text-[38px]">
-          fix how you say it, not just what you know.
-        </h2>
-        <p className="mt-4 max-w-[540px] text-[15px] leading-relaxed text-foreground/70 md:text-[16px]">
+        <p className={EYEBROW}>after every session</p>
+        <h2 className={cn(H2, "max-w-[620px]")}>fix how you say it, not just what you know.</h2>
+        <p className={cn(LEAD, "max-w-[540px]")}>
           every session shows whether the answer got lost in the content or the delivery, then lets you say it again until it lands.
         </p>
       </Reveal>
 
-      <div className="mt-8 grid gap-4 md:mt-12 md:grid-cols-2 lg:grid-cols-6 lg:gap-5">
+      <div className={cn(GRID_GAP, "grid gap-4 md:grid-cols-2 lg:grid-cols-6 lg:gap-5")}>
+        <ReportCell />
+
         <Cell
           className="lg:col-span-3"
           title="how you said it counts"
-          body="30% of every score is delivery: clarity, pace, confidence and filler words, heard from your voice."
+          body="clarity, pace, confidence and filler words, heard from your recording, not guessed from a transcript."
         >
           <div className="w-full space-y-3">
             {COMMUNICATION.map(([label, level]) => (
@@ -131,6 +133,57 @@ export function Bento() {
         </Cell>
       </div>
     </section>
+  );
+}
+
+/** The 70 / 30 split behind every session score. */
+function SplitBar({ className }: { className?: string }) {
+  return (
+    <div className={className}>
+      <div className="flex h-2 gap-1" aria-hidden>
+        <span className="w-[70%] rounded-full bg-brand" />
+        <span className="w-[30%] rounded-full bg-brand/40" />
+      </div>
+      <div className="mt-2 flex text-[12px] text-subtle md:text-[13px]">
+        <span className="w-[70%]">70% what you said</span>
+        <span className="w-[30%] whitespace-nowrap">30% how</span>
+      </div>
+    </div>
+  );
+}
+
+const COVERS = [
+  ["answers", "a score, strengths, gaps and a suggested answer per question"],
+  ["communication", "clarity, pace, filler words, grammar and fluency"],
+  ["summary", "what you do well and where points drop"],
+];
+
+/** The wide cell: the report itself, with one question opened up using the real report component. */
+function ReportCell() {
+  return (
+    <Reveal className="min-w-0 md:col-span-2 lg:col-span-6">
+      <article className="grid gap-8 rounded-3xl border border-line bg-surface/60 p-5 transition-colors hover:border-brand/40 md:p-8 lg:grid-cols-[1fr_1.1fr] lg:gap-12">
+        <div className="flex min-w-0 flex-col justify-center">
+          <h3 className="text-[22px] font-medium tracking-tight md:text-[26px]">the clear version of every answer</h3>
+          <p className="mt-3 max-w-[420px] text-[14px] leading-relaxed text-foreground/65 md:text-[15px]">
+            one page after every session. open any question to see what landed, what got lost, and how to say it next
+            time.
+          </p>
+          <SplitBar className="mt-7 max-w-[420px]" />
+          <dl className="mt-7 border-b border-line">
+            {COVERS.map(([term, desc]) => (
+              <div key={term} className="flex items-start justify-between gap-6 border-t border-line py-3.5">
+                <dt className="text-[14px] md:text-[15px]">{term}</dt>
+                <dd className="max-w-[66%] min-w-0 text-right text-[13px] text-foreground/65 md:text-[14px]">{desc}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <div className="mx-auto w-full max-w-[460px] min-w-0 lg:mr-0">
+          <FeedbackPreview />
+        </div>
+      </article>
+    </Reveal>
   );
 }
 

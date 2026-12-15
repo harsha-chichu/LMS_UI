@@ -3,21 +3,18 @@ import { ArrowRight, AudioLines, Droplet, Hexagon, Route, X } from "lucide-react
 import { HexMark, Logo } from "@/components/brand/Logo";
 import { BeeArrival } from "@/components/brand/BeeArrival";
 import { Faq } from "@/components/landing/Faq";
-import { FeedbackPreview } from "@/components/landing/FeedbackPreview";
 import { LiveDemo } from "@/components/landing/LiveDemo";
 import { NavActions } from "@/components/landing/NavActions";
 import { Reveal } from "@/components/landing/Reveal";
+import { EYEBROW, GRID_GAP, H2, LEAD, SECTION } from "@/components/landing/styles";
 import { TryFreeCta } from "@/components/landing/TryFreeCta";
 import { TAGLINE } from "@/lib/brand";
 import { DEFAULT_TRIAL_SESSIONS } from "@/lib/trial/rules";
 import { DOMAINS, TOPICS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
-const EYEBROW = "text-[13px] text-brand md:text-[14px]";
-const H2 = "mt-3 text-[26px] leading-[1.1] font-semibold tracking-[-0.03em] text-balance md:text-[38px]";
-const SECTION = "border-t border-line py-12 md:py-20";
-const GRID_GAP = "mt-8 md:mt-12";
-const LEAD = "mt-4 text-[15px] leading-relaxed text-foreground/70 md:text-[16px]";
+/** What the free trial gives, said the same way by both "try for free" buttons. */
+const TRIAL_NOTE = `your first ${DEFAULT_TRIAL_SESSIONS} sessions free · no sign-up`;
 
 export function LandingNav() {
   return (
@@ -34,40 +31,44 @@ export function LandingNav() {
 
 export function Hero() {
   return (
-    <section className="relative grid items-center gap-10 pt-4 pb-14 md:pt-8 md:pb-20 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
+    <section className="relative grid items-center gap-10 pt-6 pb-12 md:pt-10 md:pb-16 lg:grid-cols-[1.12fr_1fr] lg:gap-12">
       <div className="min-w-0">
-        <p className={EYEBROW}>practise out loud</p>
-        <h1 className="mt-5 text-[36px] leading-[1.02] font-semibold tracking-[-0.04em] text-balance sm:text-[48px] lg:text-[60px]">
-          knowing it isn&apos;t enough. <span className="whitespace-nowrap">saying it is.</span>{" "}
+        <p className={EYEBROW}>{TAGLINE}</p>
+        <h1 className="mt-5 text-[40px] leading-[1] font-semibold tracking-[-0.045em] text-balance sm:text-[52px] lg:text-[56px]">
+          you know the answer. <br className="hidden sm:inline" />
+          {/* Kept inline, not a block, so the bee's perch is the full stop rather than the line's far edge. */}
           <span className="text-brand-gradient" data-hero-perch>
-            {TAGLINE}
+            now say it out loud.
           </span>
         </h1>
-        <p className="mt-5 max-w-[520px] text-[15px] leading-relaxed text-foreground/70 md:text-[17px]">
-          answer real interview questions out loud. get the follow-up, then feedback on what you said and how you said
-          it.
+        <p className="mt-6 max-w-[480px] text-[16px] leading-relaxed text-foreground/70 md:text-[18px]">
+          real interview questions, answered by voice. a follow-up when you&apos;re vague, then feedback on what you
+          said and how you said it.
         </p>
-        <div className="mt-7 flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:gap-6">
+        {/* Phones: button, its note, then the link. Wider: button and link side by side, the note under both. */}
+        <div className="mt-8 grid justify-start justify-items-start gap-x-6 gap-y-3 sm:grid-cols-[auto_auto] sm:items-center">
           <TryFreeCta className="h-[52px] px-7 md:h-[56px] md:px-8" data-bee-land>
             try for free
           </TryFreeCta>
-          <span className="text-[14px] text-subtle">
-            no sign-up needed ·{" "}
-            <Link href="/login" className="hover:text-foreground">
-              i already have an account
-            </Link>
-          </span>
+          <Link
+            href="/login"
+            className="group order-last mt-2 inline-flex items-center gap-1.5 sm:order-none sm:col-start-2 sm:row-start-1 sm:mt-0 text-[15px] text-foreground/80 underline decoration-foreground/25 underline-offset-[6px] transition-colors hover:text-foreground hover:decoration-brand"
+          >
+            i have an account
+            <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
+          </Link>
+          <p className="text-[13px] text-subtle sm:col-span-2 sm:row-start-2">{TRIAL_NOTE}</p>
         </div>
-        <ul className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-subtle md:text-[14px]">
-          {["answer by voice", "filler words, pace & clarity", "follow-ups on thin answers", "the clear version of every answer"].map((fact) => (
-            <li key={fact} className="flex items-center gap-2">
+        <ul className="mt-9 flex flex-wrap gap-x-6 gap-y-2.5 border-t border-line pt-6 text-[13px] text-foreground/70 md:text-[14px] lg:flex-nowrap">
+          {["follow-ups on thin answers", "filler words & pace", "the answer to aim for"].map((fact) => (
+            <li key={fact} className="flex items-center gap-2 whitespace-nowrap">
               <HexMark className="size-2" />
               {fact}
             </li>
           ))}
         </ul>
       </div>
-      <div className="mx-auto w-full max-w-[440px] min-w-0 lg:ml-auto">
+      <div className="mx-auto w-full max-w-[460px] min-w-0 lg:mr-0 lg:ml-auto">
         <LiveDemo />
       </div>
     </section>
@@ -104,7 +105,7 @@ export function Why() {
           <li key={after}>
             <Reveal delay={i * 80} className="h-full">
               <div className="h-full rounded-3xl border border-line bg-surface/60 p-5 md:p-6">
-                <p className="flex items-center gap-2 text-[14px] text-subtle line-through decoration-faint">
+                <p className="flex items-center gap-2 text-[14px] text-faint line-through decoration-faint/70">
                   <X className="size-3.5 shrink-0" />
                   {before}
                 </p>
@@ -126,22 +127,22 @@ const BEE_WAY = [
   {
     Icon: AudioLines,
     title: "the waggle dance",
-    body: "a bee that finds flowers has to dance the directions to the hive. knowing the answer is half the job: 30% of your score is how you say it.",
+    body: "a bee that finds flowers still has to dance the way home. knowing is half the job; 30% of your score is how you say it.",
   },
   {
     Icon: Route,
     title: "practice flights",
-    body: "young bees fly short loops round the hive to learn the way before they ever forage. a mock interview is your practice flight.",
+    body: "young bees fly short loops round the hive before they ever forage. a mock interview is yours.",
   },
   {
     Icon: Hexagon,
     title: "one cell at a time",
-    body: "comb goes up cell by cell. a few questions a day and a streak you keep will beat a weekend of cramming.",
+    body: "comb goes up cell by cell. a few questions a day beats a weekend of cramming.",
   },
   {
     Icon: Droplet,
     title: "nectar into honey",
-    body: "nectar only becomes honey with work, and raw answers are the same. see what landed, what was missing and the answer to aim for, then try again.",
+    body: "raw answers, like nectar, need work. see what was missing, then say it again.",
   },
 ];
 
@@ -162,66 +163,16 @@ export function BeeWay() {
           <li key={title}>
             <Reveal delay={i * 80} className="h-full">
               <div className="h-full rounded-3xl border border-line bg-surface/60 p-5 md:p-6">
-                <span className="hex inline-flex h-12 w-14 items-center justify-center bg-brand text-primary-foreground">
-                  <Icon className="size-5" strokeWidth={1.75} aria-hidden />
+                <span className="hex inline-flex h-10 w-[46px] items-center justify-center bg-brand text-primary-foreground">
+                  <Icon className="size-[18px]" strokeWidth={1.75} aria-hidden />
                 </span>
-                <h3 className="mt-5 text-[18px] font-medium md:text-[19px]">{title}</h3>
+                <h3 className="mt-4 text-[17px] font-medium md:text-[18px]">{title}</h3>
                 <p className="mt-2.5 text-[14px] leading-relaxed text-foreground/65 md:text-[15px]">{body}</p>
               </div>
             </Reveal>
           </li>
         ))}
       </ul>
-    </section>
-  );
-}
-
-/** The 70 / 30 split behind every session score. */
-function SplitBar({ className }: { className?: string }) {
-  return (
-    <div className={className}>
-      <div className="flex h-2 gap-1" aria-hidden>
-        <span className="w-[70%] rounded-full bg-brand" />
-        <span className="w-[30%] rounded-full bg-brand/40" />
-      </div>
-      <div className="mt-2 flex text-[12px] text-subtle md:text-[13px]">
-        <span className="w-[70%]">70% what you said</span>
-        <span className="w-[30%] whitespace-nowrap">30% how</span>
-      </div>
-    </div>
-  );
-}
-
-const COVERS = [
-  ["answers", "score, next-time tip, strengths, gaps and a suggested answer per question"],
-  ["communication", "clarity, pace, filler words — plus grammar, pronunciation and fluency from your recording"],
-  ["summary", "what you do well and where points drop"],
-  ["progress", "before → after on retries, every session saved to your profile"],
-];
-
-export function ReportCovers() {
-  return (
-    <section className={cn(SECTION, "grid gap-10 lg:grid-cols-2 lg:gap-16")}>
-      <Reveal className="min-w-0">
-        <p className={EYEBROW}>the report</p>
-        <h2 className={H2}>see what you said, and how it came across.</h2>
-        <p className={cn(LEAD, "max-w-[440px]")}>
-          one page after every session. open any question to see what landed, what got lost, and the clear way to say
-          it.
-        </p>
-        <SplitBar className="mt-8 max-w-[440px]" />
-        <dl className="mt-8 border-b border-line">
-          {COVERS.map(([term, desc]) => (
-            <div key={term} className="flex items-start justify-between gap-6 border-t border-line py-4 md:py-[18px]">
-              <dt className="text-[15px] md:text-[16px]">{term}</dt>
-              <dd className="max-w-[64%] min-w-0 text-right text-[13px] text-foreground/65 md:text-[14px]">{desc}</dd>
-            </div>
-          ))}
-        </dl>
-      </Reveal>
-      <Reveal delay={120} className="mx-auto w-full max-w-[460px] min-w-0 lg:ml-auto">
-        <FeedbackPreview />
-      </Reveal>
     </section>
   );
 }
@@ -298,7 +249,7 @@ export function FinalCta() {
           try for free
         </TryFreeCta>
         <p className="mt-4 text-[14px] text-subtle">
-          your first {DEFAULT_TRIAL_SESSIONS} are free with no account. sign up free for unlimited.
+          {TRIAL_NOTE} · unlimited with a free account
         </p>
       </Reveal>
     </section>

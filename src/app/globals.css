@@ -135,6 +135,21 @@
   clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
 }
 
+@keyframes wave {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+/* The landing demo's level meter (LiveDemo.tsx): each bar breathes on its own delay. */
+@utility animate-wave {
+  animation: wave 0.9s ease-in-out infinite;
+}
+
 @utility animate-caret {
   animation: caret-blink 1s steps(1) infinite;
 }
