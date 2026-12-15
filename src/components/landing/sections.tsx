@@ -46,7 +46,7 @@ export function Hero() {
           said and how you said it.
         </p>
         {/* Phones: button, its note, then the link. Wider: button and link side by side, the note under both. */}
-        <div className="mt-8 grid justify-items-start gap-x-7 gap-y-3 sm:grid-cols-[auto_auto] sm:items-center">
+        <div className="mt-8 grid justify-start justify-items-start gap-x-6 gap-y-3 sm:grid-cols-[auto_auto] sm:items-center">
           <TryFreeCta className="h-[52px] px-7 md:h-[56px] md:px-8" data-bee-land>
             try for free
           </TryFreeCta>
