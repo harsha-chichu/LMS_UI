@@ -11,7 +11,6 @@ import {
   Footer,
   Hero,
   LandingNav,
-  ReportCovers,
   Why,
 } from "@/components/landing/sections";
 import { QUESTIONS } from "@/components/landing/faq-questions";
@@ -89,9 +88,8 @@ export default function LandingPage() {
           <Why />
           <HowItWorks />
           <Bento />
-          <ReportCovers />
-          <BeeWay />
           <Domains />
+          <BeeWay />
           <FaqSection />
           <FinalCta />
         </main>

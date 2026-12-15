@@ -3,6 +3,7 @@
 import { Mic } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Reveal } from "@/components/landing/Reveal";
+import { EYEBROW, H2 } from "@/components/landing/styles";
 import { DOMAINS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
@@ -37,8 +38,6 @@ const STEPS = [
   },
 ];
 
-const EYEBROW = "text-[13px] text-brand md:text-[14px]";
-const H2 = "mt-3 text-[26px] leading-[1.1] font-semibold tracking-[-0.03em] text-balance md:text-[38px]";
 const num = (i: number) => String(i + 1).padStart(2, "0");
 
 const reducedMotion = () => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;

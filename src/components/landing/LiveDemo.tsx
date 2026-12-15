@@ -1,6 +1,6 @@
 "use client";
 
-import { Mic } from "lucide-react";
+import { Hexagon, Mic } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AnswerBubble, FollowUpBlock, ProgressBars, QuestionMeta } from "@/components/session/parts";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
@@ -48,13 +48,17 @@ export function LiveDemo() {
   const followUp = tick >= FOLLOW_UP_AT;
   const report = tick >= REPORT_AT;
   const listening = !still && ((tick >= ANSWER_AT && tick < ANSWER_END) || (tick >= REPLY_AT && tick < REPLY_END));
-  const status = listening ? "listening…" : tick < ANSWER_AT ? "your turn" : tick < REPLY_END ? "follow-up" : "scoring…";
+  const scoring = !still && tick >= REPLY_END && tick < REPORT_AT;
+  const status = listening ? "listening" : tick < ANSWER_AT ? "your turn" : tick < REPLY_END ? "follow-up" : "scoring…";
+  // Seconds into the current answer, for the recording timer.
+  const seconds = Math.floor((tick - (tick >= REPLY_AT ? REPLY_AT : ANSWER_AT)) / (1000 / TICK_MS));
+  const step = report ? 2 : followUp ? 1 : 0;
   const score = still ? SCORE : Math.max(0, Math.min(SCORE, (tick - REPORT_AT - 3) * 4));
 
   return (
     <figure
       aria-label="Example of a practice session: a question, a spoken answer, a follow-up, then a score of 68 out of 100"
-      className="relative w-full rounded-[28px] border border-foreground/10 bg-surface p-5 shadow-[0_30px_80px_-30px_color-mix(in_srgb,var(--brand)_45%,transparent)]"
+      className="relative w-full rounded-[28px] border border-foreground/10 bg-surface p-5 shadow-[0_24px_70px_-34px_color-mix(in_srgb,var(--brand)_38%,transparent)] md:p-6"
     >
       {/* Both screens share one grid cell, so the card keeps the taller one's height. */}
       <div className="grid [&>*]:col-start-1 [&>*]:row-start-1" aria-hidden>
@@ -80,14 +84,31 @@ export function LiveDemo() {
 
           <Typed words={REPLY} shown={replied} typing={listening && replied < REPLY.length} className="mt-4" />
 
-          <div className="mt-5 flex flex-col items-center gap-2">
-            <span className="relative inline-flex size-12 items-center justify-center">
-              {listening && <span className="absolute inset-0 animate-ring-pulse rounded-full border border-brand" />}
-              <span className="relative inline-flex size-full items-center justify-center rounded-full bg-brand text-primary-foreground">
-                <Mic className="size-5" strokeWidth={1.75} />
+          <div className="mt-5 flex flex-col items-center gap-2.5">
+            <div className="flex items-center gap-4">
+              <Wave live={listening} />
+              <span className="relative inline-flex size-12 items-center justify-center">
+                {listening && <span className="absolute inset-0 animate-ring-pulse rounded-full border border-brand" />}
+                <span
+                  className={cn(
+                    "relative inline-flex size-full items-center justify-center rounded-full transition-colors duration-300",
+                    scoring ? "bg-surface-3 text-brand" : "bg-brand text-primary-foreground",
+                  )}
+                >
+                  {scoring ? (
+                    <Hexagon className="size-5 animate-spin [animation-duration:1.6s]" strokeWidth={2} />
+                  ) : (
+                    <Mic className="size-5" strokeWidth={1.75} />
+                  )}
+                </span>
               </span>
+              <Wave live={listening} reverse />
+            </div>
+            <span className="flex items-center gap-2 text-[13px] text-subtle">
+              {listening && <span className="size-1.5 animate-pulse rounded-full bg-brand" />}
+              {status}
+              {listening && <span className="text-faint tabular-nums">0:{String(seconds).padStart(2, "0")}</span>}
             </span>
-            <span className="text-[13px] text-subtle">{status}</span>
           </div>
         </div>
 
@@ -122,7 +143,45 @@ export function LiveDemo() {
           </p>
         </div>
       </div>
+
+      <ol className="mt-5 grid grid-cols-3 gap-2 border-t border-line pt-4 text-[12px]" aria-hidden>
+        {["answer", "follow-up", "report"].map((label, i) => (
+          <li key={label} className={cn("transition-colors duration-500", i === step ? "text-foreground" : "text-faint")}>
+            <span className="block h-[3px] overflow-hidden rounded-full bg-track">
+              <span
+                className={cn(
+                  "block h-full origin-left rounded-full bg-brand transition-transform duration-500",
+                  i <= step ? "scale-x-100" : "scale-x-0",
+                )}
+              />
+            </span>
+            <span className="mt-2 block">{label}</span>
+          </li>
+        ))}
+      </ol>
     </figure>
+  );
+}
+
+/** Wave heights, so the bars don't move in step. */
+const BARS = [0.45, 0.8, 0.6, 1, 0.7];
+
+/** A small level meter beside the mic: dancing while it listens, a row of dots when it doesn't. */
+function Wave({ live, reverse }: { live: boolean; reverse?: boolean }) {
+  const bars = reverse ? [...BARS].reverse() : BARS;
+  return (
+    <span className="flex h-6 items-center gap-[3px]">
+      {bars.map((h, i) => (
+        <span
+          key={i}
+          className={cn(
+            "w-[3px] rounded-full transition-[height,background-color] duration-300",
+            live ? "animate-wave bg-brand" : "bg-surface-3",
+          )}
+          style={{ height: live ? `${h * 100}%` : "3px", animationDelay: `${i * -0.18}s` }}
+        />
+      ))}
+    </span>
   );
 }
 
