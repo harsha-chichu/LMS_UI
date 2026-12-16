@@ -8,7 +8,7 @@ import { showSignUpPrompt, useAccessStatus, useSignUpPrompt } from "@/lib/trial/
 
 /**
  * Shown when a visitor without an account starts a session after their free
- * ones (a 402 from /api/sessions): signing up is free and unlocks unlimited
+ * ones (a 402 from /api/sessions): signing up is free and lets them keep
  * sessions. The trial sessions and their reports move into the new account.
  */
 export function SignUpPrompt({ onClose }: { onClose: () => void }) {
@@ -26,7 +26,7 @@ export function SignUpPrompt({ onClose }: { onClose: () => void }) {
   }, [onClose]);
 
   const total = status?.trialTotal;
-  const used = total ? `you've used your ${total} free ${total === 1 ? "session" : "sessions"}` : "you've used your free sessions";
+  const used = total ? `you've used your ${total} ${total === 1 ? "session" : "sessions"} without an account` : "you've used your sessions without an account";
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-0 sm:items-center sm:p-4" onClick={onClose}>
@@ -47,10 +47,10 @@ export function SignUpPrompt({ onClose }: { onClose: () => void }) {
           <X className="size-4" aria-hidden />
         </button>
         <h2 id="signup-prompt-title" className="pr-8 text-[22px] font-semibold tracking-tight">
-          sign up for unlimited sessions
+          keep practising, free
         </h2>
         <p className="mt-3 text-[15px] leading-relaxed text-foreground/80">
-          {used}. sign up — it&apos;s free — to keep practising as much as you like. your sessions and reports come with you.
+          {used}. create a free account to keep going. there&apos;s nothing to pay, and your sessions and reports come with you.
         </p>
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
           <PillLink href={`/signup?${new URLSearchParams({ next: path || "/setup" })}`} arrow className="h-12 px-6">

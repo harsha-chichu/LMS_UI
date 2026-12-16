@@ -8,6 +8,7 @@ import {
   Domains,
   FaqSection,
   FinalCta,
+  FreeSection,
   Footer,
   Hero,
   LandingNav,
@@ -50,6 +51,8 @@ const JSON_LD = {
       description: SEO_DESCRIPTION,
       applicationCategory: "EducationalApplication",
       operatingSystem: "Any",
+      isAccessibleForFree: true,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
       browserRequirements: "Requires a modern web browser. A microphone is optional.",
       about: ["mock interview", "interview practice", "interview preparation", ...DOMAINS.map((d) => `${d.short} interview`)],
       publisher: { "@id": `${SITE_URL}/#organization` },
@@ -85,6 +88,7 @@ export default function LandingPage() {
         <LandingNav />
         <main>
           <Hero />
+          <FreeSection />
           <Why />
           <HowItWorks />
           <Bento />

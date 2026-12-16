@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, AudioLines, Droplet, Hexagon, Route, X } from "lucide-react";
+import { ArrowRight, AudioLines, Droplet, Hexagon, LayoutGrid, Route, UserPlus, X, Zap } from "lucide-react";
 import { HexMark, Logo } from "@/components/brand/Logo";
 import { BeeArrival } from "@/components/brand/BeeArrival";
 import { Faq } from "@/components/landing/Faq";
@@ -13,8 +13,8 @@ import { DEFAULT_TRIAL_SESSIONS } from "@/lib/trial/rules";
 import { DOMAINS, TOPICS } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
-/** What the free trial gives, said the same way by both "try for free" buttons. */
-const TRIAL_NOTE = `your first ${DEFAULT_TRIAL_SESSIONS} sessions free · no sign-up`;
+/** Under both "try for free" buttons: it's all free, and you can start without an account. */
+const FREE_NOTE = "100% free · no card · no sign-up to start";
 
 export function LandingNav() {
   return (
@@ -57,7 +57,7 @@ export function Hero() {
             i have an account
             <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
           </Link>
-          <p className="text-[13px] text-subtle sm:col-span-2 sm:row-start-2">{TRIAL_NOTE}</p>
+          <p className="text-[13px] text-subtle sm:col-span-2 sm:row-start-2">{FREE_NOTE}</p>
         </div>
         <ul className="mt-9 flex flex-wrap gap-x-6 gap-y-2.5 border-t border-line pt-6 text-[13px] text-foreground/70 md:text-[14px] lg:flex-nowrap">
           {["follow-ups on thin answers", "filler words & pace", "the answer to aim for"].map((fact) => (
@@ -71,6 +71,54 @@ export function Hero() {
       <div className="mx-auto w-full max-w-[460px] min-w-0 lg:mr-0 lg:ml-auto">
         <LiveDemo />
       </div>
+    </section>
+  );
+}
+
+const FREE = [
+  {
+    Icon: Zap,
+    title: "start without an account",
+    body: `your first ${DEFAULT_TRIAL_SESSIONS} sessions need no sign-up. just press try for free.`,
+  },
+  {
+    Icon: UserPlus,
+    title: "keep going with a free account",
+    body: "sign up with google or email to keep practising. your sessions and reports come with you.",
+  },
+  {
+    Icon: LayoutGrid,
+    title: "every feature included",
+    body: "follow-ups, voice feedback, retries, progress and your hive. nothing is held back.",
+  },
+];
+
+/** The price, said plainly: there isn't one. */
+export function FreeSection() {
+  return (
+    <section className={SECTION}>
+      <Reveal>
+        <p className={EYEBROW}>the price</p>
+        <h2 className={H2}>
+          it&apos;s free. <span className="text-brand-gradient">all of it.</span>
+        </h2>
+        <p className={cn(LEAD, "max-w-[520px]")}>no paid plans, no card, nothing to upgrade to.</p>
+      </Reveal>
+      <ul className={cn(GRID_GAP, "grid gap-4 lg:grid-cols-3 lg:gap-5")}>
+        {FREE.map(({ Icon, title, body }, i) => (
+          <li key={title}>
+            <Reveal delay={i * 80} className="h-full">
+              <div className="h-full rounded-3xl border border-line bg-surface/60 p-5 md:p-6">
+                <span className="hex inline-flex h-10 w-[46px] items-center justify-center bg-brand text-primary-foreground">
+                  <Icon className="size-[18px]" strokeWidth={1.75} aria-hidden />
+                </span>
+                <h3 className="mt-4 text-[18px] font-medium md:text-[20px]">{title}</h3>
+                <p className="mt-2.5 text-[14px] leading-relaxed text-foreground/65 md:text-[15px]">{body}</p>
+              </div>
+            </Reveal>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
@@ -249,7 +297,7 @@ export function FinalCta() {
           try for free
         </TryFreeCta>
         <p className="mt-4 text-[14px] text-subtle">
-          {TRIAL_NOTE} · unlimited with a free account
+          {FREE_NOTE}
         </p>
       </Reveal>
     </section>

@@ -19,7 +19,7 @@ export default function PrivacyPage() {
       <Section title="what we collect">
         <List>
           <li><strong className="text-foreground">account:</strong> your email and name. with google sign-in, the name, email and photo google shares. passwords are handled by our sign-in provider and stored only as a secure hash.</li>
-          <li><strong className="text-foreground">free trial:</strong> your first few sessions need no account. we create an anonymous sign-in for them, with no name or email; signing up turns it into your account, keeping those sessions.</li>
+          <li><strong className="text-foreground">starting without an account:</strong> your first few sessions need no account. we create an anonymous sign-in for them, with no name or email; signing up turns it into your account, keeping those sessions.</li>
           <li><strong className="text-foreground">profile:</strong> a photo if you upload one, and your settings.</li>
           <li><strong className="text-foreground">practice:</strong> the questions you get, your typed answers, transcripts of spoken answers, scores, feedback, suggested answers and reports.</li>
           <li><strong className="text-foreground">voice:</strong> when you answer out loud, the recording is sent for transcription and to score how you said it. recordings are deleted once scoring is done; only the transcript and scores are kept.</li>

@@ -480,7 +480,7 @@ function MembersOnly({ children }: { children: React.ReactNode }) {
   return profile && !profile.anonymous ? children : null;
 }
 
-/** On a free-trial report: sign up to keep it and get unlimited sessions. */
+/** On a free-trial report: sign up (free) to keep it and keep practising. */
 function TrialSignUp() {
   const { data: profile } = useProfile();
   if (!profile?.anonymous) return null;
@@ -488,7 +488,7 @@ function TrialSignUp() {
     <div className="mx-auto mt-8 max-w-[520px] rounded-[18px] border border-brand/40 bg-brand/[0.06] px-5 py-5">
       <p className="text-[17px] font-medium">keep this report</p>
       <p className="mt-1.5 text-[14px] leading-relaxed text-foreground/75">
-        this was a free trial session. sign up free to save it to your profile and get unlimited sessions.
+        this session isn&apos;t saved yet. create a free account to keep it on your profile and keep practising.
       </p>
       <PillLink href={`/signup?${new URLSearchParams({ next: "/setup" })}`} arrow className="mt-4 h-11 px-6">
         sign up free

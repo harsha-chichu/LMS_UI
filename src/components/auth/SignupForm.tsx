@@ -46,7 +46,7 @@ export function SignupForm() {
         title="check your inbox"
         subtitle={
           trial
-            ? `we sent a confirmation link to ${sentTo}. open it on this device, then choose a password. your free sessions come with you.`
+            ? `we sent a confirmation link to ${sentTo}. open it on this device, then choose a password. your sessions come with you.`
             : `we sent a confirmation link to ${sentTo}. open it on this device to finish creating your account.`
         }
         footer={
@@ -70,7 +70,7 @@ export function SignupForm() {
       title="create your account"
       subtitle={
         trial
-          ? "takes a minute. your free sessions and their reports move into your account."
+          ? "takes a minute. your sessions and their reports move into your account."
           : "takes a minute. your sessions and reports are saved to your profile."
       }
       footer={

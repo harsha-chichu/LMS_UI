@@ -37,7 +37,7 @@ export default function TermsPage() {
 
       <Section title="free use and fair-use limits">
         <List>
-          <li>{BRAND_NAME} is free. you can try a few sessions without an account; after that, signing up (also free) gives you unlimited sessions. a session counts once it starts, unless you close it before answering anything.</li>
+          <li>{BRAND_NAME} is free. you can try a few sessions without an account; after that, signing up (also free) lets you keep practising, within the fair-use limits below. a session counts once it starts, unless you close it before answering anything.</li>
           <li>to keep it free for everyone, there are fair-use limits, such as a number of sessions per day. if you reach one, try again later.</li>
           <li>we may introduce paid plans in the future. if we do, we&apos;ll say so on the site before anything is charged, and nothing you&apos;ve already done will be taken away.</li>
         </List>

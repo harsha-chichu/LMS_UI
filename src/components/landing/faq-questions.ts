@@ -4,7 +4,7 @@ import { DEFAULT_TRIAL_SESSIONS } from "@/lib/trial/rules";
 export const QUESTIONS = [
   {
     q: "is it free?",
-    a: `yes. your first ${DEFAULT_TRIAL_SESSIONS} sessions need no account, and signing up (also free) gives you unlimited sessions. there's nothing to pay.`,
+    a: `yes, completely. there are no paid plans and you never need a card. your first ${DEFAULT_TRIAL_SESSIONS} sessions need no account; after that, a free account lets you keep practising and saves your reports.`,
   },
   {
     q: "is this only for people who already know the material?",
