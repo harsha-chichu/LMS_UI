@@ -26,7 +26,7 @@ export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 const HEADLINE = ["knowing it isn’t enough.", "saying it is.", "bee prepared."];
-const SUBLINE = "practise saying your interview answers out loud.";
+const SUBLINE = "free practice for saying your interview answers out loud.";
 
 /**
  * Inter Tight (the site's face) at one weight, cut down to the card's letters:

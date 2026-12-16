@@ -39,7 +39,7 @@ export function NavActions() {
         log in
       </Link>
       <PillLink href="/signup" size="sm" className={PILL}>
-        sign up
+        sign up free
       </PillLink>
     </>
   );

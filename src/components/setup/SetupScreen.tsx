@@ -50,7 +50,7 @@ export function SetupScreen() {
         </h1>
         <p className="mt-2 text-[15px] leading-relaxed text-foreground/70">
           {user?.anonymous
-            ? "your first session is free, no account needed. answer out loud, get follow-ups, and a score out of 100 at the end."
+            ? "it's free, and you don't need an account to start. answer out loud, get follow-ups, and a score out of 100 at the end."
             : "answer out loud, get follow-ups when you need them, and a score out of 100 at the end."}
         </p>
       </div>
@@ -205,16 +205,16 @@ function SetupForm({ initial }: { initial: Preferences }) {
   );
 }
 
-/** Under the start button, for a visitor without an account: free sessions left before signing up. */
+/** Under the start button, for a visitor without an account: sessions left before they need a (free) account. */
 function SessionsLeft() {
   const { data: status } = useAccessStatus();
   if (!status?.anonymous || status.trialTotal == null) return null;
   const left = status.trialLeft ?? 0;
   return (
     <p className="mt-3 text-center text-[13px] text-subtle">
-      {left > 0 ? `${left} of ${status.trialTotal} free ${status.trialTotal === 1 ? "session" : "sessions"} left · no account needed · ` : "free sessions used · "}
+      {left > 0 ? `${left} of ${status.trialTotal} ${status.trialTotal === 1 ? "session" : "sessions"} left without an account · ` : ""}
       <Link href="/signup?next=/setup" className="text-brand hover:brightness-110">
-        sign up free for unlimited
+        create a free account to keep going
       </Link>
     </p>
   );

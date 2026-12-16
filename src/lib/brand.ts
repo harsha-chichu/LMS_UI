@@ -8,4 +8,4 @@ export const SITE_URL = "https://beeprep.dev";
 /** What the site is, in the words people search with. The <title> and the search snippet use it. */
 export const SEO_TITLE = `${BRAND_NAME} — practise saying your interview answers out loud`;
 export const SEO_DESCRIPTION =
-  "you know the answer. practise saying it. ai mock interviews by voice with the follow-up a real interviewer would ask, feedback on clarity, pace and filler words, and the clear version of every answer.";
+  "you know the answer. practise saying it. free ai mock interviews by voice with the follow-up a real interviewer would ask, feedback on clarity, pace and filler words, and the clear version of every answer.";

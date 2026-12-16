@@ -16,7 +16,7 @@ export function friendlyAuthError(err: AuthErrorLike) {
   if (m.includes("already registered") || code === "email_exists" || code === "identity_already_exists")
     return "an account with that email already exists — log in instead.";
   if (code === "anonymous_provider_disabled" || m.includes("anonymous sign-ins are disabled"))
-    return "free trials aren't open right now — sign up to practise.";
+    return "starting without an account isn't open right now — sign up (it's free) to practise.";
   if (code === "manual_linking_disabled") return "google sign-up isn't available from a trial yet — use email for now.";
   if (m.includes("provider is not enabled")) return "google sign-in isn't set up yet — use email for now.";
 

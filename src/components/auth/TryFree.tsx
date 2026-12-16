@@ -48,7 +48,7 @@ export function TryFreeLink({ className }: { className?: string }) {
         disabled={pending}
         className={cn("text-brand hover:brightness-110 disabled:opacity-60", className)}
       >
-        {pending ? "starting your free session…" : "try a free session first, no sign-up"}
+        {pending ? "starting your session…" : "try a session first, no sign-up"}
       </button>
       {error && (
         <p role="alert" className="mt-2 text-[13px] text-brand">

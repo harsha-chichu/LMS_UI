@@ -3,7 +3,7 @@ import { z } from "zod";
 /**
  * The free trial. Pure, so the server, the browser and tests share it.
  * Visitors without an account get a few free sessions; signing up (free)
- * gives unlimited sessions, still under the per-user rate limits
+ * lets them keep practising, under the per-user rate limits
  * (src/lib/limits.ts) and the daily AI budget. The number is stored in
  * lms_app_settings (`trial_sessions`, as `{ sessions: n }`) and edited from /admin/system.
  */
@@ -37,4 +37,4 @@ export function decideAccess(args: { anonymous: boolean; used: number; trial: nu
   return { allowed: trialLeft > 0, trialTotal: args.trial, trialLeft };
 }
 
-export const SIGN_UP_MESSAGE = "you've used your free sessions. sign up free for unlimited sessions.";
+export const SIGN_UP_MESSAGE = "you've used your sessions without an account. create a free account to keep going.";
