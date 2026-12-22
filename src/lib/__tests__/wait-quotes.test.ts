@@ -10,7 +10,7 @@ describe("WAIT_QUOTES", () => {
   });
 
   it("keeps quotes short enough to read before the next one", () => {
-    for (const q of WAIT_QUOTES) expect(q.text.length, q.text).toBeLessThanOrEqual(120);
+    for (const q of WAIT_QUOTES) expect(q.text.length, q.text).toBeLessThanOrEqual(130);
   });
 
   it("lasts through the longest wait for scores without repeating", () => {

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { WaggleBee } from "@/components/brand/Bee";
 import { shuffle } from "@/lib/shuffle";
-import { QUOTE_MS, quoteCredit, WAIT_QUOTES, type WaitQuote } from "@/lib/wait-quotes";
+import { QUOTE_MS, quoteCredit, WAIT_QUOTES } from "@/lib/wait-quotes";
 
 /** Scoring can outlast "up to a minute" (SETTLE_TIMEOUT_MS is two); after this the message says so. */
 const LONG_WAIT_MS = 60_000;
@@ -11,10 +11,9 @@ const LONG_WAIT_MS = 60_000;
 /**
  * Shown while a finished session is scored: the bee, how long it takes, and a
  * new quote every QUOTE_MS, in random order with no repeats until all have shown.
- * The list is fixed when scoring starts, so quotes that load later don't cut one off.
  */
-export function ScoringWait({ quotes: source }: { quotes: readonly WaitQuote[] }) {
-  const [{ quotes, builtIn }] = useState(() => ({ quotes: shuffle(source), builtIn: source === WAIT_QUOTES }));
+export function ScoringWait() {
+  const [quotes] = useState(() => shuffle(WAIT_QUOTES));
   const [index, setIndex] = useState(0);
   const [long, setLong] = useState(false);
 
@@ -41,20 +40,6 @@ export function ScoringWait({ quotes: source }: { quotes: readonly WaitQuote[] }
           <figcaption className="mt-2.5 text-[13px] text-subtle">{quoteCredit(quote)}</figcaption>
         </figure>
       </div>
-      {/* ZenQuotes' free API requires this link. */}
-      {!builtIn && (
-        <p className="text-[12px] text-faint">
-          quotes by{" "}
-          <a
-            href="https://zenquotes.io/"
-            target="_blank"
-            rel="noopener"
-            className="text-subtle underline underline-offset-2 hover:text-foreground"
-          >
-            ZenQuotes API
-          </a>
-        </p>
-      )}
     </>
   );
 }

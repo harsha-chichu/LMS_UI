@@ -9,7 +9,6 @@ import { type HiveSession, weekStart } from "@/lib/hive-week";
 import { type Attempt, type ByDifficulty, type TopicMastery, topicMastery } from "@/lib/mastery";
 import { clearSeen } from "@/lib/milestone-seen";
 import { getSupabase } from "@/lib/supabase/client";
-import { WAIT_QUOTES, type WaitQuote } from "@/lib/wait-quotes";
 import type {
   AnswerMode,
   Difficulty,
@@ -46,7 +45,6 @@ const KEYS = {
   friend: (id: string) => `friends:profile:${id}`,
   attempts: "attempts",
   bankCounts: "bank:counts",
-  quotes: "quotes",
   rubric: (domain: Domain, difficulty: Difficulty) => `rubric:${domain}:${difficulty}`,
 };
 
@@ -180,20 +178,6 @@ export const useRubric = (domain: Domain, difficulty: Difficulty) =>
     },
     { ...swrOptions, shouldRetryOnError: false, keepPreviousData: true },
   );
-
-/** Quotes for the scoring screen: from ZenQuotes, or the built-in list until they load or if they can't. */
-export function useWaitQuotes(): readonly WaitQuote[] {
-  const { data } = useSWR(
-    KEYS.quotes,
-    async () => {
-      const res = await fetch("/api/quotes");
-      if (!res.ok) throw new Error(`quotes unavailable (${res.status})`);
-      return (await res.json()) as WaitQuote[];
-    },
-    { ...swrOptions, shouldRetryOnError: false },
-  );
-  return data ?? WAIT_QUOTES;
-}
 
 export interface SaveTarget {
   sessionId: string;
