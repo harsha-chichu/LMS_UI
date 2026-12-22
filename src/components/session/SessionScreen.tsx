@@ -2,10 +2,11 @@
 
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { BuzzLoader, LostBee, WaggleBee } from "@/components/brand/Bee";
+import { BuzzLoader, LostBee } from "@/components/brand/Bee";
 import { PillLink } from "@/components/common/PillButton";
 import { SaveButton } from "@/components/common/SaveButton";
 import { ListeningView } from "@/components/session/ListeningView";
+import { ScoringWait } from "@/components/session/ScoringWait";
 import { TextComposer } from "@/components/session/TextComposer";
 import {
   AnswerBubble,
@@ -244,11 +245,7 @@ function SessionRunner({ row, defaultInput }: { row: SessionRow; defaultInput: A
             </button>
           </>
         ) : (
-          <>
-            <WaggleBee />
-            <p className="text-[16px] text-foreground/80">scoring your session…</p>
-            <p className="text-[13px] text-subtle">this can take up to a minute</p>
-          </>
+          <ScoringWait />
         )}
       </Centered>
     );

@@ -2,6 +2,7 @@ import "server-only";
 import { ADAPTIVE } from "@/lib/constants";
 import { generateQuestions } from "@/lib/llm/service";
 import { type Attempt, attemptScore, type TopicMastery, topicMastery } from "@/lib/mastery";
+import { shuffle } from "@/lib/shuffle";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import type { ServerTimer } from "@/lib/timing";
 import type { Question, SessionConfig } from "@/types";
@@ -36,15 +37,6 @@ const textKey = (text: string) =>
 
 /** Postgres array literal with every element quoted; custom topics can contain commas or braces. */
 const pgArray = (items: string[]) => `{${items.map((t) => `"${t.replace(/["\\]/g, "\\$&")}"`).join(",")}}`;
-
-function shuffle<T>(items: T[]) {
-  const pool = [...items];
-  for (let i = pool.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [pool[i], pool[j]] = [pool[j], pool[i]];
-  }
-  return pool;
-}
 
 /** Takes from priority-ordered pools while rotating topics, so one topic doesn't fill the session. */
 function spreadPicker() {
