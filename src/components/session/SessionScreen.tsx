@@ -30,6 +30,7 @@ import {
   sendAnswer,
   sendSkip,
   useSessionRow,
+  useWaitQuotes,
 } from "@/lib/data";
 import { announceWhileHidden, holdTitle } from "@/lib/tab-title";
 import type { AnswerMode, SessionRow } from "@/types";
@@ -200,6 +201,8 @@ function SessionRunner({ row, defaultInput }: { row: SessionRow; defaultInput: A
 
   // ---- finish: score everything and build the report ----
 
+  // Loaded while they practise, so they're ready the moment scoring starts.
+  const quotes = useWaitQuotes();
   const started = useRef(false);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
@@ -245,7 +248,7 @@ function SessionRunner({ row, defaultInput }: { row: SessionRow; defaultInput: A
             </button>
           </>
         ) : (
-          <ScoringWait />
+          <ScoringWait quotes={quotes} />
         )}
       </Centered>
     );

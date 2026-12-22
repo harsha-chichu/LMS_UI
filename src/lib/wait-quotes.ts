@@ -1,6 +1,6 @@
 /**
- * Quotes shown while a session is scored (components/session/ScoringWait.tsx).
- * Kept in the app rather than fetched, so they show at once and never fail.
+ * The backup quotes for the scoring screen (components/session/ScoringWait.tsx),
+ * shown when ZenQuotes (lib/zenquotes.ts) is down or hasn't loaded yet.
  *
  * Quotes are often credited to the wrong person: check the source before adding
  * one, and note it when it isn't in `from`. Keep them short enough to read in
