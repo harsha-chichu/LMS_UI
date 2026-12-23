@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { shuffle } from "@/lib/shuffle";
-import { QUOTE_MS, quoteCredit, WAIT_QUOTES } from "@/lib/wait-quotes";
-import { SETTLE_TIMEOUT_MS } from "@/lib/sessions/engine";
+import { quoteCredit, WAIT_QUOTES } from "@/lib/wait-quotes";
 
 describe("WAIT_QUOTES", () => {
   it("has no duplicates, and credits every quote", () => {
@@ -9,12 +8,8 @@ describe("WAIT_QUOTES", () => {
     for (const q of WAIT_QUOTES) expect(quoteCredit(q)).not.toBe("");
   });
 
-  it("keeps quotes short enough to read before the next one", () => {
+  it("keeps quotes short enough to read at a glance", () => {
     for (const q of WAIT_QUOTES) expect(q.text.length, q.text).toBeLessThanOrEqual(130);
-  });
-
-  it("lasts through the longest wait for scores without repeating", () => {
-    expect(WAIT_QUOTES.length * QUOTE_MS).toBeGreaterThan(SETTLE_TIMEOUT_MS);
   });
 });
 

@@ -1,10 +1,10 @@
 /**
- * Quotes shown while a session is scored (components/session/ScoringWait.tsx).
+ * Quotes for the wait while a session is scored, one per wait (components/session/ScoringWait.tsx).
  * Kept in the app rather than fetched, so they show at once and never fail.
  *
  * Quotes are often credited to the wrong person: check the source before adding
- * one, and note it when it isn't in `from`. Keep them short enough to read in
- * QUOTE_MS. Lines from anime follow a common English translation.
+ * one, and note it when it isn't in `from`. Keep them short enough to read at a
+ * glance. Lines from anime follow a common English translation.
  *
  * Most come from QuoteSlate's open-source list, picked by hand for someone who
  * has just finished an interview. Its author asks public apps not to call the
@@ -17,9 +17,6 @@ export interface WaitQuote {
   /** The show or film a character is from. */
   from?: string;
 }
-
-/** How long each quote stays up. */
-export const QUOTE_MS = 8000;
 
 export const WAIT_QUOTES: readonly WaitQuote[] = [
   // ---- people ----
